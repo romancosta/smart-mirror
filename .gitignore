@@ -1,0 +1,7 @@
+# Local dev copy of MagicMirror (the Pi keeps its own at ~/MagicMirror)
+/MagicMirror/
+node_modules/
+.env
+cache/
+*.log
+screenshots/*.tmp.png

@@ -1,0 +1,40 @@
+/* Two-way-mirror theme: pure black, white/grey text only, no filled blocks. */
+:root {
+	--color-text: #9a9a9a;
+	--color-text-dimmed: #5c5c5c;
+	--color-text-bright: #ffffff;
+	--color-background: #000000;
+	--gap-body-top: 50px;
+	--gap-body-right: 50px;
+	--gap-body-bottom: 50px;
+	--gap-body-left: 50px;
+	--gap-modules: 28px;
+}
+
+html, body { background: #000 !important; cursor: none !important; }
+
+/* Nothing in the reflection zone: hard-hide the middle regions even if a module is misconfigured. */
+.region.upper.third, .region.middle.center, .region.lower.third { display: none !important; }
+
+/* Kill any colored accents (weather icons/precip are colored in some themes). */
+.module * { background-color: transparent !important; }
+.module .wi, .module .fa, .module .fas { color: var(--color-text-bright); }
+
+.module-header {
+	color: var(--color-text-dimmed);
+	border-bottom: 1px solid #2a2a2a;
+	letter-spacing: 0.08em;
+}
+
+/* Clock: big and bright, top-left. */
+.clock .time { font-size: 110px; line-height: 110px; }
+.clock .date { font-size: 34px; color: var(--color-text); }
+
+/* Weather: current + 5-day stacked under it. */
+.weather .large { font-size: 80px; }
+.weather table.small td { padding: 4px 8px; }
+
+/* Hide the wind row on current weather: MM v2.38 weathergov treats NWS observation wind (km/h)
+ * as m/s, overstating it ~3.6x. Remove this rule once fixed upstream. */
+.wx-current .normal.medium:has(.wi-strong-wind) { display: none; }
+.weather table.medium td { padding: 2px 10px; font-size: 28px; }

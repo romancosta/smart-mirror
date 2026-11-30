@@ -1,0 +1,12 @@
+{
+  "name": "smart-mirror",
+  "private": true,
+  "description": "MagicMirror² config, custom modules and deployment for a converted portrait mirror",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "dev:setup": "SKIP_ELECTRON=1 scripts/setup-magicmirror.sh \"$PWD/MagicMirror\"",
+    "dev:server": "scripts/dev/run-server.sh",
+    "screenshot": "node scripts/dev/screenshot.js"
+  },
+  "engines": { "node": ">=22.22.2" }
+}

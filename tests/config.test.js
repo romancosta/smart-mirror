@@ -1,0 +1,47 @@
+// Sanity checks on config/config.js so a bad edit is caught before it reaches the Pi.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+
+const config = require(path.join(__dirname, "..", "config", "config.js"));
+const MIDDLE = new Set(["upper_third", "middle_center", "lower_third"]);
+const VALID = new Set(["top_bar", "top_left", "top_center", "top_right", "upper_third", "middle_center",
+	"lower_third", "bottom_left", "bottom_center", "bottom_right", "bottom_bar", "fullscreen_above", "fullscreen_below"]);
+
+test("12-hour, imperial, LAN-listening", () => {
+	assert.equal(config.timeFormat, 12);
+	assert.equal(config.units, "imperial");
+	assert.equal(config.address, "0.0.0.0");
+	assert.ok(config.ipWhitelist.includes("127.0.0.1"));
+	assert.ok(config.ipWhitelist.every((ip) => !/^(::ffff:)?0\.0\.0\.0/.test(ip)), "whitelist must not be open");
+});
+
+test("no module sits in the reflection zone and positions are valid", () => {
+	for (const m of config.modules) {
+		if (!m.position) continue;
+		assert.ok(VALID.has(m.position), `${m.module}: invalid position ${m.position}`);
+		assert.ok(!MIDDLE.has(m.position), `${m.module} is in the reflection zone (${m.position})`);
+	}
+});
+
+test("weather uses NWS (no key) for current + 5-day forecast at the same coordinates", () => {
+	const wx = config.modules.filter((m) => m.module === "weather");
+	assert.deepEqual(wx.map((m) => m.config.type).sort(), ["current", "forecast"]);
+	for (const m of wx) {
+		assert.equal(m.config.weatherProvider, "weathergov");
+		assert.ok(Math.abs(m.config.lat - 26.007) < 0.05 && Math.abs(m.config.lon + 80.1219) < 0.05);
+	}
+	assert.equal(wx.find((m) => m.config.type === "forecast").config.maxNumberOfDays, 5);
+});
+
+test("clock is pinned to America/New_York", () => {
+	assert.equal(config.modules.find((m) => m.module === "clock").config.timezone, "America/New_York");
+});
+
+test("Remote-Control present, secured, no on-screen QR code", () => {
+	const rc = config.modules.find((m) => m.module === "MMM-Remote-Control");
+	assert.ok(rc);
+	assert.equal(rc.config.secureEndpoints, true);
+	assert.equal(rc.config.showQRCode, false);
+	assert.equal(rc.position, undefined);
+});
