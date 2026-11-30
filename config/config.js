@@ -94,6 +94,32 @@ const config = {
 			}
 		},
 		{
+			// Today's high tides. Station 8722979 = NOAA "Hollywood Beach" (open-ocean side; see PHASE_0_NOTES.md).
+			// Find another station: https://tidesandcurrents.noaa.gov/map/index.html?type=PredictionStations
+			module: "MMM-Tides",
+			position: "bottom_left",
+			config: {
+				station: "8722979",
+				stationName: "Hollywood Beach",
+				datum: "MLLW",
+				units: "english",
+				timeZone: SITE.timezone,
+				showLows: true, // dimmed
+				updateInterval: 6 * 60 * 60 * 1000 // also refetches itself right after midnight
+			}
+		},
+		{
+			// UNH quote. Needs no key (Nasdaq → Yahoo). Optional 3rd fallback: put FINNHUB_API_KEY in ~/smart-mirror/.env
+			module: "MMM-Stock",
+			position: "bottom_right",
+			config: {
+				symbol: "UNH",
+				name: "UNH",
+				sources: ["nasdaq", "yahoo", "finnhub"],
+				intervals: { open: 60 * 1000, pre: 2 * 60 * 1000, after: 2 * 60 * 1000, closed: 15 * 60 * 1000 }
+			}
+		},
+		{
 			// Phone control at http://mirror.local:8080/remote.html (LAN only). No on-screen UI.
 			module: "MMM-Remote-Control",
 			config: {

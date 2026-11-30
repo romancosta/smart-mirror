@@ -1,0 +1,1 @@
+{ "name": "mmm-tides", "version": "1.0.0", "private": true, "description": "Today's high/low tides from NOAA CO-OPS", "main": "MMM-Tides.js", "license": "MIT" }

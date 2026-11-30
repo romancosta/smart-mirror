@@ -1,0 +1,85 @@
+/* Stock store: last-good quote, staleness scaled to the current polling interval, status-aware refresh rate. */
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const { fetchQuote } = require("./sources");
+const { marketStatus, LABELS } = require("./market");
+
+const money = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const signed = (n, digits = 2) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
+
+class StockStore {
+	constructor (config, deps = {}) {
+		this.config = config;
+		this.fetchImpl = deps.fetchImpl || globalThis.fetch;
+		this.finnhubKey = deps.finnhubKey || "";
+		this.cacheFile = deps.cacheFile || null;
+		this.log = deps.log || console;
+		this.state = { quote: null, lastSuccess: null, lastAttempt: null, lastError: null };
+		if (this.cacheFile) {
+			try { this.state = { ...this.state, ...JSON.parse(fs.readFileSync(this.cacheFile, "utf8")), lastError: null }; } catch { /* no cache yet */ }
+		}
+	}
+
+	save () {
+		if (!this.cacheFile) return;
+		try {
+			fs.mkdirSync(path.dirname(this.cacheFile), { recursive: true });
+			fs.writeFileSync(this.cacheFile, JSON.stringify(this.state));
+		} catch (e) { this.log.warn(`[MMM-Stock] cache write failed: ${e.message}`); }
+	}
+
+	/** Seconds-level cadence while trading, relaxed in extended hours, slow when closed. */
+	interval (now) {
+		return this.config.intervals[marketStatus(now)];
+	}
+
+	nextDelay (now = new Date()) {
+		return this.interval(now);
+	}
+
+	async refresh (now = new Date()) {
+		const s = this.state;
+		s.lastAttempt = now.toISOString();
+		try {
+			s.quote = await fetchQuote(this.config, { fetchImpl: this.fetchImpl, finnhubKey: this.finnhubKey, now });
+			s.lastSuccess = now.toISOString();
+			s.lastError = null;
+		} catch (e) {
+			s.lastError = e.message;
+			this.log.warn(`[MMM-Stock] refresh failed, keeping last good quote (${e.message})`);
+		}
+		this.save();
+	}
+
+	/** Stale when nothing succeeded for staleFactor × the current interval (min staleMin). */
+	isStale (now) {
+		const s = this.state;
+		if (!s.lastSuccess) return true;
+		const limit = Math.max(this.config.staleMin, this.config.staleFactor * this.interval(now));
+		return now - new Date(s.lastSuccess) > limit;
+	}
+
+	view (now = new Date()) {
+		const { quote: q, lastSuccess, lastError } = this.state;
+		const base = { symbol: this.config.symbol, name: this.config.name };
+		if (!q) return { ...base, loaded: false, stale: Boolean(lastError), message: lastError ? "Quote unavailable — retrying" : "Loading…" };
+		const stale = this.isStale(now);
+		// A stale quote's own status may be hours old (e.g. "open" from yesterday) → use the local calendar instead.
+		const status = stale ? marketStatus(now) : (q.status || marketStatus(now));
+		const dir = q.change > 0 ? "up" : q.change < 0 ? "down" : "flat";
+		return {
+			...base, loaded: true, stale,
+			price: money(q.price),
+			change: signed(q.change),
+			changePct: `${signed(q.changePct)}%`,
+			arrow: { up: "▲", down: "▼", flat: "–" }[dir],
+			direction: dir,
+			status, statusLabel: LABELS[status],
+			source: q.source, asOf: lastSuccess, asOfText: q.asOfText
+		};
+	}
+}
+
+module.exports = { StockStore, money, signed };

@@ -1,0 +1,2 @@
+{"_note":"SYNTHETIC: Yahoo returned HTTP 429 to the build environment, so this follows Yahoo's documented v8/finance/chart shape (meta.regularMarketPrice / chartPreviousClose). Replace with a real capture from the Pi if desired.",
+ "chart":{"result":[{"meta":{"currency":"USD","symbol":"UNH","exchangeName":"NYQ","regularMarketPrice":353.42,"chartPreviousClose":352.25,"regularMarketTime":1796040000,"previousClose":352.25}}],"error":null}}

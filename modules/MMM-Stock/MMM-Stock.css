@@ -1,0 +1,9 @@
+.stock { text-align: right; }
+.stock-head { font-size: 32px; line-height: 1.2; }
+.stock-symbol { font-size: 28px; letter-spacing: 0.08em; margin-right: 18px; }
+.stock-price { font-size: 44px; }
+.stock-change { font-size: 28px; }
+.stock-change.up { color: var(--color-text-bright); }   /* greyscale only: up = bright, down = grey */
+.stock-change.down { color: var(--color-text); }
+.stock-status { font-size: 18px; letter-spacing: 0.1em; }
+.stock-msg { font-size: 22px; }
