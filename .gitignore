@@ -5,3 +5,11 @@ node_modules/
 cache/
 *.log
 screenshots/*.tmp.png
+
+# Never commit SD-card images or backups (they contain credentials)
+*.img
+*.img.*
+*.iso
+*.tgz
+*.7z
+*.sha256
