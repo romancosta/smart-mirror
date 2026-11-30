@@ -1,0 +1,453 @@
+{
+ "team": {
+  "id": "14",
+  "abbreviation": "MIA",
+  "displayName": "Miami Heat",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2027,
+  "type": 1,
+  "name": "Preseason",
+  "displayName": "2026-27"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401902644",
+   "date": "2026-10-03T23:00Z",
+   "name": "Miami Heat at Toronto Raptors",
+   "shortName": "MIA @ TOR",
+   "season": {
+    "year": 2027,
+    "displayName": "2026-27"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 1,
+    "name": "Preseason",
+    "abbreviation": "pre"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-03T23:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Canada Games 2026"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Videotron Centre"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors",
+        "shortDisplayName": "Raptors",
+        "location": "Toronto"
+       },
+       "score": {
+        "value": 105.0,
+        "displayValue": "105"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 129.0,
+        "displayValue": "129"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401898393",
+   "date": "2026-10-08T23:30Z",
+   "name": "New Orleans Pelicans at Miami Heat",
+   "shortName": "NO @ MIA",
+   "season": {
+    "year": 2027,
+    "displayName": "2026-27"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 1,
+    "name": "Preseason",
+    "abbreviation": "pre"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-08T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "GCSEN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Pelicans.com"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "3",
+        "abbreviation": "NO",
+        "displayName": "New Orleans Pelicans",
+        "shortDisplayName": "Pelicans",
+        "location": "New Orleans"
+       },
+       "score": {
+        "value": 118.0,
+        "displayValue": "118"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401898397",
+   "date": "2026-10-11T00:00Z",
+   "name": "Minnesota Timberwolves at Miami Heat",
+   "shortName": "MIN @ MIA",
+   "season": {
+    "year": 2027,
+    "displayName": "2026-27"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 1,
+    "name": "Preseason",
+    "abbreviation": "pre"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-11T00:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "DAZN MIN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Timberwolves",
+        "shortDisplayName": "Timberwolves",
+        "location": "Minnesota"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401898404",
+   "date": "2026-10-14T23:30Z",
+   "name": "Brooklyn Nets at Miami Heat",
+   "shortName": "BKN @ MIA",
+   "season": {
+    "year": 2027,
+    "displayName": "2026-27"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 1,
+    "name": "Preseason",
+    "abbreviation": "pre"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-14T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "DAZN (YES)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 144.0,
+        "displayValue": "144"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "17",
+        "abbreviation": "BKN",
+        "displayName": "Brooklyn Nets",
+        "shortDisplayName": "Nets",
+        "location": "Brooklyn"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401898406",
+   "date": "2026-10-16T23:00Z",
+   "name": "Miami Heat at Orlando Magic",
+   "shortName": "MIA @ ORL",
+   "season": {
+    "year": 2027,
+    "displayName": "2026-27"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 1,
+    "name": "Preseason",
+    "abbreviation": "pre"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-16T23:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kia Center"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

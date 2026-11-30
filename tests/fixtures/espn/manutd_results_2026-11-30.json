@@ -1,0 +1,2393 @@
+{
+ "team": {
+  "id": "360",
+  "abbreviation": "MAN",
+  "displayName": "Manchester United",
+  "location": "Manchester United"
+ },
+ "season": {
+  "year": 2026,
+  "type": 14308,
+  "name": "2026-27 English Premier League",
+  "displayName": "2026-27 English Premier League",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 14308,
+  "name": "2026-27 English Premier League",
+  "displayName": "2026-27 English Premier League"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401879226",
+   "date": "2026-11-28T15:00Z",
+   "name": "Brentford at Manchester United",
+   "shortName": "BRE @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-11-28T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879226/competitions/401879226/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "337",
+        "abbreviation": "BRE",
+        "displayName": "Brentford",
+        "shortDisplayName": "Brentford",
+        "location": "Brentford",
+        "nickname": "Brentford"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879226/competitions/401879226/competitors/337/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915373",
+   "date": "2026-11-25T20:00Z",
+   "name": "Manchester United at Sporting CP",
+   "shortName": "MAN @ SCP",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-11-25T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Est\u00e1dio Jos\u00e9 Alvalade"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "2250",
+        "abbreviation": "SCP",
+        "displayName": "Sporting CP",
+        "shortDisplayName": "Sporting",
+        "location": "Sporting CP"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915373/competitions/401915373/competitors/2250/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915373/competitions/401915373/competitors/360/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878755",
+   "date": "2026-11-22T16:30Z",
+   "name": "Manchester United at Liverpool",
+   "shortName": "MAN @ LIV",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-11-22T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Anfield"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "364",
+        "abbreviation": "LIV",
+        "displayName": "Liverpool",
+        "shortDisplayName": "Liverpool",
+        "location": "Liverpool",
+        "nickname": "Reds"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878755/competitions/401878755/competitors/364/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878755/competitions/401878755/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879240",
+   "date": "2026-11-08T16:30Z",
+   "name": "Aston Villa at Manchester United",
+   "shortName": "AVL @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-11-08T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879240/competitions/401879240/competitors/360/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "362",
+        "abbreviation": "AVL",
+        "displayName": "Aston Villa",
+        "shortDisplayName": "Aston Villa",
+        "location": "Aston Villa",
+        "nickname": "Aston Villa"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879240/competitions/401879240/competitors/362/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915308",
+   "date": "2026-11-03T20:00Z",
+   "name": "AS Roma at Manchester United",
+   "shortName": "ROMA @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-11-03T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915308/competitions/401915308/competitors/360/scores/38?lang=en&region=us",
+        "value": 3.0,
+        "displayValue": "3",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "104",
+        "abbreviation": "ROMA",
+        "displayName": "AS Roma",
+        "shortDisplayName": "AS Roma",
+        "location": "AS Roma"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915308/competitions/401915308/competitors/104/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879248",
+   "date": "2026-10-31T12:30Z",
+   "name": "Manchester United at Chelsea",
+   "shortName": "MAN @ CHE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-31T12:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Stamford Bridge"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "shortDisplayName": "Chelsea",
+        "location": "Chelsea",
+        "nickname": "Blues"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879248/competitions/401879248/competitors/363/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879248/competitions/401879248/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879252",
+   "date": "2026-10-25T14:00Z",
+   "name": "AFC Bournemouth at Manchester United",
+   "shortName": "BOU @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-25T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879252/competitions/401879252/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "349",
+        "abbreviation": "BOU",
+        "displayName": "AFC Bournemouth",
+        "shortDisplayName": "Bournemouth",
+        "location": "AFC Bournemouth",
+        "nickname": "Bournemouth"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879252/competitions/401879252/competitors/349/scores/38?lang=en&region=us",
+        "value": 3.0,
+        "displayValue": "3",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915395",
+   "date": "2026-10-21T16:45Z",
+   "name": "Manchester United at Como",
+   "shortName": "MAN @ COMO",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-21T16:45Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Giuseppe Sinigaglia"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2572",
+        "abbreviation": "COMO",
+        "displayName": "Como",
+        "shortDisplayName": "Como",
+        "location": "Como"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915395/competitions/401915395/competitors/2572/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915395/competitions/401915395/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879260",
+   "date": "2026-10-18T13:00Z",
+   "name": "Manchester United at Leeds United",
+   "shortName": "MAN @ LEE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-18T13:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Elland Road"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "357",
+        "abbreviation": "LEE",
+        "displayName": "Leeds United",
+        "shortDisplayName": "Leeds",
+        "location": "Leeds United",
+        "nickname": "Leeds"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879260/competitions/401879260/competitors/357/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879260/competitions/401879260/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915412",
+   "date": "2026-10-13T19:00Z",
+   "name": "Manchester United at Atl\u00e9tico Madrid",
+   "shortName": "MAN @ ATM",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-13T19:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Riyadh Air Metropolitano"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "1068",
+        "abbreviation": "ATM",
+        "displayName": "Atl\u00e9tico Madrid",
+        "shortDisplayName": "Atl\u00e9tico",
+        "location": "Atl\u00e9tico Madrid"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915412/competitions/401915412/competitors/1068/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915412/competitions/401915412/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878773",
+   "date": "2026-10-10T16:30Z",
+   "name": "Tottenham Hotspur at Manchester United",
+   "shortName": "TOT @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-10-10T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBC"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878773/competitions/401878773/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "367",
+        "abbreviation": "TOT",
+        "displayName": "Tottenham Hotspur",
+        "shortDisplayName": "Spurs",
+        "location": "Tottenham Hotspur",
+        "nickname": "Spurs"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878773/competitions/401878773/competitors/367/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878777",
+   "date": "2026-09-20T15:30Z",
+   "name": "Manchester United at Fulham",
+   "shortName": "MAN @ FUL",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-09-20T15:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Craven Cottage"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBC"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "370",
+        "abbreviation": "FUL",
+        "displayName": "Fulham",
+        "shortDisplayName": "Fulham",
+        "location": "Fulham",
+        "nickname": "Fulham"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878777/competitions/401878777/competitors/370/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401878777/competitions/401878777/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401914261",
+   "date": "2026-09-16T19:00Z",
+   "name": "Brighton & Hove Albion at Manchester United",
+   "shortName": "BHA @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Carabao Cup"
+   },
+   "seasonType": {
+    "id": "4",
+    "type": 14282,
+    "name": "Third Round",
+    "abbreviation": "Third Round"
+   },
+   "week": null,
+   "league": {
+    "id": "3920",
+    "name": "English Carabao Cup",
+    "abbreviation": "Carabao Cup",
+    "slug": "eng.league_cup"
+   },
+   "competitions": [
+    {
+     "date": "2026-09-16T19:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.league_cup/events/401914261/competitions/401914261/competitors/360/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "331",
+        "abbreviation": "BHA",
+        "displayName": "Brighton & Hove Albion",
+        "shortDisplayName": "Brighton",
+        "location": "Brighton & Hove Albion",
+        "nickname": "Seagulls"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.league_cup/events/401914261/competitions/401914261/competitors/331/scores/38?lang=en&region=us",
+        "value": 3.0,
+        "displayValue": "3",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879278",
+   "date": "2026-09-13T15:30Z",
+   "name": "Manchester City at Manchester United",
+   "shortName": "MNC @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-09-13T15:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBCSN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879278/competitions/401879278/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "382",
+        "abbreviation": "MNC",
+        "displayName": "Manchester City",
+        "shortDisplayName": "Man City",
+        "location": "Manchester City",
+        "nickname": "Sky Blues"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879278/competitions/401879278/competitors/382/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915442",
+   "date": "2026-09-10T19:00Z",
+   "name": "Sabah FK at Manchester United",
+   "shortName": "SAB @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-09-10T19:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915442/competitions/401915442/competitors/360/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "21922",
+        "abbreviation": "SAB",
+        "displayName": "Sabah FK",
+        "shortDisplayName": "Sabah",
+        "location": "Sabah FK"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/uefa.champions/events/401915442/competitions/401915442/competitors/21922/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879291",
+   "date": "2026-09-06T13:00Z",
+   "name": "Manchester United at Everton",
+   "shortName": "MAN @ EVE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-09-06T13:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Hill Dickinson Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "368",
+        "abbreviation": "EVE",
+        "displayName": "Everton",
+        "shortDisplayName": "Everton",
+        "location": "Everton",
+        "nickname": "Toffees"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879291/competitions/401879291/competitors/368/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879291/competitions/401879291/competitors/360/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879293",
+   "date": "2026-08-30T15:30Z",
+   "name": "Ipswich Town at Manchester United",
+   "shortName": "IPS @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-30T15:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Tele"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879293/competitions/401879293/competitors/360/scores/38?lang=en&region=us",
+        "value": 5.0,
+        "displayValue": "5",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "373",
+        "abbreviation": "IPS",
+        "displayName": "Ipswich Town",
+        "shortDisplayName": "Ipswich",
+        "location": "Ipswich Town",
+        "nickname": "Tractor Boys"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879293/competitions/401879293/competitors/373/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879322",
+   "date": "2026-08-22T11:30Z",
+   "name": "Manchester United at Hull City",
+   "shortName": "MAN @ HUL",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-22T11:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "The MKM Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "USA Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Universo"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "306",
+        "abbreviation": "HUL",
+        "displayName": "Hull City",
+        "shortDisplayName": "Hull",
+        "location": "Hull City",
+        "nickname": "Tigers"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879322/competitions/401879322/competitors/306/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/eng.1/events/401879322/competitions/401879322/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401886562",
+   "date": "2026-08-15T14:45Z",
+   "name": "AC Milan at Manchester United",
+   "shortName": "MIL @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-15T14:45Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Municipal Stadium Wroclaw"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401886562/competitions/401886562/competitors/360/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "103",
+        "abbreviation": "MIL",
+        "displayName": "AC Milan",
+        "shortDisplayName": "Milan",
+        "location": "AC Milan"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401886562/competitions/401886562/competitors/103/scores/38?lang=en&region=us",
+        "value": 4.0,
+        "displayValue": "4",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401867394",
+   "date": "2026-08-12T18:30Z",
+   "name": "Leeds United at Manchester United",
+   "shortName": "LEE @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-12T18:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Manchester United win 5-4 on penalties"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "47",
+       "name": "STATUS_FINAL_PEN",
+       "state": "post",
+       "completed": true,
+       "description": "Final Score - After Penalties",
+       "detail": "FT-Pens",
+       "shortDetail": "FT-Pens"
+      }
+     },
+     "venue": {
+      "fullName": "Croke Park"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401867394/competitions/401867394/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        },
+        "shootoutScore": 5.0
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "357",
+        "abbreviation": "LEE",
+        "displayName": "Leeds United",
+        "shortDisplayName": "Leeds",
+        "location": "Leeds United",
+        "nickname": "Leeds"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401867394/competitions/401867394/competitors/357/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        },
+        "shootoutScore": 4.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401868048",
+   "date": "2026-08-08T15:00Z",
+   "name": "Manchester United at Paris Saint-Germain",
+   "shortName": "MAN @ PSG",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-08T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Ullevi Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "160",
+        "abbreviation": "PSG",
+        "displayName": "Paris Saint-Germain",
+        "shortDisplayName": "PSG",
+        "location": "Paris Saint-Germain"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401868048/competitions/401868048/competitors/160/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401868048/competitions/401868048/competitors/360/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401869198",
+   "date": "2026-08-01T13:00Z",
+   "name": "Atl\u00e9tico Madrid at Manchester United",
+   "shortName": "ATM @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-08-01T13:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Friends Arena"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401869198/competitions/401869198/competitors/360/scores/38?lang=en&region=us",
+        "value": 2.0,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "1068",
+        "abbreviation": "ATM",
+        "displayName": "Atl\u00e9tico Madrid",
+        "shortDisplayName": "Atl\u00e9tico",
+        "location": "Atl\u00e9tico Madrid"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401869198/competitions/401869198/competitors/1068/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401869196",
+   "date": "2026-07-24T16:00Z",
+   "name": "Manchester United at Rosenborg",
+   "shortName": "MAN @ ROS",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-07-24T16:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Lerkendal Stadion"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "438",
+        "abbreviation": "ROS",
+        "displayName": "Rosenborg",
+        "shortDisplayName": "Rosenborg",
+        "location": "Rosenborg"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401869196/competitions/401869196/competitors/438/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401869196/competitions/401869196/competitors/360/scores/38?lang=en&region=us",
+        "value": 5.0,
+        "displayValue": "5",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401863531",
+   "date": "2026-07-18T15:00Z",
+   "name": "Wrexham at Manchester United",
+   "shortName": "WXM @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 Club Friendly"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 13818,
+    "name": "2026 Club Friendly",
+    "abbreviation": "2026 Club Friendly"
+   },
+   "week": null,
+   "league": {
+    "id": "19834",
+    "name": "Club Friendly",
+    "abbreviation": "Club Friendly",
+    "slug": "club.friendly"
+   },
+   "competitions": [
+    {
+     "date": "2026-07-18T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "fullName": "Helsinki Olympic Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401863531/competitions/401863531/competitors/360/scores/38?lang=en&region=us",
+        "value": 0.0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "352",
+        "abbreviation": "WXM",
+        "displayName": "Wrexham",
+        "shortDisplayName": "Wrexham",
+        "location": "Wrexham",
+        "nickname": "Robins"
+       },
+       "score": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/soccer/leagues/club.friendly/events/401863531/competitions/401863531/competitors/352/scores/38?lang=en&region=us",
+        "value": 1.0,
+        "displayValue": "1",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

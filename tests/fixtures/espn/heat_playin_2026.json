@@ -1,0 +1,115 @@
+{
+ "team": {
+  "id": "14",
+  "abbreviation": "MIA",
+  "displayName": "Miami Heat",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 5,
+  "name": "Play-In Season",
+  "displayName": "2025-26"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401866755",
+   "date": "2026-04-14T23:30Z",
+   "name": "Miami Heat at Charlotte Hornets",
+   "shortName": "MIA @ CHA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "5",
+    "type": 5,
+    "name": "Play-In Season",
+    "abbreviation": "playin"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-14T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Play-In - East - 9th Place vs 10th Place"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "venue": {
+      "fullName": "Spectrum Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Prime Video"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 126.0,
+        "displayValue": "126"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

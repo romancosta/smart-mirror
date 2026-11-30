@@ -1,0 +1,18 @@
+{
+ "team": {
+  "id": "15",
+  "abbreviation": "MIA",
+  "displayName": "Miami Dolphins",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "requestedSeason": null,
+ "byeWeek": null,
+ "events": []
+}

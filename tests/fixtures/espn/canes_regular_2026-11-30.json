@@ -1,0 +1,1290 @@
+{
+ "team": {
+  "id": "2390",
+  "abbreviation": "MIA",
+  "displayName": "Miami Hurricanes",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401858206",
+   "date": "2026-09-05T01:00Z",
+   "name": "Miami Hurricanes at Stanford Cardinal",
+   "shortName": "MIA @ STAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 1,
+    "text": "Week 1"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-05T01:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Stanford Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "24",
+        "abbreviation": "STAN",
+        "displayName": "Stanford Cardinal",
+        "shortDisplayName": "Stanford",
+        "location": "Stanford",
+        "nickname": "Stanford"
+       },
+       "score": {
+        "value": 6.0,
+        "displayValue": "6"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 45.0,
+        "displayValue": "45"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858213",
+   "date": "2026-09-11T00:00Z",
+   "name": "Florida A&M Rattlers at Miami Hurricanes",
+   "shortName": "FAMU @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 2,
+    "text": "Week 2"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-11T00:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ACC Network"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 77.0,
+        "displayValue": "77"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "50",
+        "abbreviation": "FAMU",
+        "displayName": "Florida A&M Rattlers",
+        "shortDisplayName": "Florida A&M",
+        "location": "Florida A&M",
+        "nickname": "Florida A&M"
+       },
+       "score": {
+        "value": 7.0,
+        "displayValue": "7"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858226",
+   "date": "2026-09-18T23:30Z",
+   "name": "Miami Hurricanes at Wake Forest Demon Deacons",
+   "shortName": "MIA @ WAKE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 3,
+    "text": "Week 3"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-18T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Allegacy Federal Credit Union Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "154",
+        "abbreviation": "WAKE",
+        "displayName": "Wake Forest Demon Deacons",
+        "shortDisplayName": "Wake Forest",
+        "location": "Wake Forest",
+        "nickname": "Wake Forest"
+       },
+       "score": {
+        "value": 20.0,
+        "displayValue": "20"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 33.0,
+        "displayValue": "33"
+       },
+       "curatedRank": {
+        "current": 5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858238",
+   "date": "2026-09-26T22:30Z",
+   "name": "Central Michigan Chippewas at Miami Hurricanes",
+   "shortName": "CMU @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 4,
+    "text": "Week 4"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-26T22:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CW"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 52.0,
+        "displayValue": "52"
+       },
+       "curatedRank": {
+        "current": 6
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "2117",
+        "abbreviation": "CMU",
+        "displayName": "Central Michigan Chippewas",
+        "shortDisplayName": "C Michigan",
+        "location": "Central Michigan",
+        "nickname": "C Michigan"
+       },
+       "score": {
+        "value": 3.0,
+        "displayValue": "3"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858249",
+   "date": "2026-10-03T23:30Z",
+   "name": "Miami Hurricanes at Clemson Tigers",
+   "shortName": "MIA @ CLEM",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 5,
+    "text": "Week 5"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-03T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Memorial Stadium (Clemson, SC)"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "228",
+        "abbreviation": "CLEM",
+        "displayName": "Clemson Tigers",
+        "shortDisplayName": "Clemson",
+        "location": "Clemson",
+        "nickname": "Clemson"
+       },
+       "score": {
+        "value": 13.0,
+        "displayValue": "13"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 41.0,
+        "displayValue": "41"
+       },
+       "curatedRank": {
+        "current": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858263",
+   "date": "2026-10-17T23:00Z",
+   "name": "Florida State Seminoles at Miami Hurricanes",
+   "shortName": "FSU @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 7,
+    "text": "Week 7"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-17T23:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final/2OT",
+       "shortDetail": "Final/2OT",
+       "altDetail": "2OT"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Disney+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 43.0,
+        "displayValue": "43"
+       },
+       "curatedRank": {
+        "current": 3
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "52",
+        "abbreviation": "FSU",
+        "displayName": "Florida State Seminoles",
+        "shortDisplayName": "Florida St",
+        "location": "Florida State",
+        "nickname": "Florida St"
+       },
+       "score": {
+        "value": 35.0,
+        "displayValue": "35"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858274",
+   "date": "2026-10-24T16:00Z",
+   "name": "Pittsburgh Panthers at Miami Hurricanes",
+   "shortName": "PITT @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 8,
+    "text": "Week 8"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-24T16:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPNEWS"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Disney+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 52.0,
+        "displayValue": "52"
+       },
+       "curatedRank": {
+        "current": 1
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "221",
+        "abbreviation": "PITT",
+        "displayName": "Pittsburgh Panthers",
+        "shortDisplayName": "Pitt",
+        "location": "Pittsburgh",
+        "nickname": "Pitt"
+       },
+       "score": {
+        "value": 23.0,
+        "displayValue": "23"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858282",
+   "date": "2026-10-31T23:30Z",
+   "name": "Miami Hurricanes at North Carolina Tar Heels",
+   "shortName": "MIA @ UNC",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 9,
+    "text": "Week 9"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-31T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kenan Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "153",
+        "abbreviation": "UNC",
+        "displayName": "North Carolina Tar Heels",
+        "shortDisplayName": "North Carolina",
+        "location": "North Carolina",
+        "nickname": "North Carolina"
+       },
+       "score": {
+        "value": 35.0,
+        "displayValue": "35"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 38.0,
+        "displayValue": "38"
+       },
+       "curatedRank": {
+        "current": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858291",
+   "date": "2026-11-08T00:30Z",
+   "name": "Miami Hurricanes at Notre Dame Fighting Irish",
+   "shortName": "MIA @ ND",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 10,
+    "text": "Week 10"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-08T00:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Notre Dame Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "87",
+        "abbreviation": "ND",
+        "displayName": "Notre Dame Fighting Irish",
+        "shortDisplayName": "Notre Dame",
+        "location": "Notre Dame",
+        "nickname": "Notre Dame"
+       },
+       "score": {
+        "value": 31.0,
+        "displayValue": "31"
+       },
+       "curatedRank": {
+        "current": 11
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858296",
+   "date": "2026-11-14T17:00Z",
+   "name": "Duke Blue Devils at Miami Hurricanes",
+   "shortName": "DUKE @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 11,
+    "text": "Week 11"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-14T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 36.0,
+        "displayValue": "36"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "displayName": "Duke Blue Devils",
+        "shortDisplayName": "Duke",
+        "location": "Duke",
+        "nickname": "Duke"
+       },
+       "score": {
+        "value": 25.0,
+        "displayValue": "25"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858302",
+   "date": "2026-11-22T00:00Z",
+   "name": "Virginia Tech Hokies at Miami Hurricanes",
+   "shortName": "VT @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 12,
+    "text": "Week 12"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-22T00:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Disney+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 28.0,
+        "displayValue": "28"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "259",
+        "abbreviation": "VT",
+        "displayName": "Virginia Tech Hokies",
+        "shortDisplayName": "Virginia Tech",
+        "location": "Virginia Tech",
+        "nickname": "Virginia Tech"
+       },
+       "score": {
+        "value": 20.0,
+        "displayValue": "20"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858311",
+   "date": "2026-11-28T17:00Z",
+   "name": "Boston College Eagles at Miami Hurricanes",
+   "shortName": "BC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 13,
+    "text": "Week 13"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-28T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 45.0,
+        "displayValue": "45"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "103",
+        "abbreviation": "BC",
+        "displayName": "Boston College Eagles",
+        "shortDisplayName": "Boston College",
+        "location": "Boston College",
+        "nickname": "Boston College"
+       },
+       "score": {
+        "value": 11.0,
+        "displayValue": "11"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401858318",
+   "date": "2026-12-05T17:00Z",
+   "name": "Wake Forest Demon Deacons at Miami Hurricanes",
+   "shortName": "WAKE VS MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 14,
+    "text": "Week 14"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-12-05T17:00Z",
+     "neutralSite": true,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "ACC Championship"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 5th at 12:00 PM EST",
+       "shortDetail": "12/5 - 12:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Bank of America Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "154",
+        "abbreviation": "WAKE",
+        "displayName": "Wake Forest Demon Deacons",
+        "shortDisplayName": "Wake Forest",
+        "location": "Wake Forest",
+        "nickname": "Wake Forest"
+       },
+       "curatedRank": {
+        "current": 8
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

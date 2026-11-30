@@ -1,0 +1,1607 @@
+{
+ "team": {
+  "id": "15",
+  "abbreviation": "MIA",
+  "displayName": "Miami Dolphins",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "byeWeek": 6,
+ "events": [
+  {
+   "id": "401872928",
+   "date": "2026-09-13T20:25Z",
+   "name": "Miami Dolphins at Las Vegas Raiders",
+   "shortName": "MIA @ LV",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 1,
+    "text": "Week 1"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-13T20:25Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Allegiant Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "13",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Raiders",
+        "shortDisplayName": "Raiders",
+        "location": "Las Vegas",
+        "nickname": "Raiders"
+       },
+       "score": {
+        "value": 27.0,
+        "displayValue": "27"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 13.0,
+        "displayValue": "13"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401872942",
+   "date": "2026-09-20T20:25Z",
+   "name": "Miami Dolphins at San Francisco 49ers",
+   "shortName": "MIA @ SF",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 2,
+    "text": "Week 2"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-20T20:25Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Levi's Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "25",
+        "abbreviation": "SF",
+        "displayName": "San Francisco 49ers",
+        "shortDisplayName": "49ers",
+        "location": "San Francisco",
+        "nickname": "49ers"
+       },
+       "score": {
+        "value": 35.0,
+        "displayValue": "35"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 13.0,
+        "displayValue": "13"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401872952",
+   "date": "2026-09-27T17:00Z",
+   "name": "Kansas City Chiefs at Miami Dolphins",
+   "shortName": "KC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 3,
+    "text": "Week 3"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-09-27T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 10.0,
+        "displayValue": "10"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "12",
+        "abbreviation": "KC",
+        "displayName": "Kansas City Chiefs",
+        "shortDisplayName": "Chiefs",
+        "location": "Kansas City",
+        "nickname": "Chiefs"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401872974",
+   "date": "2026-10-04T20:05Z",
+   "name": "Miami Dolphins at Minnesota Vikings",
+   "shortName": "MIA @ MIN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 4,
+    "text": "Week 4"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-04T20:05Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "U.S. Bank Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Vikings",
+        "shortDisplayName": "Vikings",
+        "location": "Minnesota",
+        "nickname": "Vikings"
+       },
+       "score": {
+        "value": 15.0,
+        "displayValue": "15"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 10.0,
+        "displayValue": "10"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401872982",
+   "date": "2026-10-11T17:00Z",
+   "name": "Cincinnati Bengals at Miami Dolphins",
+   "shortName": "CIN @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 5,
+    "text": "Week 5"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-11T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "4",
+        "abbreviation": "CIN",
+        "displayName": "Cincinnati Bengals",
+        "shortDisplayName": "Bengals",
+        "location": "Cincinnati",
+        "nickname": "Bengals"
+       },
+       "score": {
+        "value": 31.0,
+        "displayValue": "31"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873015",
+   "date": "2026-10-25T17:00Z",
+   "name": "Miami Dolphins at New York Jets",
+   "shortName": "MIA @ NYJ",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 7,
+    "text": "Week 7"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-10-25T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "MetLife Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "20",
+        "abbreviation": "NYJ",
+        "displayName": "New York Jets",
+        "shortDisplayName": "Jets",
+        "location": "New York",
+        "nickname": "Jets"
+       },
+       "score": {
+        "value": 25.0,
+        "displayValue": "25"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 28.0,
+        "displayValue": "28"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873034",
+   "date": "2026-11-01T21:25Z",
+   "name": "New England Patriots at Miami Dolphins",
+   "shortName": "NE @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 8,
+    "text": "Week 8"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-01T21:25Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 19.0,
+        "displayValue": "19"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "17",
+        "abbreviation": "NE",
+        "displayName": "New England Patriots",
+        "shortDisplayName": "Patriots",
+        "location": "New England",
+        "nickname": "Patriots"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873042",
+   "date": "2026-11-08T18:00Z",
+   "name": "Detroit Lions at Miami Dolphins",
+   "shortName": "DET @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 9,
+    "text": "Week 9"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-08T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 9.0,
+        "displayValue": "9"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Lions",
+        "shortDisplayName": "Lions",
+        "location": "Detroit",
+        "nickname": "Lions"
+       },
+       "score": {
+        "value": 19.0,
+        "displayValue": "19"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873059",
+   "date": "2026-11-15T18:00Z",
+   "name": "Miami Dolphins at Indianapolis Colts",
+   "shortName": "MIA @ IND",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 10,
+    "text": "Week 10"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-15T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Lucas Oil Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "11",
+        "abbreviation": "IND",
+        "displayName": "Indianapolis Colts",
+        "shortDisplayName": "Colts",
+        "location": "Indianapolis",
+        "nickname": "Colts"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 22.0,
+        "displayValue": "22"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873070",
+   "date": "2026-11-22T18:00Z",
+   "name": "Miami Dolphins at Buffalo Bills",
+   "shortName": "MIA @ BUF",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 11,
+    "text": "Week 11"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-22T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Highmark Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "displayName": "Buffalo Bills",
+        "shortDisplayName": "Bills",
+        "location": "Buffalo",
+        "nickname": "Bills"
+       },
+       "score": {
+        "value": 26.0,
+        "displayValue": "26"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 9.0,
+        "displayValue": "9"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873089",
+   "date": "2026-11-29T18:00Z",
+   "name": "New York Jets at Miami Dolphins",
+   "shortName": "NYJ @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 12,
+    "text": "Week 12"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-11-29T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "score": {
+        "value": 12.0,
+        "displayValue": "12"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "20",
+        "abbreviation": "NYJ",
+        "displayName": "New York Jets",
+        "shortDisplayName": "Jets",
+        "location": "New York",
+        "nickname": "Jets"
+       },
+       "score": {
+        "value": 23.0,
+        "displayValue": "23"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873103",
+   "date": "2026-12-06T21:05Z",
+   "name": "Miami Dolphins at Denver Broncos",
+   "shortName": "MIA @ DEN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 13,
+    "text": "Week 13"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-12-06T21:05Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 6th at 4:05 PM EST",
+       "shortDetail": "12/6 - 4:05 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Empower Field at Mile High"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN",
+        "displayName": "Denver Broncos",
+        "shortDisplayName": "Broncos",
+        "location": "Denver",
+        "nickname": "Broncos"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873111",
+   "date": "2026-12-13T18:00Z",
+   "name": "Chicago Bears at Miami Dolphins",
+   "shortName": "CHI @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 14,
+    "text": "Week 14"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-12-13T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 13th at 1:00 PM EST",
+       "shortDetail": "12/13 - 1:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "3",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bears",
+        "shortDisplayName": "Bears",
+        "location": "Chicago",
+        "nickname": "Bears"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873133",
+   "date": "2026-12-20T18:00Z",
+   "name": "Miami Dolphins at Green Bay Packers",
+   "shortName": "MIA @ GB",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 15,
+    "text": "Week 15"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-12-20T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 20th at 1:00 PM EST",
+       "shortDetail": "12/20 - 1:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Lambeau Field"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "9",
+        "abbreviation": "GB",
+        "displayName": "Green Bay Packers",
+        "shortDisplayName": "Packers",
+        "location": "Green Bay",
+        "nickname": "Packers"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873150",
+   "date": "2026-12-27T18:00Z",
+   "name": "Los Angeles Chargers at Miami Dolphins",
+   "shortName": "LAC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 16,
+    "text": "Week 16"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-12-27T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 27th at 1:00 PM EST",
+       "shortDetail": "12/27 - 1:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "24",
+        "abbreviation": "LAC",
+        "displayName": "Los Angeles Chargers",
+        "shortDisplayName": "Chargers",
+        "location": "Los Angeles",
+        "nickname": "Chargers"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873161",
+   "date": "2027-01-03T18:00Z",
+   "name": "Buffalo Bills at Miami Dolphins",
+   "shortName": "BUF @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 17,
+    "text": "Week 17"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2027-01-03T18:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, January 3rd at 1:00 PM EST",
+       "shortDetail": "1/3 - 1:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CBS"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "displayName": "Buffalo Bills",
+        "shortDisplayName": "Bills",
+        "location": "Buffalo",
+        "nickname": "Bills"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873180",
+   "date": "2027-01-10T05:00Z",
+   "name": "Miami Dolphins at New England Patriots",
+   "shortName": "MIA @ NE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 18,
+    "text": "Week 18"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2027-01-10T05:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Flex Game: 1/9 or 1/10"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "1/10 - TBD",
+       "shortDetail": "TBD"
+      }
+     },
+     "venue": {
+      "fullName": "Gillette Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "17",
+        "abbreviation": "NE",
+        "displayName": "New England Patriots",
+        "shortDisplayName": "Patriots",
+        "location": "New England",
+        "nickname": "Patriots"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIA",
+        "displayName": "Miami Dolphins",
+        "shortDisplayName": "Dolphins",
+        "location": "Miami",
+        "nickname": "Dolphins"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,225 @@
+{
+ "team": {
+  "id": "14",
+  "abbreviation": "MIA",
+  "displayName": "Miami Heat",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "type": 5,
+  "name": "Play-In Season",
+  "displayName": "2024-25"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401766460",
+   "date": "2025-04-16T23:30Z",
+   "name": "Miami Heat at Chicago Bulls",
+   "shortName": "MIA @ CHI",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "5",
+    "type": 5,
+    "name": "Play-In Season",
+    "abbreviation": "playin"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-16T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Play-In - East - 9th Place vs 10th Place"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "United Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 90.0,
+        "displayValue": "90"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 109.0,
+        "displayValue": "109"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401766462",
+   "date": "2025-04-18T23:00Z",
+   "name": "Miami Heat at Atlanta Hawks",
+   "shortName": "MIA @ ATL",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "5",
+    "type": 5,
+    "name": "Play-In Season",
+    "abbreviation": "playin"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-18T23:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Play-In - East - 8th Seed Game"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "venue": {
+      "fullName": "State Farm Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "TNT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "truTV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "HBO Max"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks",
+        "shortDisplayName": "Hawks",
+        "location": "Atlanta"
+       },
+       "score": {
+        "value": 114.0,
+        "displayValue": "114"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

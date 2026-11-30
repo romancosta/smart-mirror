@@ -1,0 +1,453 @@
+{
+ "team": {
+  "id": "2390",
+  "abbreviation": "MIA",
+  "displayName": "Miami Hurricanes",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "type": 3,
+  "name": "Postseason",
+  "displayName": "2025"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401779841",
+   "date": "2025-12-20T17:00Z",
+   "name": "Miami Hurricanes at Texas A&M Aggies",
+   "shortName": "MIA @ TA&M",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": {
+    "number": 1,
+    "text": "Bowls"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-20T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff First Round Game"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kyle Field"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "245",
+        "abbreviation": "TA&M",
+        "displayName": "Texas A&M Aggies",
+        "shortDisplayName": "Texas A&M",
+        "location": "Texas A&M",
+        "nickname": "Texas A&M"
+       },
+       "score": {
+        "value": 3.0,
+        "displayValue": "3"
+       },
+       "curatedRank": {
+        "current": 7
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 10.0,
+        "displayValue": "10"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401769070",
+   "date": "2026-01-01T00:30Z",
+   "name": "Miami Hurricanes at Ohio State Buckeyes",
+   "shortName": "MIA VS OSU",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": {
+    "number": 1,
+    "text": "Bowls"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-01T00:30Z",
+     "neutralSite": true,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "AT&T Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "194",
+        "abbreviation": "OSU",
+        "displayName": "Ohio State Buckeyes",
+        "shortDisplayName": "Ohio State",
+        "location": "Ohio State",
+        "nickname": "Ohio State"
+       },
+       "score": {
+        "value": 14.0,
+        "displayValue": "14"
+       },
+       "curatedRank": {
+        "current": 2
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401769075",
+   "date": "2026-01-09T00:30Z",
+   "name": "Miami Hurricanes at Ole Miss Rebels",
+   "shortName": "MIA VS MISS",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": {
+    "number": 1,
+    "text": "Bowls"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-09T00:30Z",
+     "neutralSite": true,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff Semifinal at the Vrbo Fiesta Bowl"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "State Farm Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "145",
+        "abbreviation": "MISS",
+        "displayName": "Ole Miss Rebels",
+        "shortDisplayName": "Ole Miss",
+        "location": "Ole Miss",
+        "nickname": "Ole Miss"
+       },
+       "score": {
+        "value": 27.0,
+        "displayValue": "27"
+       },
+       "curatedRank": {
+        "current": 6
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 31.0,
+        "displayValue": "31"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401769076",
+   "date": "2026-01-20T00:30Z",
+   "name": "Miami Hurricanes at Indiana Hoosiers",
+   "shortName": "MIA @ IU",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": {
+    "number": 1,
+    "text": "Bowls"
+   },
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-20T00:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "33",
+      "text": "Championship Game",
+      "abbreviation": "Championship",
+      "slug": "championship",
+      "type": "championship"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "College Football Playoff National Championship Presented by AT&T"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ERADM"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "84",
+        "abbreviation": "IU",
+        "displayName": "Indiana Hoosiers",
+        "shortDisplayName": "Indiana",
+        "location": "Indiana",
+        "nickname": "Indiana"
+       },
+       "score": {
+        "value": 27.0,
+        "displayValue": "27"
+       },
+       "curatedRank": {
+        "current": 1
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 21.0,
+        "displayValue": "21"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

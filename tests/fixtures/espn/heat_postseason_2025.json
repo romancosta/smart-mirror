@@ -1,0 +1,444 @@
+{
+ "team": {
+  "id": "14",
+  "abbreviation": "MIA",
+  "displayName": "Miami Heat",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "type": 3,
+  "name": "Postseason",
+  "displayName": "2024-25"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401767816",
+   "date": "2025-04-20T23:00Z",
+   "name": "Miami Heat at Cleveland Cavaliers",
+   "shortName": "MIA @ CLE",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-20T23:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "14",
+      "text": "Round of 16",
+      "abbreviation": "RD16",
+      "slug": "round-of-16",
+      "type": "round-of-16"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "East 1st Round - Game 1"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Rocket Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "TNT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "truTV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "HBO Max"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 100.0,
+        "displayValue": "100"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401768035",
+   "date": "2025-04-23T23:30Z",
+   "name": "Miami Heat at Cleveland Cavaliers",
+   "shortName": "MIA @ CLE",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-23T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "14",
+      "text": "Round of 16",
+      "abbreviation": "RD16",
+      "slug": "round-of-16",
+      "type": "round-of-16"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "East 1st Round - Game 2"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Rocket Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401768036",
+   "date": "2025-04-26T17:00Z",
+   "name": "Cleveland Cavaliers at Miami Heat",
+   "shortName": "CLE @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-26T17:00Z",
+     "neutralSite": false,
+     "type": {
+      "id": "14",
+      "text": "Round of 16",
+      "abbreviation": "RD16",
+      "slug": "round-of-16",
+      "type": "round-of-16"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "East 1st Round - Game 3"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "TNT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 87.0,
+        "displayValue": "87"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401768037",
+   "date": "2025-04-28T23:30Z",
+   "name": "Cleveland Cavaliers at Miami Heat",
+   "shortName": "CLE @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2024-25"
+   },
+   "seasonType": {
+    "id": "3",
+    "type": 3,
+    "name": "Postseason",
+    "abbreviation": "post"
+   },
+   "week": null,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-04-28T23:30Z",
+     "neutralSite": false,
+     "type": {
+      "id": "14",
+      "text": "Round of 16",
+      "abbreviation": "RD16",
+      "slug": "round-of-16",
+      "type": "round-of-16"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "East 1st Round - Game 4"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "TNT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "truTV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "HBO Max"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 83.0,
+        "displayValue": "83"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 138.0,
+        "displayValue": "138"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

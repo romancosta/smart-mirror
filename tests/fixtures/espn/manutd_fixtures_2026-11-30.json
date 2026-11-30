@@ -1,0 +1,2127 @@
+{
+ "team": {
+  "id": "360",
+  "abbreviation": "MAN",
+  "displayName": "Manchester United",
+  "location": "Manchester United"
+ },
+ "season": {
+  "year": 2026,
+  "type": 14308,
+  "name": "2026-27 English Premier League",
+  "displayName": "2026-27 English Premier League",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 14308,
+  "name": "2026-27 English Premier League",
+  "displayName": "2026-27 English Premier League"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401879217",
+   "date": "2026-12-02T20:15Z",
+   "name": "Manchester United at Newcastle United",
+   "shortName": "MAN @ NEW",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-02T20:15Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, December 2nd at 3:15 PM EST",
+       "shortDetail": "12/2 - 3:15 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "St. James' Park"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "361",
+        "abbreviation": "NEW",
+        "displayName": "Newcastle United",
+        "shortDisplayName": "Newcastle",
+        "location": "Newcastle United",
+        "nickname": "Magpies/Toon"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879210",
+   "date": "2026-12-05T15:00Z",
+   "name": "Coventry City at Manchester United",
+   "shortName": "COV @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-05T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 5th at 10:00 AM EST",
+       "shortDetail": "12/5 - 10:00 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "388",
+        "abbreviation": "COV",
+        "displayName": "Coventry City",
+        "shortDisplayName": "Coventry",
+        "location": "Coventry City",
+        "nickname": "Sky Blues"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915371",
+   "date": "2026-12-08T20:00Z",
+   "name": "RB Leipzig at Manchester United",
+   "shortName": "RBL @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-08T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Tue, December 8th at 3:00 PM EST",
+       "shortDetail": "12/8 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "11420",
+        "abbreviation": "RBL",
+        "displayName": "RB Leipzig",
+        "shortDisplayName": "RB Leipzig",
+        "location": "RB Leipzig"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879207",
+   "date": "2026-12-13T19:00Z",
+   "name": "Manchester United at Crystal Palace",
+   "shortName": "MAN @ CRY",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-13T19:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 13th at 2:00 PM EST",
+       "shortDetail": "12/13 - 2:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Selhurst Park"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "384",
+        "abbreviation": "CRY",
+        "displayName": "Crystal Palace",
+        "shortDisplayName": "C Palace",
+        "location": "Crystal Palace",
+        "nickname": "Eagles"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879204",
+   "date": "2026-12-20T16:30Z",
+   "name": "Manchester United at Arsenal",
+   "shortName": "MAN @ ARS",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-20T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 20th at 11:30 AM EST",
+       "shortDetail": "12/20 - 11:30 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Emirates Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "359",
+        "abbreviation": "ARS",
+        "displayName": "Arsenal",
+        "shortDisplayName": "Arsenal",
+        "location": "Arsenal",
+        "nickname": "Gunners"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879195",
+   "date": "2026-12-27T16:30Z",
+   "name": "Nottingham Forest at Manchester United",
+   "shortName": "NFO @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-27T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 27th at 11:30 AM EST",
+       "shortDetail": "12/27 - 11:30 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "393",
+        "abbreviation": "NFO",
+        "displayName": "Nottingham Forest",
+        "shortDisplayName": "Nottm Forest",
+        "location": "Nottingham Forest",
+        "nickname": "Nottingham F."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879188",
+   "date": "2026-12-30T19:30Z",
+   "name": "Sunderland at Manchester United",
+   "shortName": "SUN @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2026-12-30T19:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, December 30th at 2:30 PM EST",
+       "shortDetail": "12/30 - 2:30 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "366",
+        "abbreviation": "SUN",
+        "displayName": "Sunderland",
+        "shortDisplayName": "Sunderland",
+        "location": "Sunderland",
+        "nickname": "Black Cats/Wearsiders"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878728",
+   "date": "2027-01-02T12:30Z",
+   "name": "Manchester United at Brighton & Hove Albion",
+   "shortName": "MAN @ BHA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-02T12:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, January 2nd at 7:30 AM EST",
+       "shortDetail": "1/2 - 7:30 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "American Express Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "331",
+        "abbreviation": "BHA",
+        "displayName": "Brighton & Hove Albion",
+        "shortDisplayName": "Brighton",
+        "location": "Brighton & Hove Albion",
+        "nickname": "Seagulls"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879170",
+   "date": "2027-01-07T20:00Z",
+   "name": "Newcastle United at Manchester United",
+   "shortName": "NEW @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-07T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Thu, January 7th at 3:00 PM EST",
+       "shortDetail": "1/7 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "361",
+        "abbreviation": "NEW",
+        "displayName": "Newcastle United",
+        "shortDisplayName": "Newcastle",
+        "location": "Newcastle United",
+        "nickname": "Magpies/Toon"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878725",
+   "date": "2027-01-16T17:30Z",
+   "name": "Manchester United at Aston Villa",
+   "shortName": "MAN @ AVL",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-16T17:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, January 16th at 12:30 PM EST",
+       "shortDetail": "1/16 - 12:30 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Villa Park"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "362",
+        "abbreviation": "AVL",
+        "displayName": "Aston Villa",
+        "shortDisplayName": "Aston Villa",
+        "location": "Aston Villa",
+        "nickname": "Aston Villa"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915357",
+   "date": "2027-01-20T20:00Z",
+   "name": "Bayern Munich at Manchester United",
+   "shortName": "MUN @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-20T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 20th at 3:00 PM EST",
+       "shortDetail": "1/20 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "132",
+        "abbreviation": "MUN",
+        "displayName": "Bayern Munich",
+        "shortDisplayName": "Bayern",
+        "location": "Bayern Munich"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878718",
+   "date": "2027-01-24T16:30Z",
+   "name": "Liverpool at Manchester United",
+   "shortName": "LIV @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-24T16:30Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, January 24th at 11:30 AM EST",
+       "shortDetail": "1/24 - 11:30 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "364",
+        "abbreviation": "LIV",
+        "displayName": "Liverpool",
+        "shortDisplayName": "Liverpool",
+        "location": "Liverpool",
+        "nickname": "Reds"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915349",
+   "date": "2027-01-27T20:00Z",
+   "name": "Manchester United at Villarreal",
+   "shortName": "MAN @ VIL",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 UEFA Champions League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14534,
+    "name": "League Phase",
+    "abbreviation": "League Phase"
+   },
+   "week": null,
+   "league": {
+    "id": "775",
+    "name": "UEFA Champions League",
+    "abbreviation": "UEFA Champions League",
+    "slug": "uefa.champions"
+   },
+   "competitions": [
+    {
+     "date": "2027-01-27T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 3:00 PM EST",
+       "shortDetail": "1/27 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Estadio de la Cer\u00e1mica"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Paramount+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "102",
+        "abbreviation": "VIL",
+        "displayName": "Villarreal",
+        "shortDisplayName": "Villarreal",
+        "location": "Villarreal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878715",
+   "date": "2027-02-01T20:00Z",
+   "name": "Manchester United at Brentford",
+   "shortName": "MAN @ BRE",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-02-01T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Mon, February 1st at 3:00 PM EST",
+       "shortDetail": "2/1 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Gtech Community Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "337",
+        "abbreviation": "BRE",
+        "displayName": "Brentford",
+        "shortDisplayName": "Brentford",
+        "location": "Brentford",
+        "nickname": "Brentford"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879148",
+   "date": "2027-02-06T15:00Z",
+   "name": "Chelsea at Manchester United",
+   "shortName": "CHE @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-02-06T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, February 6th at 10:00 AM EST",
+       "shortDetail": "2/6 - 10:00 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "shortDisplayName": "Chelsea",
+        "location": "Chelsea",
+        "nickname": "Blues"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879142",
+   "date": "2027-02-10T20:00Z",
+   "name": "Brighton & Hove Albion at Manchester United",
+   "shortName": "BHA @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-02-10T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, February 10th at 3:00 PM EST",
+       "shortDetail": "2/10 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "331",
+        "abbreviation": "BHA",
+        "displayName": "Brighton & Hove Albion",
+        "shortDisplayName": "Brighton",
+        "location": "Brighton & Hove Albion",
+        "nickname": "Seagulls"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879134",
+   "date": "2027-02-20T15:00Z",
+   "name": "Manchester United at Nottingham Forest",
+   "shortName": "MAN @ NFO",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-02-20T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, February 20th at 10:00 AM EST",
+       "shortDetail": "2/20 - 10:00 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "The City Ground"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "393",
+        "abbreviation": "NFO",
+        "displayName": "Nottingham Forest",
+        "shortDisplayName": "Nottm Forest",
+        "location": "Nottingham Forest",
+        "nickname": "Nottingham F."
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878697",
+   "date": "2027-02-27T15:00Z",
+   "name": "Arsenal at Manchester United",
+   "shortName": "ARS @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-02-27T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, February 27th at 10:00 AM EST",
+       "shortDetail": "2/27 - 10:00 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "359",
+        "abbreviation": "ARS",
+        "displayName": "Arsenal",
+        "shortDisplayName": "Arsenal",
+        "location": "Arsenal",
+        "nickname": "Gunners"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879122",
+   "date": "2027-03-03T20:00Z",
+   "name": "Manchester United at Sunderland",
+   "shortName": "MAN @ SUN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-03-03T20:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, March 3rd at 3:00 PM EST",
+       "shortDetail": "3/3 - 3:00 PM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Stadium of Light"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "366",
+        "abbreviation": "SUN",
+        "displayName": "Sunderland",
+        "shortDisplayName": "Sunderland",
+        "location": "Sunderland",
+        "nickname": "Black Cats/Wearsiders"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879118",
+   "date": "2027-03-13T15:00Z",
+   "name": "Everton at Manchester United",
+   "shortName": "EVE @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-03-13T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, March 13th at 10:00 AM EST",
+       "shortDetail": "3/13 - 10:00 AM EST"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "368",
+        "abbreviation": "EVE",
+        "displayName": "Everton",
+        "shortDisplayName": "Everton",
+        "location": "Everton",
+        "nickname": "Toffees"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879108",
+   "date": "2027-03-20T15:00Z",
+   "name": "Manchester United at Manchester City",
+   "shortName": "MAN @ MNC",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-03-20T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, March 20th at 11:00 AM EDT",
+       "shortDetail": "3/20 - 11:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Etihad Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "382",
+        "abbreviation": "MNC",
+        "displayName": "Manchester City",
+        "shortDisplayName": "Man City",
+        "location": "Manchester City",
+        "nickname": "Sky Blues"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879100",
+   "date": "2027-04-10T14:00Z",
+   "name": "Hull City at Manchester United",
+   "shortName": "HUL @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-04-10T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, April 10th at 10:00 AM EDT",
+       "shortDetail": "4/10 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "306",
+        "abbreviation": "HUL",
+        "displayName": "Hull City",
+        "shortDisplayName": "Hull",
+        "location": "Hull City",
+        "nickname": "Tigers"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879096",
+   "date": "2027-04-17T14:00Z",
+   "name": "Manchester United at Ipswich Town",
+   "shortName": "MAN @ IPS",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-04-17T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, April 17th at 10:00 AM EDT",
+       "shortDetail": "4/17 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Portman Road"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "373",
+        "abbreviation": "IPS",
+        "displayName": "Ipswich Town",
+        "shortDisplayName": "Ipswich",
+        "location": "Ipswich Town",
+        "nickname": "Tractor Boys"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879091",
+   "date": "2027-04-24T14:00Z",
+   "name": "Crystal Palace at Manchester United",
+   "shortName": "CRY @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-04-24T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, April 24th at 10:00 AM EDT",
+       "shortDetail": "4/24 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "384",
+        "abbreviation": "CRY",
+        "displayName": "Crystal Palace",
+        "shortDisplayName": "C Palace",
+        "location": "Crystal Palace",
+        "nickname": "Eagles"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878675",
+   "date": "2027-05-01T14:00Z",
+   "name": "Manchester United at Coventry City",
+   "shortName": "MAN @ COV",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-05-01T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, May 1st at 10:00 AM EDT",
+       "shortDetail": "5/1 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Coventry Building Society Arena"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "388",
+        "abbreviation": "COV",
+        "displayName": "Coventry City",
+        "shortDisplayName": "Coventry",
+        "location": "Coventry City",
+        "nickname": "Sky Blues"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878672",
+   "date": "2027-05-08T14:00Z",
+   "name": "Manchester United at AFC Bournemouth",
+   "shortName": "MAN @ BOU",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-05-08T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, May 8th at 10:00 AM EDT",
+       "shortDetail": "5/8 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Vitality Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "349",
+        "abbreviation": "BOU",
+        "displayName": "AFC Bournemouth",
+        "shortDisplayName": "Bournemouth",
+        "location": "AFC Bournemouth",
+        "nickname": "Bournemouth"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879074",
+   "date": "2027-05-15T14:00Z",
+   "name": "Leeds United at Manchester United",
+   "shortName": "LEE @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-05-15T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, May 15th at 10:00 AM EDT",
+       "shortDetail": "5/15 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "357",
+        "abbreviation": "LEE",
+        "displayName": "Leeds United",
+        "shortDisplayName": "Leeds",
+        "location": "Leeds United",
+        "nickname": "Leeds"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879065",
+   "date": "2027-05-23T14:00Z",
+   "name": "Manchester United at Tottenham Hotspur",
+   "shortName": "MAN @ TOT",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-05-23T14:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, May 23rd at 10:00 AM EDT",
+       "shortDetail": "5/23 - 10:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Tottenham Hotspur Stadium"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "367",
+        "abbreviation": "TOT",
+        "displayName": "Tottenham Hotspur",
+        "shortDisplayName": "Spurs",
+        "location": "Tottenham Hotspur",
+        "nickname": "Spurs"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879058",
+   "date": "2027-05-30T15:00Z",
+   "name": "Fulham at Manchester United",
+   "shortName": "FUL @ MAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English Premier League"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14308,
+    "name": "2026-27 English Premier League",
+    "abbreviation": "2026-27 English Premier League"
+   },
+   "week": null,
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "abbreviation": "Premier League",
+    "slug": "eng.1"
+   },
+   "competitions": [
+    {
+     "date": "2027-05-30T15:00Z",
+     "neutralSite": false,
+     "type": null,
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, May 30th at 11:00 AM EDT",
+       "shortDetail": "5/30 - 11:00 AM EDT"
+      }
+     },
+     "venue": {
+      "fullName": "Old Trafford"
+     },
+     "broadcasts": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "shortDisplayName": "Man Utd",
+        "location": "Manchester United",
+        "nickname": "Red Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "370",
+        "abbreviation": "FUL",
+        "displayName": "Fulham",
+        "shortDisplayName": "Fulham",
+        "location": "Fulham",
+        "nickname": "Fulham"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
