@@ -1,0 +1,235 @@
+# Smart mirror (MagicMirror² on a converted Lululemon Mirror)
+
+Raspberry Pi 4B → HDMI0 → LVDS board → 40" 1080p panel hung in **portrait**, behind two-way glass.
+Pure black, white/grey text, clear centre for your reflection. Top band: clock + weather. Bottom band: high tides, UNH quote, sports.
+
+| Module | Source | Key? |
+|---|---|---|
+| Clock, current weather, 5-day forecast (33019) | NWS via MagicMirror's built-in `weathergov` provider | none |
+| Sports: Man Utd (all competitions), Heat, Canes, Dolphins | ESPN public API (`modules/MMM-TeamSchedule`) | none |
+| UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
+| Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
+| Phone control | MMM-Remote-Control, LAN only | none |
+
+Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2.
+
+---
+
+## 1. Flash the microSD (Windows PC)
+
+Use the **new** card. Do not use the card that runs "Steven".
+
+1. Install **Raspberry Pi Imager** from <https://www.raspberrypi.com/software/> and open it.
+2. **Device:** Raspberry Pi 4.
+3. **OS:** *Raspberry Pi OS (other)* → **Raspberry Pi OS Lite (64-bit)**. (Lite on purpose: no desktop panels or pop-ups to show through the glass.)
+4. **Storage:** pick the new card. Check the size and name carefully before continuing.
+5. In the customisation / settings screens (Imager shows them as "Customisation", "OS customisation" or "Edit settings", depending on version), set exactly:
+   - **Hostname:** `mirror`
+   - **Username:** `admin`, with a password you will remember
+   - **Wi-Fi:** leave empty (you will use Ethernet)
+   - **Time zone:** `America/New_York` (or the capital city "New York"), **keyboard:** `us`
+   - **Services / Remote access:** enable **SSH**, password authentication
+6. **Write**, wait for "verified", remove the card.
+
+## 2. First boot
+
+1. Card into the Pi, **Ethernet** into the Pi.
+2. Connect the LVDS board to the Pi's **HDMI0 port** (the micro-HDMI port nearest the USB-C power connector), then power on.
+3. Wait about 2 minutes for the first boot. You may see a text console; that is normal at this stage.
+4. On your PC open **PowerShell** and connect (accept the fingerprint prompt by typing `yes`):
+
+```powershell
+ssh admin@mirror.local
+```
+
+If `mirror.local` does not resolve, find the Pi's IP address in your router's device list and use `ssh admin@<that address>` instead.
+
+## 3. Install (on the Pi, in the SSH session)
+
+Copy-paste this whole block. It asks three or four questions, and every question has a default you can accept with Enter.
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone --branch ccr-45e196d3-4g3bnt https://github.com/romancosta/smart-mirror.git ~/smart-mirror
+~/smart-mirror/install.sh
+```
+
+(`ccr-45e196d3-4g3bnt` is the branch this was built on. After it is merged to `main`, drop `--branch ccr-45e196d3-4g3bnt`. `update.sh` follows whichever branch is checked out.)
+
+The install takes about 10 to 15 minutes. It is safe to re-run if anything is interrupted. It will:
+
+- install the display stack (`labwc` compositor, `wlr-randr`, `wlopm`), Electron's libraries, Node 22 and pm2;
+- install MagicMirror and the modules, with this repo's `config/` linked in;
+- set console autologin → labwc → MagicMirror, with the rotation applied;
+- turn off console screen blanking and, if you accept the default, force HDMI0 to 1920×1080@60 (this is the usual cure for "no signal" on LVDS boards);
+- register MagicMirror with pm2 so it starts on every boot.
+
+When it asks to reboot, answer `y`. After about a minute the mirror appears.
+
+**Phone control:** on a phone on the same Wi-Fi/LAN open `http://mirror.local:8080/remote.html`. If the phone can't resolve `.local`, run `hostname -I` on the Pi and use `http://<that address>:8080/remote.html`.
+
+## 4. Daily use
+
+```bash
+pm2 status                      # is it running?
+pm2 logs magicmirror --lines 50 # recent log
+pm2 restart magicmirror         # restart after editing config
+~/smart-mirror/update.sh        # pull the latest version and restart
+```
+
+`update.sh` keeps your local edits (it stashes and re-applies them), checks the config before restarting, and rolls back if the check fails.
+
+---
+
+## 5. Change teams, ticker, location, rotation
+
+All of it lives in `~/smart-mirror/config/config.js`. Open it with `nano ~/smart-mirror/config/config.js` (save with Ctrl+O then Enter, exit with Ctrl+X), then `pm2 restart magicmirror`.
+
+**Stock ticker** (prompts you):
+
+```bash
+~/smart-mirror/scripts/set-ticker.sh
+```
+
+**Location** (prompts for a US ZIP; updates weather coordinates and lets you pick the nearest NOAA tide station):
+
+```bash
+~/smart-mirror/scripts/set-location.sh
+```
+
+**Teams.** Search ESPN for the team (prompts you), then paste the printed line into the `teams: [ ... ]` list in `config.js`, replacing or adding to a line there:
+
+```bash
+~/smart-mirror/scripts/find-team.sh
+```
+
+Soccer clubs print `league: "all"`, which includes the league, domestic cups and European games. Add `includeFriendlies: false` to a team to hide preseason friendlies.
+
+**Rotation** is a setting in `~/smart-mirror/.env` (`MIRROR_ROTATION=0|90|180|270`); see "Rotation is wrong" below.
+
+**Other tunables**, all in `config.js`: refresh intervals (`updateInterval`, `liveUpdateInterval`, `intervals`), the "stale" threshold (`staleAfter`), clock format, module positions, tide units and datum, weather options. The `SITE` block at the top holds latitude, longitude and time zone.
+
+**Optional Finnhub key** (a third stock-price fallback; you almost certainly don't need it):
+
+```bash
+read -r -s -p "Finnhub API key (get one free at https://finnhub.io/register): " K; echo
+echo "FINNHUB_API_KEY='$K'" >> ~/smart-mirror/.env && chmod 600 ~/smart-mirror/.env && pm2 restart magicmirror
+```
+
+---
+
+## 6. Troubleshooting
+
+### No signal on HDMI0
+
+1. Make sure the cable is in **HDMI0** (nearest the USB-C power port), and the LVDS board is powered.
+2. See whether the Pi detects anything (over SSH):
+
+```bash
+for f in /sys/class/drm/card*-HDMI-A-*/status; do echo "$f: $(cat "$f")"; done
+cat /boot/firmware/cmdline.txt
+```
+
+3. `cmdline.txt` should contain `video=HDMI-A-1:1920x1080@60e`. If it doesn't, re-run the installer and answer `yes` to forcing HDMI. Or set it by hand:
+
+```bash
+source ~/smart-mirror/scripts/lib/common.sh
+SUDO=sudo cmdline_set /boot/firmware/cmdline.txt "video=HDMI-A-1:1920x1080@60e" && sudo reboot
+```
+
+4. Undo everything the installer changed in `cmdline.txt`:
+
+```bash
+sudo cp /boot/firmware/cmdline.txt.mirror-backup /boot/firmware/cmdline.txt && sudo reboot
+```
+
+5. Check power: `vcgencmd get_throttled` should print `throttled=0x0`. Anything else means an under-voltage supply, which causes flicker and dropouts. Use a 5V/3A supply.
+6. Still nothing: plug the same LVDS board into a laptop. If that fails too, the problem is the board or panel, not the Pi.
+
+### Rotation is wrong (sideways or upside-down)
+
+Flip 90↔270. Copy-paste; it asks and applies immediately, with no reboot:
+
+```bash
+read -r -p "Rotation (0/90/180/270) [270]: " R; R=${R:-270}
+source ~/smart-mirror/scripts/lib/common.sh && env_set ~/smart-mirror/.env MIRROR_ROTATION "$R"
+~/smart-mirror/scripts/apply-display.sh
+```
+
+If it errors with "no Wayland socket", the compositor isn't running; see "Screen stays on the text console" below.
+
+### Screen stays on the text console, or goes black after boot
+
+```bash
+cat /tmp/mirror-display.log      # rotation script output
+pm2 logs magicmirror --lines 60  # MagicMirror output
+tail -3 ~/.profile               # should contain the smart-mirror block that runs labwc on tty1
+```
+
+If `pm2` shows the app online but the screen is black, Electron may need software rendering. This is the usual fix:
+
+```bash
+echo "ELECTRON_EXTRA_FLAGS='--disable-gpu'" >> ~/smart-mirror/.env && pm2 restart magicmirror
+```
+
+If the log mentions the sandbox, use `ELECTRON_EXTRA_FLAGS='--no-sandbox'` the same way.
+
+### A module shows stale data
+
+- The sports, stock and tide modules show a dim **◌ stale** marker and keep the last good data when their source can't be reached. The built-in weather module has no marker, so a frozen forecast means the same thing.
+- Find out which source is failing:
+
+```bash
+pm2 logs magicmirror --lines 200 --nostream | grep -E "MMM-(TeamSchedule|Stock|Tides)|weathergov" | tail -20
+```
+
+- Test each source directly (each should print `200`):
+
+```bash
+for u in \
+  "https://api.weather.gov/points/26.007,-80.1219" \
+  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/14/schedule" \
+  "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=8722979&date=today&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json&application=smart_mirror"; do
+  printf '%s  ' "$(curl -s -o /dev/null -w '%{http_code}' -A 'smart-mirror-check' "$u")"; echo "$u" | cut -c1-70; done
+curl -s -o /dev/null -w 'nasdaq %{http_code}\n' -H 'Accept: application/json' -A 'Mozilla/5.0' "https://api.nasdaq.com/api/quote/UNH/info?assetclass=stocks"
+```
+
+- No `200`s at all: no internet or DNS (`ping -c1 1.1.1.1`, `getent hosts api.weather.gov`) or a wrong clock (`timedatectl`; it should say `System clock synchronized: yes`, because TLS fails with a wrong date).
+- Only Nasdaq fails: the stock module falls back to Yahoo automatically. Only ESPN fails: the sports rows go stale until it recovers.
+- Reset the modules' saved data if something looks wrong after a long outage:
+
+```bash
+rm -rf ~/smart-mirror/modules/MMM-*/cache && pm2 restart magicmirror
+```
+
+### Phone can't open the remote page
+
+- Use `http://mirror.local:8080/remote.html`. Some Android versions can't resolve `.local`; use the Pi's IP address (`hostname -I` on the Pi).
+- Access is restricted to your LAN (192.168.x.x, 10.x.x.x, 172.16-31.x.x). Guest Wi-Fi networks that isolate clients can't reach it.
+- Shutdown/reboot over the API are blocked by default (Remote-Control's `secureEndpoints`). Use SSH for those.
+- Monitor off/on from the remote uses `wlopm`. Whether it works depends on the LVDS board honouring HDMI power signalling; if it doesn't, use your smart plug.
+
+### Where things are
+
+| What | Where |
+|---|---|
+| Your config | `~/smart-mirror/config/config.js` (linked into MagicMirror) |
+| Look and feel (colours, fonts) | `~/smart-mirror/config/custom.css` |
+| Settings that aren't in git | `~/smart-mirror/.env` (rotation, optional Finnhub key) |
+| MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
+| Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
+
+## Development and tests (any machine with Node 22)
+
+```bash
+npm run dev:setup    # local MagicMirror copy in ./MagicMirror (server only, no Electron)
+npm test             # 80+ tests: modules, config, scripts, installer dry-run, updater
+npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http://localhost:8080 out.png)
+~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
+```
+
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_4_NOTES.md`.
+
+## Not built yet (future phases)
+
+Audio through the mirror's speakers · the "Steven" voice assistant / microphone · presence-based wake · screen on/off schedule (a smart plug works for now).

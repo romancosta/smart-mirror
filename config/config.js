@@ -14,10 +14,11 @@ const config = {
 	address: "0.0.0.0", // listen on LAN so Remote-Control works from your phone
 	port: 8080,
 	basePath: "/",
-	// Loopback + private LAN ranges only. Nothing from the internet can reach it.
+	// Loopback + private LAN ranges only. MagicMirror normalises IPv4-mapped IPv6 clients to plain IPv4, so
+	// CIDR entries must be plain IPv4 ("192.168.0.0/16"); the "::ffff:a.b.c.d/nn" form in MM's sample never matches.
 	ipWhitelist: [
-		"127.0.0.1", "::ffff:127.0.0.1", "::1",
-		"::ffff:192.168.0.0/16", "::ffff:10.0.0.0/8", "::ffff:172.16.0.0/12"
+		"127.0.0.1", "::1",
+		"192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"
 	],
 	useHttps: false,
 

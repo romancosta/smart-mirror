@@ -45,3 +45,18 @@ test("Remote-Control present, secured, no on-screen QR code", () => {
 	assert.equal(rc.config.showQRCode, false);
 	assert.equal(rc.position, undefined);
 });
+
+test("LAN whitelist really admits phones: evaluated with MagicMirror's own matching rules", (t) => {
+	let ipaddr;
+	try { ipaddr = require(path.join(__dirname, "..", "MagicMirror", "node_modules", "ipaddr.js")); } catch { return t.skip("run `npm run dev:setup` first"); }
+	// Same logic as MagicMirror js/ip_access_control.js: client IP is normalised with ipaddr.process() (v4-mapped → v4).
+	const allowed = (ip) => config.ipWhitelist.some((entry) => {
+		try { // MM treats a throwing comparison (e.g. IPv6 client vs IPv4 range) as "no match"
+			const addr = ipaddr.process(ip);
+			if (entry.includes("/")) { const [r, p] = ipaddr.parseCIDR(entry); return addr.match(r, p); }
+			return addr.toString() === ipaddr.process(entry).toString();
+		} catch { return false; }
+	});
+	for (const ok of ["127.0.0.1", "::1", "::ffff:192.168.1.50", "::ffff:10.0.0.5", "::ffff:172.20.1.1", "192.168.0.2"]) assert.ok(allowed(ok), ok);
+	for (const bad of ["8.8.8.8", "::ffff:172.32.0.1", "::ffff:11.0.0.1", "2001:db8::1"]) assert.ok(!allowed(bad), bad);
+});
