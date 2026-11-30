@@ -39,10 +39,12 @@
     "number": 1,
     "text": "Week 1"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-09-05T01:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -135,10 +137,12 @@
     "number": 2,
     "text": "Week 2"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-09-11T00:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -231,10 +235,12 @@
     "number": 3,
     "text": "Week 3"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-09-18T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -327,10 +333,12 @@
     "number": 4,
     "text": "Week 4"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-09-26T22:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -423,10 +431,12 @@
     "number": 5,
     "text": "Week 5"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-10-03T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -519,10 +529,12 @@
     "number": 7,
     "text": "Week 7"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-10-17T23:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -621,10 +633,12 @@
     "number": 8,
     "text": "Week 8"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-10-24T16:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -722,10 +736,12 @@
     "number": 9,
     "text": "Week 9"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-10-31T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -823,10 +839,12 @@
     "number": 10,
     "text": "Week 10"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-11-08T00:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -919,10 +937,12 @@
     "number": 11,
     "text": "Week 11"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-11-14T17:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -1015,10 +1035,12 @@
     "number": 12,
     "text": "Week 12"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-11-22T00:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -1116,10 +1138,12 @@
     "number": 13,
     "text": "Week 13"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-11-28T17:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -1212,10 +1236,12 @@
     "number": 14,
     "text": "Week 14"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-12-05T17:00Z",
+     "timeValid": true,
      "neutralSite": true,
      "type": {
       "id": "1",

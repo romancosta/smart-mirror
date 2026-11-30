@@ -1,0 +1,1206 @@
+{
+ "team": {
+  "id": "2390",
+  "abbreviation": "MIA",
+  "displayName": "Miami Hurricanes",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2025"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401754522",
+   "date": "2025-08-31T23:30Z",
+   "name": "Notre Dame Fighting Irish at Miami Hurricanes",
+   "shortName": "ND @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 1,
+    "text": "Week 1"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-08-31T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 27.0,
+        "displayValue": "27"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "87",
+        "abbreviation": "ND",
+        "displayName": "Notre Dame Fighting Irish",
+        "shortDisplayName": "Notre Dame",
+        "location": "Notre Dame",
+        "nickname": "Notre Dame"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754641",
+   "date": "2025-09-06T23:00Z",
+   "name": "Bethune-Cookman Wildcats at Miami Hurricanes",
+   "shortName": "BCU @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 2,
+    "text": "Week 2"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-09-06T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN+"
+       }
+      },
+      {
+       "media": {
+        "shortName": "ACCNX"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 45.0,
+        "displayValue": "45"
+       },
+       "curatedRank": {
+        "current": 5
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "2065",
+        "abbreviation": "BCU",
+        "displayName": "Bethune-Cookman Wildcats",
+        "shortDisplayName": "Bethune",
+        "location": "Bethune-Cookman",
+        "nickname": "Bethune"
+       },
+       "score": {
+        "value": 3.0,
+        "displayValue": "3"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754535",
+   "date": "2025-09-13T20:30Z",
+   "name": "South Florida Bulls at Miami Hurricanes",
+   "shortName": "USF @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 3,
+    "text": "Week 3"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-09-13T20:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CW"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 49.0,
+        "displayValue": "49"
+       },
+       "curatedRank": {
+        "current": 5
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "58",
+        "abbreviation": "USF",
+        "displayName": "South Florida Bulls",
+        "shortDisplayName": "South Florida",
+        "location": "South Florida",
+        "nickname": "South Florida"
+       },
+       "score": {
+        "value": 12.0,
+        "displayValue": "12"
+       },
+       "curatedRank": {
+        "current": 18
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401752709",
+   "date": "2025-09-20T23:30Z",
+   "name": "Florida Gators at Miami Hurricanes",
+   "shortName": "FLA @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 4,
+    "text": "Week 4"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-09-20T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 26.0,
+        "displayValue": "26"
+       },
+       "curatedRank": {
+        "current": 4
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "57",
+        "abbreviation": "FLA",
+        "displayName": "Florida Gators",
+        "shortDisplayName": "Florida",
+        "location": "Florida",
+        "nickname": "Florida"
+       },
+       "score": {
+        "value": 7.0,
+        "displayValue": "7"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754553",
+   "date": "2025-10-04T23:30Z",
+   "name": "Miami Hurricanes at Florida State Seminoles",
+   "shortName": "MIA @ FSU",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 6,
+    "text": "Week 6"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-04T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Doak Campbell Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "52",
+        "abbreviation": "FSU",
+        "displayName": "Florida State Seminoles",
+        "shortDisplayName": "Florida St",
+        "location": "Florida State",
+        "nickname": "Florida St"
+       },
+       "score": {
+        "value": 22.0,
+        "displayValue": "22"
+       },
+       "curatedRank": {
+        "current": 18
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 28.0,
+        "displayValue": "28"
+       },
+       "curatedRank": {
+        "current": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754564",
+   "date": "2025-10-17T23:00Z",
+   "name": "Louisville Cardinals at Miami Hurricanes",
+   "shortName": "LOU @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 8,
+    "text": "Week 8"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-17T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 21.0,
+        "displayValue": "21"
+       },
+       "curatedRank": {
+        "current": 2
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "97",
+        "abbreviation": "LOU",
+        "displayName": "Louisville Cardinals",
+        "shortDisplayName": "Louisville",
+        "location": "Louisville",
+        "nickname": "Louisville"
+       },
+       "score": {
+        "value": 24.0,
+        "displayValue": "24"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754572",
+   "date": "2025-10-25T23:00Z",
+   "name": "Stanford Cardinal at Miami Hurricanes",
+   "shortName": "STAN @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 9,
+    "text": "Week 9"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-25T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 42.0,
+        "displayValue": "42"
+       },
+       "curatedRank": {
+        "current": 9
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "24",
+        "abbreviation": "STAN",
+        "displayName": "Stanford Cardinal",
+        "shortDisplayName": "Stanford",
+        "location": "Stanford",
+        "nickname": "Stanford"
+       },
+       "score": {
+        "value": 7.0,
+        "displayValue": "7"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754581",
+   "date": "2025-11-01T16:00Z",
+   "name": "Miami Hurricanes at SMU Mustangs",
+   "shortName": "MIA @ SMU",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 10,
+    "text": "Week 10"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-01T16:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "venue": {
+      "fullName": "Gerald J. Ford Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2567",
+        "abbreviation": "SMU",
+        "displayName": "SMU Mustangs",
+        "shortDisplayName": "SMU",
+        "location": "SMU",
+        "nickname": "SMU"
+       },
+       "score": {
+        "value": 26.0,
+        "displayValue": "26"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 20.0,
+        "displayValue": "20"
+       },
+       "curatedRank": {
+        "current": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754587",
+   "date": "2025-11-08T20:30Z",
+   "name": "Syracuse Orange at Miami Hurricanes",
+   "shortName": "SYR @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 11,
+    "text": "Week 11"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-08T20:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 38.0,
+        "displayValue": "38"
+       },
+       "curatedRank": {
+        "current": 18
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "183",
+        "abbreviation": "SYR",
+        "displayName": "Syracuse Orange",
+        "shortDisplayName": "Syracuse",
+        "location": "Syracuse",
+        "nickname": "Syracuse"
+       },
+       "score": {
+        "value": 10.0,
+        "displayValue": "10"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754595",
+   "date": "2025-11-15T20:40Z",
+   "name": "NC State Wolfpack at Miami Hurricanes",
+   "shortName": "NCSU @ MIA",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 12,
+    "text": "Week 12"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-15T20:40Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Hard Rock Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 41.0,
+        "displayValue": "41"
+       },
+       "curatedRank": {
+        "current": 15
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "152",
+        "abbreviation": "NCSU",
+        "displayName": "NC State Wolfpack",
+        "shortDisplayName": "NC State",
+        "location": "NC State",
+        "nickname": "NC State"
+       },
+       "score": {
+        "value": 7.0,
+        "displayValue": "7"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754603",
+   "date": "2025-11-22T17:00Z",
+   "name": "Miami Hurricanes at Virginia Tech Hokies",
+   "shortName": "MIA @ VT",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 13,
+    "text": "Week 13"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-22T17:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Lane Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "259",
+        "abbreviation": "VT",
+        "displayName": "Virginia Tech Hokies",
+        "shortDisplayName": "Virginia Tech",
+        "location": "Virginia Tech",
+        "nickname": "Virginia Tech"
+       },
+       "score": {
+        "value": 17.0,
+        "displayValue": "17"
+       },
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 34.0,
+        "displayValue": "34"
+       },
+       "curatedRank": {
+        "current": 13
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401754611",
+   "date": "2025-11-29T17:00Z",
+   "name": "Miami Hurricanes at Pittsburgh Panthers",
+   "shortName": "MIA @ PITT",
+   "season": {
+    "year": 2025,
+    "displayName": "2025"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 14,
+    "text": "Week 14"
+   },
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-29T17:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Acrisure Stadium"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ABC"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "221",
+        "abbreviation": "PITT",
+        "displayName": "Pittsburgh Panthers",
+        "shortDisplayName": "Pitt",
+        "location": "Pittsburgh",
+        "nickname": "Pitt"
+       },
+       "score": {
+        "value": 7.0,
+        "displayValue": "7"
+       },
+       "curatedRank": {
+        "current": 22
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2390",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "location": "Miami",
+        "nickname": "Miami"
+       },
+       "score": {
+        "value": 38.0,
+        "displayValue": "38"
+       },
+       "curatedRank": {
+        "current": 12
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

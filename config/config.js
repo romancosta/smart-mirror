@@ -76,6 +76,24 @@ const config = {
 			}
 		},
 		{
+			// Last result + next game. ESPN ids verified in PHASE_0_NOTES.md.
+			// sport/league/id come from ESPN URLs (espn.com/<sport>/team/_/id/<id>). league "all" = every soccer competition.
+			module: "MMM-TeamSchedule",
+			position: "bottom_bar",
+			config: {
+				timeZone: SITE.timezone,
+				teams: [
+					{ name: "Man Utd", sport: "soccer", league: "all", id: "360", includeFriendlies: true },
+					{ name: "Heat", sport: "basketball", league: "nba", id: "14" },
+					{ name: "Canes", sport: "football", league: "college-football", id: "2390" },
+					{ name: "Dolphins", sport: "football", league: "nfl", id: "15" }
+				],
+				updateInterval: 15 * 60 * 1000, // 15 min normally
+				liveUpdateInterval: 2 * 60 * 1000, // 2 min while a game is on / about to start
+				staleAfter: 60 * 60 * 1000 // show "stale" if no successful refresh for 1 h
+			}
+		},
+		{
 			// Phone control at http://mirror.local:8080/remote.html (LAN only). No on-screen UI.
 			module: "MMM-Remote-Control",
 			config: {

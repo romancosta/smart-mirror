@@ -36,15 +36,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-11-28T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -134,15 +138,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-11-25T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -231,15 +239,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-11-22T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -334,15 +346,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-11-08T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -437,15 +453,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-11-03T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -534,15 +554,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-10-31T12:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -637,15 +661,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-10-25T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -735,15 +763,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-10-21T16:45Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -832,15 +864,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-10-18T13:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -935,15 +971,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-10-13T19:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1032,15 +1072,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-10-10T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1135,15 +1179,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-09-20T15:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1238,15 +1286,19 @@
     "abbreviation": "Third Round"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "3920",
     "name": "English Carabao Cup",
     "abbreviation": "Carabao Cup",
+    "shortName": "Carabao Cup",
+    "midsizeName": "ENG.LEAGUE_CUP",
     "slug": "eng.league_cup"
    },
    "competitions": [
     {
      "date": "2026-09-16T19:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1336,15 +1388,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-09-13T15:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1444,15 +1500,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-09-10T19:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1541,15 +1601,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-09-06T13:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1644,15 +1708,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-08-30T15:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1747,15 +1815,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-08-22T11:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1850,15 +1922,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-08-15T14:45Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1941,15 +2017,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-08-12T18:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [
@@ -2040,15 +2120,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-08-08T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -2131,15 +2215,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-08-01T13:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -2222,15 +2310,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-07-24T16:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -2313,15 +2405,19 @@
     "abbreviation": "2026 Club Friendly"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "19834",
     "name": "Club Friendly",
     "abbreviation": "Club Friendly",
+    "shortName": "Club Friendly",
+    "midsizeName": "CLUB.FRIENDLY",
     "slug": "club.friendly"
    },
    "competitions": [
     {
      "date": "2026-07-18T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],

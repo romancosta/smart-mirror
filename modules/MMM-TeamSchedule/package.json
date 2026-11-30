@@ -1,0 +1,8 @@
+{
+  "name": "mmm-teamschedule",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Last result + next game for configured teams from ESPN's public site API",
+  "main": "MMM-TeamSchedule.js",
+  "license": "MIT"
+}

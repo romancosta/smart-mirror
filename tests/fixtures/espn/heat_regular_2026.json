@@ -1,0 +1,8126 @@
+{
+ "team": {
+  "id": "14",
+  "abbreviation": "MIA",
+  "displayName": "Miami Heat",
+  "location": "Miami"
+ },
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27",
+  "half": 1
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2025-26"
+ },
+ "byeWeek": null,
+ "events": [
+  {
+   "id": "401809934",
+   "date": "2025-10-22T23:00Z",
+   "name": "Miami Heat at Orlando Magic",
+   "shortName": "MIA @ ORL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-22T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kia Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN FL"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809948",
+   "date": "2025-10-25T00:00Z",
+   "name": "Miami Heat at Memphis Grizzlies",
+   "shortName": "MIA @ MEM",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-25T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "FedExForum"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies",
+        "shortDisplayName": "Grizzlies",
+        "location": "Memphis"
+       },
+       "score": {
+        "value": 114.0,
+        "displayValue": "114"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 146.0,
+        "displayValue": "146"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809963",
+   "date": "2025-10-26T22:00Z",
+   "name": "New York Knicks at Miami Heat",
+   "shortName": "NY @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-26T22:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "MSG"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (MSG)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "18",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "shortDisplayName": "Knicks",
+        "location": "New York"
+       },
+       "score": {
+        "value": 107.0,
+        "displayValue": "107"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809979",
+   "date": "2025-10-28T23:30Z",
+   "name": "Charlotte Hornets at Miami Heat",
+   "shortName": "CHA @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-28T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 144.0,
+        "displayValue": "144"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809996",
+   "date": "2025-10-31T00:30Z",
+   "name": "Miami Heat at San Antonio Spurs",
+   "shortName": "MIA @ SA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-10-31T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Frost Bank Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SW"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "24",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs",
+        "shortDisplayName": "Spurs",
+        "location": "San Antonio"
+       },
+       "score": {
+        "value": 107.0,
+        "displayValue": "107"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 101.0,
+        "displayValue": "101"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810010",
+   "date": "2025-11-03T02:30Z",
+   "name": "Miami Heat at Los Angeles Lakers",
+   "shortName": "MIA @ LAL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-03T02:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "crypto.com Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Spectrum Sports Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Spectrum Sports Net +"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "13",
+        "abbreviation": "LAL",
+        "displayName": "Los Angeles Lakers",
+        "shortDisplayName": "Lakers",
+        "location": "Los Angeles"
+       },
+       "score": {
+        "value": 130.0,
+        "displayValue": "130"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810019",
+   "date": "2025-11-04T03:30Z",
+   "name": "Miami Heat at LA Clippers",
+   "shortName": "MIA @ LAC",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-04T03:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Intuit Dome"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SoCal"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "12",
+        "abbreviation": "LAC",
+        "displayName": "LA Clippers",
+        "shortDisplayName": "Clippers",
+        "location": "LA"
+       },
+       "score": {
+        "value": 119.0,
+        "displayValue": "119"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810033",
+   "date": "2025-11-06T02:00Z",
+   "name": "Miami Heat at Denver Nuggets",
+   "shortName": "MIA @ DEN",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-06T02:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Ball Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KTVD-TV (My20)"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN",
+        "displayName": "Denver Nuggets",
+        "shortDisplayName": "Nuggets",
+        "location": "Denver"
+       },
+       "score": {
+        "value": 122.0,
+        "displayValue": "122"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809775",
+   "date": "2025-11-08T01:00Z",
+   "name": "Charlotte Hornets at Miami Heat",
+   "shortName": "CHA @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-08T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 126.0,
+        "displayValue": "126"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       },
+       "score": {
+        "value": 108.0,
+        "displayValue": "108"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810042",
+   "date": "2025-11-09T01:00Z",
+   "name": "Portland Trail Blazers at Miami Heat",
+   "shortName": "POR @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-09T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KUNP 16"
+       }
+      },
+      {
+       "media": {
+        "shortName": "BlazerVision"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "22",
+        "abbreviation": "POR",
+        "displayName": "Portland Trail Blazers",
+        "shortDisplayName": "Trail Blazers",
+        "location": "Portland"
+       },
+       "score": {
+        "value": 131.0,
+        "displayValue": "131"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810056",
+   "date": "2025-11-11T00:30Z",
+   "name": "Cleveland Cavaliers at Miami Heat",
+   "shortName": "CLE @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-11T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 140.0,
+        "displayValue": "140"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 138.0,
+        "displayValue": "138"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810072",
+   "date": "2025-11-13T00:30Z",
+   "name": "Cleveland Cavaliers at Miami Heat",
+   "shortName": "CLE @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-13T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 116.0,
+        "displayValue": "116"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 130.0,
+        "displayValue": "130"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809781",
+   "date": "2025-11-15T00:00Z",
+   "name": "Miami Heat at New York Knicks",
+   "shortName": "MIA @ NY",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-15T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Madison Square Garden"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Prime Video"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "18",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "shortDisplayName": "Knicks",
+        "location": "New York"
+       },
+       "score": {
+        "value": 140.0,
+        "displayValue": "140"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 132.0,
+        "displayValue": "132"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810099",
+   "date": "2025-11-18T00:30Z",
+   "name": "New York Knicks at Miami Heat",
+   "shortName": "NY @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-18T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MSG"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (MSG)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "18",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "shortDisplayName": "Knicks",
+        "location": "New York"
+       },
+       "score": {
+        "value": 113.0,
+        "displayValue": "113"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810112",
+   "date": "2025-11-20T00:30Z",
+   "name": "Golden State Warriors at Miami Heat",
+   "shortName": "GS @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-20T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports BA"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 110.0,
+        "displayValue": "110"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "9",
+        "abbreviation": "GS",
+        "displayName": "Golden State Warriors",
+        "shortDisplayName": "Warriors",
+        "location": "Golden State"
+       },
+       "score": {
+        "value": 96.0,
+        "displayValue": "96"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809793",
+   "date": "2025-11-22T01:00Z",
+   "name": "Miami Heat at Chicago Bulls",
+   "shortName": "MIA @ CHI",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-22T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "United Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "CHSN+"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 107.0,
+        "displayValue": "107"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 143.0,
+        "displayValue": "143"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810130",
+   "date": "2025-11-23T18:00Z",
+   "name": "Miami Heat at Philadelphia 76ers",
+   "shortName": "MIA @ PHI",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-23T18:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Xfinity Mobile Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports Phil"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "20",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers",
+        "shortDisplayName": "76ers",
+        "location": "Philadelphia"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810141",
+   "date": "2025-11-25T00:30Z",
+   "name": "Dallas Mavericks at Miami Heat",
+   "shortName": "DAL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-25T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KFAA-TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MavsTV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "6",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Mavericks",
+        "shortDisplayName": "Mavericks",
+        "location": "Dallas"
+       },
+       "score": {
+        "value": 102.0,
+        "displayValue": "102"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809804",
+   "date": "2025-11-27T00:30Z",
+   "name": "Milwaukee Bucks at Miami Heat",
+   "shortName": "MIL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-27T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Group Play"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN WI"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL",
+        "displayName": "Milwaukee Bucks",
+        "shortDisplayName": "Bucks",
+        "location": "Milwaukee"
+       },
+       "score": {
+        "value": 103.0,
+        "displayValue": "103"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810151",
+   "date": "2025-11-30T01:00Z",
+   "name": "Detroit Pistons at Miami Heat",
+   "shortName": "DET @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-11-30T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN DET Ext"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 135.0,
+        "displayValue": "135"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "shortDisplayName": "Pistons",
+        "location": "Detroit"
+       },
+       "score": {
+        "value": 138.0,
+        "displayValue": "138"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810168",
+   "date": "2025-12-02T00:30Z",
+   "name": "LA Clippers at Miami Heat",
+   "shortName": "LAC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-02T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SoCal"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 140.0,
+        "displayValue": "140"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "12",
+        "abbreviation": "LAC",
+        "displayName": "LA Clippers",
+        "shortDisplayName": "Clippers",
+        "location": "LA"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810187",
+   "date": "2025-12-04T01:30Z",
+   "name": "Miami Heat at Dallas Mavericks",
+   "shortName": "MIA @ DAL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-04T01:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "American Airlines Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KFAA-TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MavsTV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "6",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Mavericks",
+        "shortDisplayName": "Mavericks",
+        "location": "Dallas"
+       },
+       "score": {
+        "value": 118.0,
+        "displayValue": "118"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 108.0,
+        "displayValue": "108"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810194",
+   "date": "2025-12-06T00:00Z",
+   "name": "Miami Heat at Orlando Magic",
+   "shortName": "MIA @ ORL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-06T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kia Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN FL"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 105.0,
+        "displayValue": "105"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810209",
+   "date": "2025-12-07T01:00Z",
+   "name": "Sacramento Kings at Miami Heat",
+   "shortName": "SAC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-07T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBC Sports CA"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "23",
+        "abbreviation": "SAC",
+        "displayName": "Sacramento Kings",
+        "shortDisplayName": "Kings",
+        "location": "Sacramento"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401809833",
+   "date": "2025-12-09T23:00Z",
+   "name": "Miami Heat at Orlando Magic",
+   "shortName": "MIA @ ORL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-09T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NBA Cup - Quarterfinals"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kia Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Prime Video"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 108.0,
+        "displayValue": "108"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401839023",
+   "date": "2025-12-16T00:30Z",
+   "name": "Toronto Raptors at Miami Heat",
+   "shortName": "TOR @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-16T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "TSN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 96.0,
+        "displayValue": "96"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors",
+        "shortDisplayName": "Raptors",
+        "location": "Toronto"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810228",
+   "date": "2025-12-19T00:30Z",
+   "name": "Miami Heat at Brooklyn Nets",
+   "shortName": "MIA @ BKN",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-19T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Barclays Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "YES"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (YES)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "17",
+        "abbreviation": "BKN",
+        "displayName": "Brooklyn Nets",
+        "shortDisplayName": "Nets",
+        "location": "Brooklyn"
+       },
+       "score": {
+        "value": 95.0,
+        "displayValue": "95"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810236",
+   "date": "2025-12-20T00:00Z",
+   "name": "Miami Heat at Boston Celtics",
+   "shortName": "MIA @ BOS",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-20T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "TD Garden"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports BO"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics",
+        "shortDisplayName": "Celtics",
+        "location": "Boston"
+       },
+       "score": {
+        "value": 129.0,
+        "displayValue": "129"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 116.0,
+        "displayValue": "116"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810253",
+   "date": "2025-12-21T23:00Z",
+   "name": "Miami Heat at New York Knicks",
+   "shortName": "MIA @ NY",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-21T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Madison Square Garden"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MSG"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (MSG)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "18",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks",
+        "shortDisplayName": "Knicks",
+        "location": "New York"
+       },
+       "score": {
+        "value": 132.0,
+        "displayValue": "132"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810269",
+   "date": "2025-12-24T00:30Z",
+   "name": "Toronto Raptors at Miami Heat",
+   "shortName": "TOR @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-24T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Sportsnet"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 91.0,
+        "displayValue": "91"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors",
+        "shortDisplayName": "Raptors",
+        "location": "Toronto"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810278",
+   "date": "2025-12-27T00:00Z",
+   "name": "Miami Heat at Atlanta Hawks",
+   "shortName": "MIA @ ATL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-27T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "State Farm Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks",
+        "shortDisplayName": "Hawks",
+        "location": "Atlanta"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 126.0,
+        "displayValue": "126"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810291",
+   "date": "2025-12-28T01:00Z",
+   "name": "Indiana Pacers at Miami Heat",
+   "shortName": "IND @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-28T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN IN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 142.0,
+        "displayValue": "142"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "11",
+        "abbreviation": "IND",
+        "displayName": "Indiana Pacers",
+        "shortDisplayName": "Pacers",
+        "location": "Indiana"
+       },
+       "score": {
+        "value": 116.0,
+        "displayValue": "116"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810305",
+   "date": "2025-12-30T00:30Z",
+   "name": "Denver Nuggets at Miami Heat",
+   "shortName": "DEN @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2025-12-30T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Altitude 2 Sports"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 147.0,
+        "displayValue": "147"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN",
+        "displayName": "Denver Nuggets",
+        "shortDisplayName": "Nuggets",
+        "location": "Denver"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810327",
+   "date": "2026-01-02T00:00Z",
+   "name": "Miami Heat at Detroit Pistons",
+   "shortName": "MIA @ DET",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-02T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Little Caesars Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN DET Ext"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "shortDisplayName": "Pistons",
+        "location": "Detroit"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 118.0,
+        "displayValue": "118"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810341",
+   "date": "2026-01-03T22:00Z",
+   "name": "Minnesota Timberwolves at Miami Heat",
+   "shortName": "MIN @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-03T22:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN North"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Timberwolves",
+        "shortDisplayName": "Timberwolves",
+        "location": "Minnesota"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810352",
+   "date": "2026-01-04T23:00Z",
+   "name": "New Orleans Pelicans at Miami Heat",
+   "shortName": "NO @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-04T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "GCSEN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Pelicans.com"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "3",
+        "abbreviation": "NO",
+        "displayName": "New Orleans Pelicans",
+        "shortDisplayName": "Pelicans",
+        "location": "New Orleans"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810368",
+   "date": "2026-01-07T01:00Z",
+   "name": "Miami Heat at Minnesota Timberwolves",
+   "shortName": "MIA @ MIN",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-07T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Target Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBC"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN North"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Timberwolves",
+        "shortDisplayName": "Timberwolves",
+        "location": "Minnesota"
+       },
+       "score": {
+        "value": 122.0,
+        "displayValue": "122"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 94.0,
+        "displayValue": "94"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810384",
+   "date": "2026-01-09T01:00Z",
+   "name": "Miami Heat at Chicago Bulls",
+   "shortName": "MIA @ CHI",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-09T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Postponed due to court condensation. Makeup date Jan 29"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "6",
+       "name": "STATUS_POSTPONED",
+       "state": "post",
+       "completed": false,
+       "description": "Postponed",
+       "detail": "Postponed",
+       "shortDetail": "Postponed"
+      }
+     },
+     "venue": {
+      "fullName": "United Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "CHSN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": null,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 0.0,
+        "displayValue": "0"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": null,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 0.0,
+        "displayValue": "0"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810398",
+   "date": "2026-01-11T00:00Z",
+   "name": "Miami Heat at Indiana Pacers",
+   "shortName": "MIA @ IND",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-11T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Gainbridge Fieldhouse"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN IN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "11",
+        "abbreviation": "IND",
+        "displayName": "Indiana Pacers",
+        "shortDisplayName": "Pacers",
+        "location": "Indiana"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 99.0,
+        "displayValue": "99"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810408",
+   "date": "2026-01-12T00:00Z",
+   "name": "Miami Heat at Oklahoma City Thunder",
+   "shortName": "MIA @ OKC",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-12T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Paycom Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OK"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "25",
+        "abbreviation": "OKC",
+        "displayName": "Oklahoma City Thunder",
+        "shortDisplayName": "Thunder",
+        "location": "Oklahoma City"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810419",
+   "date": "2026-01-14T00:30Z",
+   "name": "Phoenix Suns at Miami Heat",
+   "shortName": "PHX @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-14T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Arizona's Family 3TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Suns Live"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "21",
+        "abbreviation": "PHX",
+        "displayName": "Phoenix Suns",
+        "shortDisplayName": "Suns",
+        "location": "Phoenix"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810435",
+   "date": "2026-01-16T00:30Z",
+   "name": "Boston Celtics at Miami Heat",
+   "shortName": "BOS @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-16T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports BO"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 114.0,
+        "displayValue": "114"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics",
+        "shortDisplayName": "Celtics",
+        "location": "Boston"
+       },
+       "score": {
+        "value": 119.0,
+        "displayValue": "119"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810452",
+   "date": "2026-01-18T01:00Z",
+   "name": "Oklahoma City Thunder at Miami Heat",
+   "shortName": "OKC @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-18T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN OK"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 122.0,
+        "displayValue": "122"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "25",
+        "abbreviation": "OKC",
+        "displayName": "Oklahoma City Thunder",
+        "shortDisplayName": "Thunder",
+        "location": "Oklahoma City"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810467",
+   "date": "2026-01-20T03:00Z",
+   "name": "Miami Heat at Golden State Warriors",
+   "shortName": "MIA @ GS",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-20T03:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Chase Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports BA"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "9",
+        "abbreviation": "GS",
+        "displayName": "Golden State Warriors",
+        "shortDisplayName": "Warriors",
+        "location": "Golden State"
+       },
+       "score": {
+        "value": 135.0,
+        "displayValue": "135"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810474",
+   "date": "2026-01-21T03:00Z",
+   "name": "Miami Heat at Sacramento Kings",
+   "shortName": "MIA @ SAC",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-21T03:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Golden 1 Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports CA"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "23",
+        "abbreviation": "SAC",
+        "displayName": "Sacramento Kings",
+        "shortDisplayName": "Kings",
+        "location": "Sacramento"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 130.0,
+        "displayValue": "130"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810489",
+   "date": "2026-01-23T03:00Z",
+   "name": "Miami Heat at Portland Trail Blazers",
+   "shortName": "MIA @ POR",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-23T03:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Moda Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KUNP 16"
+       }
+      },
+      {
+       "media": {
+        "shortName": "BlazerVision"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "22",
+        "abbreviation": "POR",
+        "displayName": "Portland Trail Blazers",
+        "shortDisplayName": "Trail Blazers",
+        "location": "Portland"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 110.0,
+        "displayValue": "110"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810504",
+   "date": "2026-01-25T02:30Z",
+   "name": "Miami Heat at Utah Jazz",
+   "shortName": "MIA @ UTAH",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-25T02:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Delta Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KJZZ-TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Jazz+"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "26",
+        "abbreviation": "UTAH",
+        "displayName": "Utah Jazz",
+        "shortDisplayName": "Jazz",
+        "location": "Utah"
+       },
+       "score": {
+        "value": 116.0,
+        "displayValue": "116"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 147.0,
+        "displayValue": "147"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810510",
+   "date": "2026-01-26T01:00Z",
+   "name": "Miami Heat at Phoenix Suns",
+   "shortName": "MIA @ PHX",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-26T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Mortgage Matchup Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Arizona's Family 3TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Suns Live"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "21",
+        "abbreviation": "PHX",
+        "displayName": "Phoenix Suns",
+        "shortDisplayName": "Suns",
+        "location": "Phoenix"
+       },
+       "score": {
+        "value": 102.0,
+        "displayValue": "102"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810529",
+   "date": "2026-01-29T00:30Z",
+   "name": "Orlando Magic at Miami Heat",
+   "shortName": "ORL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-29T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN FL"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 133.0,
+        "displayValue": "133"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401850920",
+   "date": "2026-01-30T01:00Z",
+   "name": "Miami Heat at Chicago Bulls",
+   "shortName": "MIA @ CHI",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-01-30T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [
+      {
+       "type": "event",
+       "headline": "Makeup from Jan 8"
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "United Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "CHSN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "CHSN+"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 113.0,
+        "displayValue": "113"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 116.0,
+        "displayValue": "116"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810547",
+   "date": "2026-02-01T01:00Z",
+   "name": "Chicago Bulls at Miami Heat",
+   "shortName": "CHI @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-01T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "CHSN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 118.0,
+        "displayValue": "118"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 125.0,
+        "displayValue": "125"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810560",
+   "date": "2026-02-01T23:00Z",
+   "name": "Chicago Bulls at Miami Heat",
+   "shortName": "CHI @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-01T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "CHSN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 134.0,
+        "displayValue": "134"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "displayName": "Chicago Bulls",
+        "shortDisplayName": "Bulls",
+        "location": "Chicago"
+       },
+       "score": {
+        "value": 91.0,
+        "displayValue": "91"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810575",
+   "date": "2026-02-04T00:30Z",
+   "name": "Atlanta Hawks at Miami Heat",
+   "shortName": "ATL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-04T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks",
+        "shortDisplayName": "Hawks",
+        "location": "Atlanta"
+       },
+       "score": {
+        "value": 127.0,
+        "displayValue": "127"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810596",
+   "date": "2026-02-07T00:30Z",
+   "name": "Miami Heat at Boston Celtics",
+   "shortName": "MIA @ BOS",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-07T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "TD Garden"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports BO"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics",
+        "shortDisplayName": "Celtics",
+        "location": "Boston"
+       },
+       "score": {
+        "value": 98.0,
+        "displayValue": "98"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 96.0,
+        "displayValue": "96"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810613",
+   "date": "2026-02-08T19:00Z",
+   "name": "Miami Heat at Washington Wizards",
+   "shortName": "MIA @ WSH",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-08T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Capital One Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MNMT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH",
+        "displayName": "Washington Wizards",
+        "shortDisplayName": "Wizards",
+        "location": "Washington"
+       },
+       "score": {
+        "value": 101.0,
+        "displayValue": "101"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 132.0,
+        "displayValue": "132"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810618",
+   "date": "2026-02-10T00:30Z",
+   "name": "Utah Jazz at Miami Heat",
+   "shortName": "UTAH @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-10T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "KJZZ-TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Jazz+"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "26",
+        "abbreviation": "UTAH",
+        "displayName": "Utah Jazz",
+        "shortDisplayName": "Jazz",
+        "location": "Utah"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810639",
+   "date": "2026-02-12T01:00Z",
+   "name": "Miami Heat at New Orleans Pelicans",
+   "shortName": "MIA @ NO",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-12T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Smoothie King Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "GCSEN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Pelicans.com"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "3",
+        "abbreviation": "NO",
+        "displayName": "New Orleans Pelicans",
+        "shortDisplayName": "Pelicans",
+        "location": "New Orleans"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810660",
+   "date": "2026-02-21T00:30Z",
+   "name": "Miami Heat at Atlanta Hawks",
+   "shortName": "MIA @ ATL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-21T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "State Farm Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks",
+        "shortDisplayName": "Hawks",
+        "location": "Atlanta"
+       },
+       "score": {
+        "value": 97.0,
+        "displayValue": "97"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810668",
+   "date": "2026-02-22T01:00Z",
+   "name": "Memphis Grizzlies at Miami Heat",
+   "shortName": "MEM @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-22T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "29",
+        "abbreviation": "MEM",
+        "displayName": "Memphis Grizzlies",
+        "shortDisplayName": "Grizzlies",
+        "location": "Memphis"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810692",
+   "date": "2026-02-25T01:00Z",
+   "name": "Miami Heat at Milwaukee Bucks",
+   "shortName": "MIA @ MIL",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-25T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Fiserv Forum"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN WI"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL",
+        "displayName": "Milwaukee Bucks",
+        "shortDisplayName": "Bucks",
+        "location": "Milwaukee"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810704",
+   "date": "2026-02-27T00:00Z",
+   "name": "Miami Heat at Philadelphia 76ers",
+   "shortName": "MIA @ PHI",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-27T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Xfinity Mobile Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports Phil"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "20",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers",
+        "shortDisplayName": "76ers",
+        "location": "Philadelphia"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810719",
+   "date": "2026-02-28T20:30Z",
+   "name": "Houston Rockets at Miami Heat",
+   "shortName": "HOU @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-02-28T20:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Prime Video"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Space City Home Network"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 115.0,
+        "displayValue": "115"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "10",
+        "abbreviation": "HOU",
+        "displayName": "Houston Rockets",
+        "shortDisplayName": "Rockets",
+        "location": "Houston"
+       },
+       "score": {
+        "value": 105.0,
+        "displayValue": "105"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810741",
+   "date": "2026-03-04T00:30Z",
+   "name": "Brooklyn Nets at Miami Heat",
+   "shortName": "BKN @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-04T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "YES"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (YES)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 124.0,
+        "displayValue": "124"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "17",
+        "abbreviation": "BKN",
+        "displayName": "Brooklyn Nets",
+        "shortDisplayName": "Nets",
+        "location": "Brooklyn"
+       },
+       "score": {
+        "value": 98.0,
+        "displayValue": "98"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810756",
+   "date": "2026-03-06T00:30Z",
+   "name": "Brooklyn Nets at Miami Heat",
+   "shortName": "BKN @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-06T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "YES"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      },
+      {
+       "media": {
+        "shortName": "DAZN (YES)"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 126.0,
+        "displayValue": "126"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "17",
+        "abbreviation": "BKN",
+        "displayName": "Brooklyn Nets",
+        "shortDisplayName": "Nets",
+        "location": "Brooklyn"
+       },
+       "score": {
+        "value": 110.0,
+        "displayValue": "110"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810764",
+   "date": "2026-03-07T00:00Z",
+   "name": "Miami Heat at Charlotte Hornets",
+   "shortName": "MIA @ CHA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-07T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Spectrum Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810778",
+   "date": "2026-03-08T22:00Z",
+   "name": "Detroit Pistons at Miami Heat",
+   "shortName": "DET @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-08T22:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN DET"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "displayName": "Detroit Pistons",
+        "shortDisplayName": "Pistons",
+        "location": "Detroit"
+       },
+       "score": {
+        "value": 110.0,
+        "displayValue": "110"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810793",
+   "date": "2026-03-10T23:30Z",
+   "name": "Washington Wizards at Miami Heat",
+   "shortName": "WSH @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-10T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MNMT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 150.0,
+        "displayValue": "150"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH",
+        "displayName": "Washington Wizards",
+        "shortDisplayName": "Wizards",
+        "location": "Washington"
+       },
+       "score": {
+        "value": 129.0,
+        "displayValue": "129"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810812",
+   "date": "2026-03-12T23:30Z",
+   "name": "Milwaukee Bucks at Miami Heat",
+   "shortName": "MIL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-12T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN WI"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 112.0,
+        "displayValue": "112"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL",
+        "displayName": "Milwaukee Bucks",
+        "shortDisplayName": "Bucks",
+        "location": "Milwaukee"
+       },
+       "score": {
+        "value": 105.0,
+        "displayValue": "105"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810827",
+   "date": "2026-03-15T00:00Z",
+   "name": "Orlando Magic at Miami Heat",
+   "shortName": "ORL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-15T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN FL"
+       }
+      },
+      {
+       "media": {
+        "shortName": "WKCF"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL",
+        "displayName": "Orlando Magic",
+        "shortDisplayName": "Magic",
+        "location": "Orlando"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810846",
+   "date": "2026-03-17T23:00Z",
+   "name": "Miami Heat at Charlotte Hornets",
+   "shortName": "MIA @ CHA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-17T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Spectrum Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "30",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 106.0,
+        "displayValue": "106"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810865",
+   "date": "2026-03-20T00:00Z",
+   "name": "Los Angeles Lakers at Miami Heat",
+   "shortName": "LAL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-20T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Spectrum Sports Net"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Spectrum Sports Net +"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 126.0,
+        "displayValue": "126"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "13",
+        "abbreviation": "LAL",
+        "displayName": "Los Angeles Lakers",
+        "shortDisplayName": "Lakers",
+        "location": "Los Angeles"
+       },
+       "score": {
+        "value": 134.0,
+        "displayValue": "134"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810882",
+   "date": "2026-03-22T00:00Z",
+   "name": "Miami Heat at Houston Rockets",
+   "shortName": "MIA @ HOU",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-22T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Toyota Center (Houston)"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Space City Home Network"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "10",
+        "abbreviation": "HOU",
+        "displayName": "Houston Rockets",
+        "shortDisplayName": "Rockets",
+        "location": "Houston"
+       },
+       "score": {
+        "value": 123.0,
+        "displayValue": "123"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 122.0,
+        "displayValue": "122"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810896",
+   "date": "2026-03-23T23:00Z",
+   "name": "San Antonio Spurs at Miami Heat",
+   "shortName": "SA @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-23T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SW"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 111.0,
+        "displayValue": "111"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "24",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs",
+        "shortDisplayName": "Spurs",
+        "location": "San Antonio"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810910",
+   "date": "2026-03-25T23:30Z",
+   "name": "Miami Heat at Cleveland Cavaliers",
+   "shortName": "MIA @ CLE",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-25T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Rocket Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 103.0,
+        "displayValue": "103"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 120.0,
+        "displayValue": "120"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810923",
+   "date": "2026-03-27T23:30Z",
+   "name": "Miami Heat at Cleveland Cavaliers",
+   "shortName": "MIA @ CLE",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-27T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Rocket Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "NBA TV"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN OH"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "location": "Cleveland"
+       },
+       "score": {
+        "value": 149.0,
+        "displayValue": "149"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810938",
+   "date": "2026-03-29T21:00Z",
+   "name": "Miami Heat at Indiana Pacers",
+   "shortName": "MIA @ IND",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-29T21:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Gainbridge Fieldhouse"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN IN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "11",
+        "abbreviation": "IND",
+        "displayName": "Indiana Pacers",
+        "shortDisplayName": "Pacers",
+        "location": "Indiana"
+       },
+       "score": {
+        "value": 135.0,
+        "displayValue": "135"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 118.0,
+        "displayValue": "118"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810946",
+   "date": "2026-03-30T23:00Z",
+   "name": "Philadelphia 76ers at Miami Heat",
+   "shortName": "PHI @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-03-30T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBC Sports Phil"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 119.0,
+        "displayValue": "119"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "20",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia 76ers",
+        "shortDisplayName": "76ers",
+        "location": "Philadelphia"
+       },
+       "score": {
+        "value": 109.0,
+        "displayValue": "109"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810961",
+   "date": "2026-04-01T23:30Z",
+   "name": "Boston Celtics at Miami Heat",
+   "shortName": "BOS @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-01T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "ESPN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 129.0,
+        "displayValue": "129"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics",
+        "shortDisplayName": "Celtics",
+        "location": "Boston"
+       },
+       "score": {
+        "value": 147.0,
+        "displayValue": "147"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401810984",
+   "date": "2026-04-04T19:00Z",
+   "name": "Washington Wizards at Miami Heat",
+   "shortName": "WSH @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-04T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "MNMT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 152.0,
+        "displayValue": "152"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH",
+        "displayName": "Washington Wizards",
+        "shortDisplayName": "Wizards",
+        "location": "Washington"
+       },
+       "score": {
+        "value": 136.0,
+        "displayValue": "136"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401811006",
+   "date": "2026-04-07T23:30Z",
+   "name": "Miami Heat at Toronto Raptors",
+   "shortName": "MIA @ TOR",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-07T23:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Scotiabank Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "TSN"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors",
+        "shortDisplayName": "Raptors",
+        "location": "Toronto"
+       },
+       "score": {
+        "value": 121.0,
+        "displayValue": "121"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 95.0,
+        "displayValue": "95"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401811020",
+   "date": "2026-04-09T23:00Z",
+   "name": "Miami Heat at Toronto Raptors",
+   "shortName": "MIA @ TOR",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-09T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Scotiabank Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "Sportsnet"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "28",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Raptors",
+        "shortDisplayName": "Raptors",
+        "location": "Toronto"
+       },
+       "score": {
+        "value": 128.0,
+        "displayValue": "128"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 114.0,
+        "displayValue": "114"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401811027",
+   "date": "2026-04-10T23:00Z",
+   "name": "Miami Heat at Washington Wizards",
+   "shortName": "MIA @ WSH",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-10T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Capital One Arena"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "MNMT"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH",
+        "displayName": "Washington Wizards",
+        "shortDisplayName": "Wizards",
+        "location": "Washington"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 140.0,
+        "displayValue": "140"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401811044",
+   "date": "2026-04-12T22:00Z",
+   "name": "Atlanta Hawks at Miami Heat",
+   "shortName": "ATL @ MIA",
+   "season": {
+    "year": 2026,
+    "displayName": "2025-26"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": null,
+   "timeValid": true,
+   "league": null,
+   "competitions": [
+    {
+     "date": "2026-04-12T22:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "notes": [],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "venue": {
+      "fullName": "Kaseya Center"
+     },
+     "broadcasts": [
+      {
+       "media": {
+        "shortName": "FanDuel SN Sun"
+       }
+      },
+      {
+       "media": {
+        "shortName": "FanDuel SN SE"
+       }
+      },
+      {
+       "media": {
+        "shortName": "NBA League Pass"
+       }
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "14",
+        "abbreviation": "MIA",
+        "displayName": "Miami Heat",
+        "shortDisplayName": "Heat",
+        "location": "Miami"
+       },
+       "score": {
+        "value": 143.0,
+        "displayValue": "143"
+       }
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "1",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Hawks",
+        "shortDisplayName": "Hawks",
+        "location": "Atlanta"
+       },
+       "score": {
+        "value": 117.0,
+        "displayValue": "117"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

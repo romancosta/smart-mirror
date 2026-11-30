@@ -36,15 +36,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-02T20:15Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -108,15 +112,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-05T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -180,15 +188,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2026-12-08T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -257,15 +269,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-13T19:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -329,15 +345,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-20T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -401,15 +421,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-27T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -473,15 +497,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2026-12-30T19:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -545,15 +573,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-01-02T12:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -617,15 +649,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-01-07T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -689,15 +725,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-01-16T17:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -761,15 +801,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2027-01-20T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -838,15 +882,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-01-24T16:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -910,15 +958,19 @@
     "abbreviation": "League Phase"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "775",
     "name": "UEFA Champions League",
     "abbreviation": "UEFA Champions League",
+    "shortName": "UEFA Champions League",
+    "midsizeName": "UEFA.CHAMPIONS",
     "slug": "uefa.champions"
    },
    "competitions": [
     {
      "date": "2027-01-27T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -987,15 +1039,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-02-01T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1059,15 +1115,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-02-06T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1131,15 +1191,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-02-10T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1203,15 +1267,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-02-20T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1275,15 +1343,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-02-27T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1347,15 +1419,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-03-03T20:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1419,15 +1495,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-03-13T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1491,15 +1571,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-03-20T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1563,15 +1647,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-04-10T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1635,15 +1723,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-04-17T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1707,15 +1799,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-04-24T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1779,15 +1875,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-05-01T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1851,15 +1951,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-05-08T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1923,15 +2027,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-05-15T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -1995,15 +2103,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-05-23T14:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],
@@ -2067,15 +2179,19 @@
     "abbreviation": "2026-27 English Premier League"
    },
    "week": null,
+   "timeValid": true,
    "league": {
     "id": "700",
     "name": "English Premier League",
     "abbreviation": "Premier League",
+    "shortName": "Premier League",
+    "midsizeName": "ENG.1",
     "slug": "eng.1"
    },
    "competitions": [
     {
      "date": "2027-05-30T15:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": null,
      "notes": [],

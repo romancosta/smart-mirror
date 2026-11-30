@@ -36,10 +36,12 @@
     "abbreviation": "post"
    },
    "week": null,
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2025-04-20T23:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "14",
@@ -146,10 +148,12 @@
     "abbreviation": "post"
    },
    "week": null,
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2025-04-23T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "14",
@@ -246,10 +250,12 @@
     "abbreviation": "post"
    },
    "week": null,
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2025-04-26T17:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "14",
@@ -346,10 +352,12 @@
     "abbreviation": "post"
    },
    "week": null,
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2025-04-28T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "14",

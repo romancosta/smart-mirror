@@ -39,10 +39,12 @@
     "number": 1,
     "text": "Bowls"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2025-12-20T17:00Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",
@@ -150,10 +152,12 @@
     "number": 1,
     "text": "Bowls"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-01-01T00:30Z",
+     "timeValid": true,
      "neutralSite": true,
      "type": {
       "id": "1",
@@ -256,10 +260,12 @@
     "number": 1,
     "text": "Bowls"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-01-09T00:30Z",
+     "timeValid": true,
      "neutralSite": true,
      "type": {
       "id": "1",
@@ -362,10 +368,12 @@
     "number": 1,
     "text": "Bowls"
    },
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-01-20T00:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "33",

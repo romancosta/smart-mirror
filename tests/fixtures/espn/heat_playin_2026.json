@@ -36,10 +36,12 @@
     "abbreviation": "playin"
    },
    "week": null,
+   "timeValid": true,
    "league": null,
    "competitions": [
     {
      "date": "2026-04-14T23:30Z",
+     "timeValid": true,
      "neutralSite": false,
      "type": {
       "id": "1",

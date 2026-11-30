@@ -1,0 +1,11 @@
+/* Greyscale only — sits behind two-way mirror glass. */
+.ts-table { border-collapse: collapse; width: 100%; font-size: 26px; line-height: 1.25; text-align: left; }
+.ts-table td { padding: 0 14px 0 0; white-space: nowrap; vertical-align: baseline; }
+.ts-first td { padding-top: 14px; }
+.ts-team { width: 170px; font-weight: 400; letter-spacing: 0.06em; }
+.ts-stale { letter-spacing: 0; font-size: 18px; }
+.ts-result { width: 52px; text-align: center; }
+.ts-main { color: var(--color-text-bright); overflow: hidden; text-overflow: ellipsis; max-width: 360px; }
+.ts-second .ts-main { color: var(--color-text); }
+.ts-when { color: var(--color-text); }
+.ts-comp { overflow: hidden; text-overflow: ellipsis; max-width: 300px; font-size: 22px; }
