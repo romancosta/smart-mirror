@@ -13,3 +13,5 @@ screenshots/*.tmp.png
 *.tgz
 *.7z
 *.sha256
+__pycache__/
+*.pyc
