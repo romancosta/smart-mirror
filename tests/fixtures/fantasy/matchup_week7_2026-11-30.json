@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "week": 7,
+ "weekDays": [
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06"
+ ],
+ "today": "2026-11-30",
+ "me": {
+  "id": 31,
+  "name": "Hollywood Beach Ballers",
+  "actual": 0.0,
+  "projRest": 1468.8,
+  "projTotal": 1468.8
+ },
+ "opp": {
+  "id": 30,
+  "name": "Michael's Magnificent Team",
+  "actual": 0.0,
+  "projRest": 1529.9,
+  "projTotal": 1529.9
+ },
+ "margin": -61.1,
+ "winProb": null
+}

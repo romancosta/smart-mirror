@@ -7,6 +7,7 @@ Module.register("MMM-Tides", {
 		units: "english", // english (ft) | metric (m)
 		timeZone: "America/New_York",
 		days: 2, // fetch today + tomorrow so "next high" works after the last high of the day
+		align: "left", // left | right
 		showLows: true,
 		showHeights: true,
 		updateInterval: 6 * 60 * 60 * 1000, // refetch cadence (also refetches right after midnight)
@@ -39,7 +40,7 @@ Module.register("MMM-Tides", {
 	},
 
 	getDom () {
-		const w = this.el("div", "tides");
+		const w = this.el("div", `tides align-${this.config.align}`);
 		const v = this.view;
 		if (!v) return w.appendChild(this.el("span", "dimmed small", "Loading tides…")), w;
 		w.appendChild(this.el("div", "tides-title dimmed", `HIGH TIDE${v.stale ? "  ◌ stale" : ""}`));

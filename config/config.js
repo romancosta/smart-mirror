@@ -41,6 +41,18 @@ const config = {
 			}
 		},
 		{
+			// UNH quote. Needs no key (Nasdaq → Yahoo). Optional 3rd fallback: put FINNHUB_API_KEY in ~/smart-mirror/.env
+			module: "MMM-Stock",
+			position: "top_left",
+			config: {
+				symbol: "UNH",
+				align: "left",
+				name: "UNH",
+				sources: ["nasdaq", "yahoo", "finnhub"],
+				intervals: { open: 60 * 1000, pre: 2 * 60 * 1000, after: 2 * 60 * 1000, closed: 15 * 60 * 1000 }
+			}
+		},
+		{
 			module: "weather",
 			position: "top_right",
 			classes: "wx-current",
@@ -77,6 +89,22 @@ const config = {
 			}
 		},
 		{
+			// Today's high tides. Station 8722979 = NOAA "Hollywood Beach" (open-ocean side; see PHASE_0_NOTES.md).
+			// Find another station: https://tidesandcurrents.noaa.gov/map/index.html?type=PredictionStations
+			module: "MMM-Tides",
+			position: "top_right",
+			config: {
+				station: "8722979",
+				stationName: "Hollywood Beach",
+				datum: "MLLW",
+				units: "english",
+				timeZone: SITE.timezone,
+				align: "right",
+				showLows: true, // dimmed
+				updateInterval: 6 * 60 * 60 * 1000 // also refetches itself right after midnight
+			}
+		},
+		{
 			// Last result + next game. ESPN ids verified in PHASE_0_NOTES.md.
 			// sport/league/id come from ESPN URLs (espn.com/<sport>/team/_/id/<id>). league "all" = every soccer competition.
 			module: "MMM-TeamSchedule",
@@ -95,29 +123,21 @@ const config = {
 			}
 		},
 		{
-			// Today's high tides. Station 8722979 = NOAA "Hollywood Beach" (open-ocean side; see PHASE_0_NOTES.md).
-			// Find another station: https://tidesandcurrents.noaa.gov/map/index.html?type=PredictionStations
-			module: "MMM-Tides",
-			position: "bottom_left",
+			// This week's fantasy matchup. Runs your fantasy-basketball-gm model (pinned in versions.env) on the Pi itself.
+			// Polls every 10 min inside the windows below (ET); outside them the last result stays up.
+			// leagueId/teamId come from the ESPN league URL; the league is public so no login is needed.
+			module: "MMM-Fantasy",
+			position: "bottom_bar",
 			config: {
-				station: "8722979",
-				stationName: "Hollywood Beach",
-				datum: "MLLW",
-				units: "english",
+				leagueId: 153490,
+				teamId: 31, // Hollywood Beach Ballers
 				timeZone: SITE.timezone,
-				showLows: true, // dimmed
-				updateInterval: 6 * 60 * 60 * 1000 // also refetches itself right after midnight
-			}
-		},
-		{
-			// UNH quote. Needs no key (Nasdaq → Yahoo). Optional 3rd fallback: put FINNHUB_API_KEY in ~/smart-mirror/.env
-			module: "MMM-Stock",
-			position: "bottom_right",
-			config: {
-				symbol: "UNH",
-				name: "UNH",
-				sources: ["nasdaq", "yahoo", "finnhub"],
-				intervals: { open: 60 * 1000, pre: 2 * 60 * 1000, after: 2 * 60 * 1000, closed: 15 * 60 * 1000 }
+				windows: [
+					{ days: [1, 2, 3, 4, 5], start: "19:00", end: "01:00" }, // weekday evenings
+					{ days: [0, 6], start: "12:00", end: "01:00" } // weekends from noon
+				],
+				updateInterval: 10 * 60 * 1000,
+				winProb: false // true adds a "NN% win" line (runs a 4000-run simulation each poll; slower on a Pi)
 			}
 		},
 		{

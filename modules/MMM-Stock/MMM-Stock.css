@@ -1,4 +1,5 @@
-.stock { text-align: right; }
+.stock.align-left { text-align: left; }
+.stock.align-right { text-align: right; }
 .stock-head { font-size: 32px; line-height: 1.2; }
 .stock-symbol { font-size: 28px; letter-spacing: 0.08em; margin-right: 18px; }
 .stock-price { font-size: 44px; }

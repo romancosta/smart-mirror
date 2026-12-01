@@ -2,6 +2,7 @@
 Module.register("MMM-Stock", {
 	defaults: {
 		symbol: "UNH",
+		align: "left", // left | right (which way the text hugs; use right in right-hand regions)
 		name: "", // optional display name; defaults to the symbol
 		sources: ["nasdaq", "yahoo", "finnhub"], // tried in order; finnhub is skipped unless FINNHUB_API_KEY is in .env
 		// Refresh cadence by market state (ms).
@@ -34,7 +35,7 @@ Module.register("MMM-Stock", {
 	},
 
 	getDom () {
-		const w = this.el("div", "stock");
+		const w = this.el("div", `stock align-${this.config.align}`);
 		const v = this.view;
 		if (!v) return w.appendChild(this.el("span", "dimmed small", "Loading quote…")), w;
 		const head = this.el("div", "stock-head");

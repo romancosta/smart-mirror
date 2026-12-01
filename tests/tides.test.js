@@ -163,5 +163,5 @@ test("config: NOAA station, datum, units and tz are in config; positions avoid t
 	assert.equal(m.config.datum, "MLLW");
 	assert.equal(m.config.units, "english");
 	assert.equal(m.config.timeZone, "America/New_York");
-	assert.equal(m.position, "bottom_left");
+	assert.equal(m.position, "top_right");
 });

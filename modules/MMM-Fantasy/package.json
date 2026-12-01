@@ -1,0 +1,1 @@
+{ "name": "mmm-fantasy", "version": "1.0.0", "private": true, "description": "Fantasy basketball matchup score + projected week final, from the fantasy-basketball-gm model", "main": "MMM-Fantasy.js", "license": "MIT" }

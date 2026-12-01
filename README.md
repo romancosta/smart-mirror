@@ -1,7 +1,7 @@
 # Smart mirror (MagicMirror² on a converted Lululemon Mirror)
 
 Raspberry Pi 4B → HDMI0 → LVDS board → 40" 1080p panel hung in **portrait**, behind two-way glass.
-Pure black, white/grey text, clear centre for your reflection. Top band: clock + weather. Bottom band: high tides, UNH quote, sports.
+Pure black, white/grey text, clear centre for your reflection. Top-left: clock + UNH. Top-right: weather, 5-day forecast and high tides. Bottom: sports, then your fantasy matchup.
 
 | Module | Source | Key? |
 |---|---|---|
@@ -9,9 +9,10 @@ Pure black, white/grey text, clear centre for your reflection. Top band: clock +
 | Sports: Man Utd (all competitions), Heat, Canes, Dolphins | ESPN public API (`modules/MMM-TeamSchedule`) | none |
 | UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
+| Fantasy basketball: both scores + projected week finals | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
 | Phone control | MMM-Remote-Control, LAN only | none |
 
-Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2.
+Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2, fantasy-basketball-gm commit `a6d301b`.
 
 ---
 
@@ -109,6 +110,8 @@ Soccer clubs print `league: "all"`, which includes the league, domestic cups and
 
 **Other tunables**, all in `config.js`: refresh intervals (`updateInterval`, `liveUpdateInterval`, `intervals`), the "stale" threshold (`staleAfter`), clock format, module positions, tide units and datum, weather options. The `SITE` block at the top holds latitude, longitude and time zone.
 
+**Fantasy league / team / schedule.** In `config.js`, the `MMM-Fantasy` block holds `leagueId`, `teamId`, the poll `windows` (ET; default weekdays 7 PM to 1 AM, weekends noon to 1 AM) and `updateInterval` (10 min). Outside the windows it keeps showing the last result and refreshes every 2 hours. The league ID is the number in your ESPN league URL; your team ID is in `https://fantasy.espn.com/basketball/team?leagueId=<id>&teamId=<id>`. To pick up a newer version of your model, change `FBGM_COMMIT` in `versions.env`, then run `~/smart-mirror/update.sh`.
+
 **Optional Finnhub key** (a third stock-price fallback; you almost certainly don't need it):
 
 ```bash
@@ -202,6 +205,15 @@ curl -s -o /dev/null -w 'nasdaq %{http_code}\n' -H 'Accept: application/json' -A
 rm -rf ~/smart-mirror/modules/MMM-*/cache && pm2 restart magicmirror
 ```
 
+### Fantasy block says "unavailable" or "stale"
+
+```bash
+pm2 logs magicmirror --lines 200 --nostream | grep MMM-Fantasy | tail
+python3 ~/smart-mirror/modules/MMM-Fantasy/python/matchup_json.py --fbgm-dir ~/fantasy-basketball-gm --league-id 153490 --team-id 31 --season 2027
+```
+
+The second command runs the model directly (it takes 15 to 60 seconds). It prints JSON on success or an error you can read. Common causes: `~/fantasy-basketball-gm` missing (re-run `~/smart-mirror/scripts/setup-magicmirror.sh`), ESPN unreachable, or the league has been made private. In that case, put your ESPN cookies in `~/smart-mirror/.env` as `ESPN_S2='...'` and `SWID='...'`, then `pm2 restart magicmirror`. The block shows the last good score between polls, so it's normal for it to be up to 10 minutes old inside a window and hours old outside one.
+
 ### Phone can't open the remote page
 
 - Use `http://mirror.local:8080/remote.html`. Some Android versions can't resolve `.local`; use the Pi's IP address (`hostname -I` on the Pi).
@@ -223,7 +235,7 @@ rm -rf ~/smart-mirror/modules/MMM-*/cache && pm2 restart magicmirror
 
 ```bash
 npm run dev:setup    # local MagicMirror copy in ./MagicMirror (server only, no Electron)
-npm test             # 80+ tests: modules, config, scripts, installer dry-run, updater
+npm test             # 100+ tests: modules, config, scripts, installer dry-run, updater
 npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http://localhost:8080 out.png)
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```

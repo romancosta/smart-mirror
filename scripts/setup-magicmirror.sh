@@ -27,6 +27,19 @@ clone_or_checkout() { # url dir tag
   fi
 }
 
+# Pin a repo to an exact commit (the fantasy model is a public repo; pinning means upstream edits can't change the mirror).
+clone_commit() { # url dir sha
+  local url="$1" dir="$2" sha="$3"
+  [ -d "$dir/.git" ] || { log "Cloning $(basename "$dir")"; git clone -q --depth 1 "$url" "$dir"; }
+  if [ "$(git -C "$dir" rev-parse HEAD)" != "$sha" ]; then
+    log "Pinning $(basename "$dir") to ${sha:0:7}"
+    git -C "$dir" fetch -q --depth 1 origin "$sha"
+    git -C "$dir" checkout -q --force "$sha"
+  else
+    log "$(basename "$dir") already at ${sha:0:7}"
+  fi
+}
+
 clone_or_checkout https://github.com/MagicMirrorOrg/MagicMirror.git "$MM_DIR" "$MM_VERSION"
 
 log "Installing MagicMirror dependencies"
@@ -55,5 +68,8 @@ done
 RC_DIR="$MM_DIR/modules/MMM-Remote-Control"
 clone_or_checkout https://github.com/Jopyth/MMM-Remote-Control.git "$RC_DIR" "$REMOTE_CONTROL_VERSION"
 (cd "$RC_DIR" && npm install --no-audit --no-fund --omit=dev)
+
+# Fantasy basketball model (MMM-Fantasy runs it with python3; stdlib only, nothing to pip install).
+clone_commit https://github.com/romancosta/fantasy-basketball-gm.git "${FBGM_DIR:-$HOME/fantasy-basketball-gm}" "$FBGM_COMMIT"
 
 log "Done. MagicMirror $MM_VERSION at $MM_DIR"

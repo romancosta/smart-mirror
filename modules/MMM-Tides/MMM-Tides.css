@@ -1,4 +1,6 @@
-.tides { text-align: left; }
+.tides.align-left { text-align: left; }
+.tides.align-right { text-align: right; }
+.tides.align-right .tides-high { margin: 0 0 0 26px; }
 .tides-title { font-size: 18px; letter-spacing: 0.1em; }
 .tides-highs { font-size: 32px; line-height: 1.3; }
 .tides-high { margin-right: 26px; white-space: nowrap; }

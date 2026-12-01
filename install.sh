@@ -81,7 +81,7 @@ fi
 # ---------------------------------------------------------------- 3. system packages
 log "Installing system packages"
 run sudo apt-get update -y
-PKGS=(git curl ca-certificates avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto
+PKGS=(git curl ca-certificates python3 avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto
 	libnss3 libxss1 libgbm1 libxkbcommon0 libdrm2 libxtst6 libnotify4 libsecret-1-0 xdg-utils)
 if [ "$DRY_RUN" = "1" ]; then
 	PKGS+=(libgtk-3-0t64 libasound2t64 libatk-bridge2.0-0t64 libcups2t64)
