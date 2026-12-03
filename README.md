@@ -289,6 +289,14 @@ If the log mentions the sandbox, use `ELECTRON_EXTRA_FLAGS='--no-sandbox'` the s
 
 ### A module shows stale data
 
+First, run the all-in-one report. It checks the version, clock, network, every data source, and prints each module's last error:
+
+```bash
+~/smart-mirror/scripts/diagnose.sh
+```
+
+The manual steps below do the same piece by piece.
+
 - The sports, stock and tide modules show a dim **◌ stale** marker and keep the last good data when their source can't be reached. The built-in weather module has no marker, so a frozen forecast means the same thing.
 - Find out which source is failing:
 
