@@ -137,7 +137,7 @@ const config = {
 					{ days: [0, 6], start: "12:00", end: "01:00" } // weekends from noon
 				],
 				updateInterval: 10 * 60 * 1000,
-				winProb: false // true adds a "NN% win" line (runs a 4000-run simulation each poll; slower on a Pi)
+				winProb: true // show win probability (the model's simulation, ~0.2 s per poll); false = projected margin instead
 			}
 		},
 		{

@@ -9,7 +9,7 @@ Pure black, white/grey text, clear centre for your reflection. Top-left: clock +
 | Sports: Man Utd (all competitions), Heat, Canes, Dolphins | ESPN public API (`modules/MMM-TeamSchedule`) | none |
 | UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
-| Fantasy basketball: both scores + projected week finals | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
+| Fantasy basketball: both scores, projected week finals, win probability | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
 | Phone control | MMM-Remote-Control, LAN only | none |
 
 Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2, fantasy-basketball-gm commit `a6d301b`.

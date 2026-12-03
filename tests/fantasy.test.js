@@ -11,11 +11,12 @@ const ROOT = path.join(__dirname, "..");
 const lib = path.join(ROOT, "modules", "MMM-Fantasy", "lib");
 const sched = require(path.join(lib, "schedule"));
 const { runMatchup } = require(path.join(lib, "runner"));
-const { FantasyStore, score } = require(path.join(lib, "store"));
+const { FantasyStore, score, pct } = require(path.join(lib, "store"));
 const mmConfig = require(path.join(ROOT, "config", "config.js"));
 const FX = path.join(__dirname, "fixtures", "fantasy");
 const STUB = path.join(FX, "stub-matchup.js");
 const real = JSON.parse(fs.readFileSync(path.join(FX, "matchup_week7_2026-11-30.json"), "utf8"));
+const liveWp = path.join(FX, "matchup_week7_live_winprob_2026-12-02.json");
 const W = sched.DEFAULT_WINDOWS;
 const TZ = "America/New_York";
 const T = (s) => new Date(s);
@@ -110,7 +111,11 @@ test("score/projection formatting: integers plain, halves keep .5, projections r
 	assert.deepEqual([score(0), score(412), score(412.5), score(1234)], ["0", "412", "412.5", "1,234"]);
 });
 
-test("view of the real Monday capture: tied at 0, projected loss by 61, projections rounded", async () => {
+test("win probability text never claims certainty", () => {
+	assert.deepEqual([0.856, 0.5, 0.874, 0.994, 0.995, 1, 0.006, 0.005, 0].map(pct), ["86%", "50%", "87%", "99%", ">99%", ">99%", "1%", "<1%", "<1%"]);
+});
+
+test("view of the real Monday capture (no win% in it): falls back to the projected margin", async () => {
 	const st = storeFor();
 	await st.refresh(MON_7PM);
 	const v = st.view(MON_7PM);
@@ -118,9 +123,18 @@ test("view of the real Monday capture: tied at 0, projected loss by 61, projecti
 	assert.deepEqual([v.week, v.me.name, v.me.score, v.me.proj, v.opp.name, v.opp.score, v.opp.proj], [7, "Hollywood Beach Ballers", "0", "1,469", "Michael's Magnificent Team", "0", "1,530"]);
 	assert.equal(v.leading, null);
 	assert.equal(v.projectedWin, false);
-	assert.equal(v.outlook, "Projected loss by 61");
+	assert.equal(v.outlook, "Projected loss by 61", "fallback when win probability is unavailable");
 	assert.equal(v.winProb, null);
 	assert.equal(v.live, true);
+});
+
+test("view of a real mid-week capture: shows win probability instead of the margin", async () => {
+	const st = storeFor({}, { STUB_FIXTURE: liveWp });
+	await st.refresh(T("2026-12-03T01:00:00Z"));
+	const v = st.view(T("2026-12-03T01:00:00Z"));
+	assert.deepEqual([v.me.score, v.opp.score, v.me.proj, v.opp.proj, v.leading, v.winProb], ["934", "734", "1,586", "1,425", true, "86%"]);
+	assert.equal(v.outlook, "86% win probability");
+	assert.ok(!/margin|by 161|win by|loss by/.test(v.outlook));
 });
 
 test("view: leading, projected win, win%", async () => {
@@ -129,7 +143,7 @@ test("view: leading, projected win, win%", async () => {
 	const st = storeFor({}, { STUB_FIXTURE: fx });
 	await st.refresh(MON_7PM);
 	const v = st.view(MON_7PM);
-	assert.deepEqual([v.me.score, v.opp.score, v.leading, v.projectedWin, v.outlook, v.winProb], ["412.5", "388", true, true, "Projected win by 130", "87% win"]);
+	assert.deepEqual([v.me.score, v.opp.score, v.leading, v.projectedWin, v.outlook, v.winProb], ["412.5", "388", true, true, "87% win probability", "87%"]);
 	fs.rmSync(fx);
 });
 
@@ -259,6 +273,7 @@ test("layout: UNH under the clock (top-left); tides directly under the forecast 
 test("fantasy config: league/team ids, windows, interval live in config.js (no hard-coding in the module)", () => {
 	const f = mods.find((m) => m.module === "MMM-Fantasy").config;
 	assert.deepEqual([f.leagueId, f.teamId, f.updateInterval], [153490, 31, 600000]);
+	assert.equal(f.winProb, true, "win probability is on (it replaced the projected-margin line)");
 	assert.deepEqual(f.windows, [
 		{ days: [1, 2, 3, 4, 5], start: "19:00", end: "01:00" },
 		{ days: [0, 6], start: "12:00", end: "01:00" }

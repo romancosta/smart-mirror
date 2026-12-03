@@ -6,7 +6,7 @@ Module.register("MMM-Fantasy", {
 		season: "auto", // ESPN labels 2026-27 as 2027; "auto" picks it from the date
 		fbgmDir: "~/fantasy-basketball-gm", // where scripts/setup-magicmirror.sh puts the model
 		pythonBin: "python3",
-		winProb: false, // also show a win % (runs a 4000-run simulation each poll: slow on a Pi)
+		winProb: true, // show the model's win probability (a 4000-run simulation, ~0.2 s); false = projected margin instead
 		timeZone: "America/New_York",
 		// Poll windows (start day of an overnight window decides its days; Sun=0). Outside them the last result stays up.
 		windows: [
@@ -18,7 +18,7 @@ Module.register("MMM-Fantasy", {
 		idleInterval: 2 * 60 * 60 * 1000, // outside windows (picks up the Monday rollover)
 		retryInterval: 5 * 60 * 1000, // after a failed attempt
 		staleFactor: 3, // stale after this many missed intervals
-		requestTimeout: 3 * 60 * 1000 // the model makes ~10-20 ESPN calls
+		requestTimeout: 6 * 60 * 1000 // first run after install downloads game logs (can take minutes); later runs ~10 s
 	},
 
 	start () {
@@ -61,9 +61,7 @@ Module.register("MMM-Fantasy", {
 		row(v.me, v.leading !== false); // brighter side = whoever leads right now (ties: ours)
 		row(v.opp, v.leading === false);
 		w.appendChild(table);
-		const parts = [v.outlook];
-		if (v.winProb) parts.push(v.winProb);
-		w.appendChild(this.el("div", "fantasy-outlook dimmed", parts.join("  ·  ")));
+		w.appendChild(this.el("div", "fantasy-outlook dimmed", v.outlook));
 		return w;
 	}
 });

@@ -1,7 +1,7 @@
 # Phase 5 — Fantasy basketball + layout reshuffle
 
 ## Built
-**`modules/MMM-Fantasy/`** — this week's matchup: both teams' scores so far and projected week finals, e.g. `Hollywood Beach Ballers 412 proj 1,650 / Michael's Magnificent Team 388 proj 1,520 / Projected win by 130`.
+**`modules/MMM-Fantasy/`** — this week's matchup: both teams' scores so far and projected week finals, e.g. `Hollywood Beach Ballers 934 proj 1,586 / Michael's Magnificent Team 734 proj 1,425 / 86% win probability`.
 - Runs on the Pi. No routines, no cloud sessions. Reads ESPN's public fantasy API.
 - **Uses your fantasy-basketball-gm model unchanged** (`week_projection`: per-player rates shrunk toward last year / preseason projection, injury odds, back-to-back rest, best legal lineup per day). A thin Python wrapper (`python/matchup_json.py`) imports the model and prints JSON; the Node side runs it, caches the result and renders it.
 - Verified live: wrapper output equals `python3 -m fbgm matchup` (me 1,469 vs opp 1,530, margin −61).
@@ -9,7 +9,8 @@
 - League id, team id (31 = Hollywood Beach Ballers), season (`auto`: Oct–Dec → next year's label, so 2026-27 = 2027), python binary, poll windows and intervals are all in `config.js`. Nothing is hard-coded in the module. The wrapper overrides the model's own league constants from that config.
 - **Schedule** (ET): every 10 min inside windows: weekdays 7 PM–1 AM, weekends noon–1 AM. An overnight window belongs to the day it starts (Fri night runs to Sat 1 AM; Sun night to Mon 1 AM). A 15-minute tail after each window catches the final scores. Outside windows: last result stays up and refreshes every 2 h (picks up Monday's new matchup). After a failure it retries after 5 min.
 - Fail soft: the last good score always stays on screen; `◌ stale` after 3 missed intervals (or failing inside a window); first-ever failure shows "Fantasy score unavailable — retrying", never blank. Disk cache survives reboots. Never two model runs at once.
-- Optional: `winProb: true` adds `NN% win` (4000-run simulation each poll; off by default, slow on a Pi).
+- **Win probability replaces the projected margin** (`winProb: true`, the default). It's the model's own 4000-run week simulation, the same figure as your nightly report's "win chance" (verified: 85.6% both ways); it adds ~0.2 s per poll. Shown as `86% win probability`, and never as 100% or 0% (`>99%`, `<1%`). Only if the simulation is unavailable does the block fall back to the projected margin; `winProb: false` forces the margin.
+- First poll after install can take minutes (game logs download once and are cached); later polls ~10 s. The runner timeout is 6 minutes, and a timed-out run still keeps what it downloaded, so the retry finishes faster.
 
 ## Layout (your request)
 - **Top-left:** clock, then UNH quote directly under it.

@@ -7,6 +7,8 @@ const { runMatchup } = require("./runner");
 const { isActive, seasonFor } = require("./schedule");
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+/** 0.856 -> "86%"; never claims certainty: >=99.5% -> ">99%", <=0.5% -> "<1%". */
+const pct = (p) => (p >= 0.995 ? ">99%" : p <= 0.005 ? "<1%" : `${Math.round(p * 100)}%`);
 const score = (n) => (Number.isInteger(n) ? nf.format(n) : n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
 class FantasyStore {
@@ -88,11 +90,14 @@ class FantasyStore {
 			opp: { name: d.opp.name, score: score(d.opp.actual), proj: nf.format(d.opp.projTotal) },
 			leading, // true: we lead now; false: they lead; null: tied
 			projectedWin: margin > 0,
-			outlook: margin === 0 ? "Projected tie" : `Projected ${margin > 0 ? "win by" : "loss by"} ${nf.format(Math.abs(margin))}`,
-			winProb: d.winProb === null || d.winProb === undefined ? null : `${Math.round(d.winProb * 100)}% win`,
+			winProb: d.winProb === null || d.winProb === undefined ? null : pct(d.winProb),
+			// Win probability from the model's simulation; only if that's unavailable fall back to the projected margin.
+			outlook: d.winProb !== null && d.winProb !== undefined
+				? `${pct(d.winProb)} win probability`
+				: (margin === 0 ? "Projected tie" : `Projected ${margin > 0 ? "win by" : "loss by"} ${nf.format(Math.abs(margin))}`),
 			asOf: this.state.lastSuccess
 		};
 	}
 }
 
-module.exports = { FantasyStore, score };
+module.exports = { FantasyStore, score, pct };
