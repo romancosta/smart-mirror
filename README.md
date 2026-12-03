@@ -128,7 +128,7 @@ Ethernet and Wi-Fi both work. If both are connected, Ethernet is used (NetworkMa
 
 ### Easiest: the setup hotspot (no keyboard, no computer)
 
-When the mirror can't join any network it knows (you've moved, or the Wi-Fi password changed), it creates its own hotspot (within a few minutes of booting) and **shows instructions on the mirror screen**:
+**The setup hotspot exists only when there is no Ethernet and no Wi-Fi connection.** With Ethernet plugged in, or while connected to Wi-Fi, nothing is broadcast. A small guard service checks every 5 seconds; if the mirror has had neither Ethernet nor a Wi-Fi connection for 60 seconds (you've moved, or the Wi-Fi password changed), it starts the hotspot and **shows instructions on the mirror screen**. Plug Ethernet in and the hotspot is shut down immediately. Watch it decide with `journalctl -u mirror-wifi-guard -f`.
 
 1. On your phone, join the Wi-Fi network **`mirror-setup-NNN`** (the three digits are shown on the mirror). Use the password shown on the mirror. If you've lost it:
 
@@ -139,7 +139,7 @@ sudo grep ap_password /etc/comitup.conf
 2. A sign-in page should open by itself. If not, open **http://10.41.0.1** in your phone's browser.
 3. Pick your network, enter its password, and submit. The hotspot disappears and the mirror joins your network within about a minute. The instructions vanish from the screen once it is connected.
 
-The hotspot is password-protected on purpose, because phones on it can reach the mirror's remote-control page. The hotspot also appears at every boot for a few seconds before the mirror connects to a known network; that is normal. If you use Ethernet only and never configure Wi-Fi, the hotspot is still broadcast (password-protected) because comitup only looks at Wi-Fi. To stop it: `sudo systemctl disable --now comitup`. To never install it, answer `no` to the hotspot question in `install.sh` (or run `~/smart-mirror/scripts/setup-wifi.sh --no-hotspot`). `sudo systemctl enable --now comitup` turns it back on.
+The hotspot is also password-protected, because phones on it can reach the mirror's remote-control page. It doesn't flash up at boot: the mirror gets 60 seconds to join a saved network first. If you'd rather never have it, answer `no` to the hotspot question in `install.sh` (or run `~/smart-mirror/scripts/setup-wifi.sh --no-hotspot`), or turn it off later with `sudo systemctl disable --now mirror-wifi-guard comitup`.
 
 ### With a keyboard or SSH: `nmcli`
 

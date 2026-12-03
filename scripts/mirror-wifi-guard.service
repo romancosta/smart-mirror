@@ -1,0 +1,14 @@
+[Unit]
+Description=Mirror Wi-Fi guard: the setup hotspot exists only when there is no Ethernet and no Wi-Fi
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+ExecStart=/usr/local/sbin/mirror-wifi-guard
+Restart=always
+RestartSec=5
+# Seconds with no Ethernet and no Wi-Fi client connection before the hotspot may start.
+Environment=GUARD_GRACE=60
+
+[Install]
+WantedBy=multi-user.target

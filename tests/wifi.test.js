@@ -10,6 +10,7 @@ const { spawnSync } = require("node:child_process");
 const ROOT = path.join(__dirname, "..");
 const SETUP = path.join(ROOT, "scripts", "setup-wifi.sh");
 const HOOK = path.join(ROOT, "scripts", "comitup-callback");
+const GUARD = path.join(ROOT, "scripts", "wifi-guard.sh");
 const STATUS = path.join(ROOT, "scripts", "wifi-status.sh");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "wifi-test-"));
 const state = require(path.join(ROOT, "modules", "MMM-WifiSetup", "lib", "state"));
@@ -49,15 +50,24 @@ test("setup-wifi: US regulatory domain (cmdline + modprobe), power saving off, h
 	// system commands were skipped, and the SSH-safety guard is part of the plan
 	assert.match(res.stdout, /\[skip\] iw reg set US/);
 	assert.match(res.stdout, /\[skip\] rfkill unblock wifi/);
-	assert.match(res.stdout, /\[skip\] systemctl enable comitup\.service/);
+	assert.match(res.stdout, /\[skip\] systemctl disable comitup\.service/, "comitup is NOT enabled at boot (it would broadcast regardless of Ethernet)");
+	assert.match(res.stdout, /\[skip\] systemctl enable --now mirror-wifi-guard\.service/);
+	assert.doesNotMatch(res.stdout, /systemctl enable comitup/);
 	assert.match(res.stdout, /policy-rc\.d guard/);
+	// the guard + its unit are installed root-owned from the repo
+	assert.equal(rd(r, "usr/local/sbin/mirror-wifi-guard"), fs.readFileSync(GUARD, "utf8"));
+	assert.equal(mode(r, "usr/local/sbin/mirror-wifi-guard"), 0o755);
+	const unit = rd(r, "etc/systemd/system/mirror-wifi-guard.service");
+	assert.match(unit, /^ExecStart=\/usr\/local\/sbin\/mirror-wifi-guard$/m);
+	assert.match(unit, /^Restart=always$/m);
+	assert.match(unit, /^WantedBy=multi-user\.target$/m);
 	fs.rmSync(r, { recursive: true });
 });
 
 test("setup-wifi: idempotent — re-running keeps the hotspot password and changes nothing", () => {
 	const r = fakeRoot();
 	setup(r);
-	const snap = () => ["etc/comitup.conf", "boot/firmware/cmdline.txt", "etc/NetworkManager/conf.d/99-mirror-wifi.conf", "etc/modprobe.d/mirror-cfg80211.conf"].map((p) => rd(r, p));
+	const snap = () => ["etc/comitup.conf", "boot/firmware/cmdline.txt", "etc/NetworkManager/conf.d/99-mirror-wifi.conf", "etc/modprobe.d/mirror-cfg80211.conf", "usr/local/sbin/mirror-wifi-guard", "etc/systemd/system/mirror-wifi-guard.service"].map((p) => rd(r, p));
 	const first = snap();
 	assert.equal(setup(r).status, 0);
 	assert.deepEqual(snap(), first);
@@ -84,7 +94,7 @@ test("setup-wifi: --no-hotspot / WIFI_HOTSPOT=no still sets country + power savi
 		assert.equal(res.status, 0, res.stderr);
 		assert.ok(fs.existsSync(path.join(r, "etc/NetworkManager/conf.d/99-mirror-wifi.conf")));
 		assert.ok(rd(r, "boot/firmware/cmdline.txt").includes("ieee80211_regdom=US"));
-		assert.ok(!fs.existsSync(path.join(r, "etc/comitup.conf")) && !fs.existsSync(path.join(r, "usr/local/bin/comitup-callback")));
+		assert.ok(!fs.existsSync(path.join(r, "etc/comitup.conf")) && !fs.existsSync(path.join(r, "usr/local/bin/comitup-callback")) && !fs.existsSync(path.join(r, "usr/local/sbin/mirror-wifi-guard")));
 		fs.rmSync(r, { recursive: true });
 	}
 });
@@ -103,7 +113,7 @@ test("install.sh includes the Wi-Fi step (dry run) and asks nothing it can't def
 	const home = tmp();
 	const res = spawnSync("bash", [path.join(ROOT, "install.sh"), "--dry-run", "--yes"], { encoding: "utf8", env: { ...process.env, HOME: home, MIRROR_HOSTNAME: "mirror-under-test" } });
 	assert.equal(res.status, 0, res.stderr + res.stdout);
-	for (const must of ["Wi-Fi country: US", "99-mirror-wifi.conf", "comitup", "comitup-callback", "mirror-cfg80211.conf"]) assert.ok(res.stdout.includes(must), must);
+	for (const must of ["Wi-Fi country: US", "99-mirror-wifi.conf", "comitup", "comitup-callback", "mirror-wifi-guard", "mirror-cfg80211.conf"]) assert.ok(res.stdout.includes(must), must);
 	assert.deepEqual(fs.readdirSync(home), []);
 	fs.rmSync(home, { recursive: true });
 });
@@ -231,7 +241,7 @@ test("config: the setup banner is a top_bar module (invisible unless the hotspot
 test("README has the Wi-Fi section with the commands it promises, and the scripts it names exist", () => {
 	const md = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
 	assert.match(md, /Moving \/ changing Wi-Fi/);
-	for (const must of ["nmcli dev wifi connect", "nmcli -f IN-USE,SSID,SIGNAL", "wifi-status.sh", "iw dev wlan0 link", "iw dev wlan0 get power_save", "iw reg get", "mirror-setup-", "10.41.0.1", "nmcli connection delete"]) assert.ok(md.includes(must), `README mentions ${must}`);
+	for (const must of ["only when there is no Ethernet", "journalctl -u mirror-wifi-guard", "nmcli dev wifi connect", "nmcli -f IN-USE,SSID,SIGNAL", "wifi-status.sh", "iw dev wlan0 link", "iw dev wlan0 get power_save", "iw reg get", "mirror-setup-", "10.41.0.1", "nmcli connection delete"]) assert.ok(md.includes(must), `README mentions ${must}`);
 	for (const f of ["scripts/wifi-status.sh", "scripts/setup-wifi.sh", "scripts/comitup-callback"]) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
 });
 
@@ -239,4 +249,113 @@ test("regression: MagicMirror's show/hide take (speed, callback, options); a mis
 	const js = fs.readFileSync(path.join(ROOT, "modules", "MMM-WifiSetup", "MMM-WifiSetup.js"), "utf8");
 	assert.match(js, /this\.show\(0, \(\) => \{\}, \{ lockString/);
 	assert.match(js, /this\.hide\(0, \(\) => \{\}, \{ lockString/);
+});
+
+// ------------------------------------------------------------------ the guard: hotspot only with NO Ethernet and NO Wi-Fi
+const decide = (...a) => spawnSync("bash", ["-c", `source "${GUARD}"; decide ${a.join(" ")}`], { encoding: "utf8" }).stdout.trim();
+
+test("guard rule table: Ethernet -> stop; Wi-Fi -> leave alone; neither -> start only after the grace period", () => {
+	//                eth wifi comitup hotspot secs grace
+	assert.equal(decide(1, 0, 1, 1, 999, 60), "stop", "Ethernet plugged in while the hotspot is up: take it down");
+	assert.equal(decide(1, 0, 1, 0, 0, 60), "stop", "comitup running (even connected) with Ethernet: stop it so it can never raise a hotspot");
+	assert.equal(decide(1, 1, 0, 0, 0, 60), "none", "Ethernet + Wi-Fi: nothing to do");
+	assert.equal(decide(0, 1, 0, 0, 999, 60), "none", "Wi-Fi connected: no hotspot");
+	assert.equal(decide(0, 0, 0, 0, 59, 60), "none", "still inside the grace period");
+	assert.equal(decide(0, 0, 0, 0, 60, 60), "start", "no Ethernet, no Wi-Fi for the grace period: allow the hotspot");
+	assert.equal(decide(0, 0, 1, 1, 999, 60), "none", "already running: leave it");
+});
+
+test("SAFETY INVARIANT: with Ethernet connected the guard can never choose 'start' (exhaustive over every input)", () => {
+	const script = `source "${GUARD}"; for w in 0 1; do for c in 0 1; do for h in 0 1; do for s in 0 1 59 60 61 100000; do decide 1 $w $c $h $s 60; done; done; done; done | sort | uniq -c`;
+	const out = spawnSync("bash", ["-c", script], { encoding: "utf8" }).stdout;
+	assert.doesNotMatch(out, /start/);
+	assert.match(out, /stop/);
+	assert.match(out, /none/);
+});
+
+function guardRig (env) {
+	const d = tmp(); const bin = path.join(d, "bin"); fs.mkdirSync(bin); fs.mkdirSync(path.join(d, "run"));
+	const log = path.join(d, "calls.log");
+	fs.writeFileSync(path.join(d, "run", "wifi.json"), '{"state":"HOTSPOT","ssid":"mirror-setup-482","password":"x","portal":"http://10.41.0.1"}');
+	fs.writeFileSync(path.join(bin, "nmcli"), `#!/usr/bin/env bash
+echo "nmcli $*" >> "${log}"
+case "$*" in
+  "-t -f TYPE,STATE device") printf 'wifi:%s\nethernet:%s\nloopback:unmanaged\n' "\${STUB_WIFI_DEV:-disconnected}" "\${STUB_ETH:-unavailable}" ;;
+  "-t -f NAME,TYPE connection show --active") [ -n "\${STUB_CONNS:-}" ] && printf '%b\n' "$STUB_CONNS" ;;
+esac
+exit 0
+`, { mode: 0o755 });
+	fs.writeFileSync(path.join(bin, "systemctl"), `#!/usr/bin/env bash
+echo "systemctl $*" >> "${log}"
+[ "$1 $2" = "is-active --quiet" ] && [ "\${STUB_COMITUP:-0}" = "1" ] && exit 0
+[ "$1" = "is-active" ] && exit 3
+exit 0
+`, { mode: 0o755 });
+	fs.writeFileSync(path.join(bin, "nft"), `#!/usr/bin/env bash
+echo "nft $*" >> "${log}"
+`, { mode: 0o755 });
+	const run = (extra = {}) => spawnSync("bash", [GUARD], { encoding: "utf8", env: { PATH: `${bin}:${process.env.PATH}`, GUARD_ONCE: "1", MIRROR_STATE_DIR: path.join(d, "run"), ...env, ...extra } });
+	return { d, run, calls: () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8") : ""), banner: () => fs.existsSync(path.join(d, "run", "wifi.json")) };
+}
+
+test("guard: Ethernet plugged in while the hotspot is up -> comitup stopped, hotspot connection brought down, banner cleared", () => {
+	const g = guardRig({});
+	const res = g.run({ STUB_ETH: "connected", STUB_COMITUP: "1", STUB_CONNS: "mirror-setup-482:802-11-wireless" });
+	assert.equal(res.status, 0, res.stderr);
+	const c = g.calls();
+	assert.match(c, /systemctl stop comitup\.service comitup-web\.service/);
+	assert.match(c, /nmcli connection down id mirror-setup-482/);
+	assert.match(c, /nft flush chain ip filter COMITUP-OUT/);
+	assert.doesNotMatch(c, /systemctl start/);
+	assert.equal(g.banner(), false, "on-screen banner removed with the hotspot");
+	assert.match(res.stdout, /ethernet=1 .*comitup=1 hotspot=1 .*-> stop/);
+	fs.rmSync(g.d, { recursive: true });
+});
+
+test("guard: Ethernet only (no Wi-Fi saved, comitup idle) -> nothing is started, ever", () => {
+	const g = guardRig({});
+	g.run({ STUB_ETH: "connected", GUARD_ASSUME_SECS: "100000" });
+	assert.doesNotMatch(g.calls(), /systemctl start|nmcli connection down/);
+	fs.rmSync(g.d, { recursive: true });
+});
+
+test("guard: Wi-Fi connected as a client -> no hotspot; an unplugged/dead Ethernet link doesn't count as Ethernet", () => {
+	let g = guardRig({});
+	g.run({ STUB_CONNS: "HomeNet:802-11-wireless", GUARD_ASSUME_SECS: "100000" });
+	assert.doesNotMatch(g.calls(), /systemctl start/);
+	fs.rmSync(g.d, { recursive: true });
+	g = guardRig({});
+	g.run({ STUB_ETH: "unavailable", GUARD_ASSUME_SECS: "100000" });
+	assert.match(g.calls(), /systemctl start comitup\.service/, "cable not connected = no Ethernet = hotspot allowed after grace");
+	fs.rmSync(g.d, { recursive: true });
+});
+
+test("guard: nothing connected -> waits out the grace period, then starts comitup", () => {
+	let g = guardRig({});
+	g.run({ GUARD_ASSUME_SECS: "30" });
+	assert.doesNotMatch(g.calls(), /systemctl start/);
+	fs.rmSync(g.d, { recursive: true });
+	g = guardRig({});
+	const res = g.run({ GUARD_ASSUME_SECS: "60" });
+	assert.match(g.calls(), /systemctl start comitup\.service/);
+	assert.match(res.stdout, /-> start/);
+	fs.rmSync(g.d, { recursive: true });
+});
+
+test("guard: our own hotspot connection is not mistaken for a Wi-Fi client; names with colons parse", () => {
+	let g = guardRig({});
+	g.run({ STUB_CONNS: "mirror-setup-482:802-11-wireless", GUARD_ASSUME_SECS: "100000" });
+	assert.match(g.calls(), /systemctl start comitup\.service/, "only the hotspot is up, comitup isn't running: not 'connected'");
+	fs.rmSync(g.d, { recursive: true });
+	g = guardRig({});
+	g.run({ STUB_CONNS: "Cafe\\:Guest:802-11-wireless", GUARD_ASSUME_SECS: "100000" });
+	assert.doesNotMatch(g.calls(), /systemctl start/, "a Wi-Fi network named 'Cafe:Guest' counts as connected");
+	fs.rmSync(g.d, { recursive: true });
+});
+
+test("guard unit and docs: comitup stays disabled at boot; README states the rule", () => {
+	const setup = fs.readFileSync(SETUP, "utf8");
+	assert.match(setup, /systemctl disable comitup\.service/);
+	assert.doesNotMatch(setup, /systemctl enable comitup/);
+	assert.match(fs.readFileSync(path.join(ROOT, "scripts", "mirror-wifi-guard.service"), "utf8"), /GUARD_GRACE=60/);
 });

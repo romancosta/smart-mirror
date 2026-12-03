@@ -3,8 +3,9 @@
 #   ~/smart-mirror/scripts/setup-wifi.sh [--no-hotspot] [--yes] [--dry-run]
 # 1. Regulatory domain (default US) so all legal channels/power work and Wi-Fi isn't rfkill-blocked.
 # 2. Wi-Fi power saving OFF (a common cause of dropouts), for every connection incl. the hotspot.
-# 3. comitup: a password-protected setup hotspot + captive portal that appears when no known network is found,
-#    so you can join a new network from a phone with no keyboard. The mirror also shows the hotspot name/password.
+# 3. comitup: a password-protected setup hotspot + captive portal so you can join a new network from a phone with
+#    no keyboard (the mirror shows the hotspot name/password). A guard service allows it ONLY when there is no
+#    Ethernet and no Wi-Fi connection: with Ethernet plugged in, or Wi-Fi connected, nothing is broadcast.
 # Env: WIFI_COUNTRY (2 letters, default US)  WIFI_HOTSPOT (yes|no, default yes)
 # Test hook: MIRROR_ROOT=<dir> writes config files under <dir> and skips every system command.
 set -euo pipefail
@@ -120,13 +121,20 @@ ap_password: $PW
 external_callback: /usr/local/bin/comitup-callback
 CONF
 		writefile /usr/local/bin/comitup-callback 755 < "$REPO_DIR/scripts/comitup-callback"
-		sysrun $SUDO systemctl enable comitup.service
+		# Root-owned copies (never run a user-writable script as root). comitup is NOT enabled at boot: on its own it
+		# broadcasts regardless of Ethernet. The guard starts it only when there is no network at all.
+		writefile /usr/local/sbin/mirror-wifi-guard 755 < "$REPO_DIR/scripts/wifi-guard.sh"
+		writefile /etc/systemd/system/mirror-wifi-guard.service 644 < "$REPO_DIR/scripts/mirror-wifi-guard.service"
+		sysrun $SUDO systemctl daemon-reload
+		sysrun $SUDO systemctl disable comitup.service
+		sysrun $SUDO systemctl enable --now mirror-wifi-guard.service
 		if [ "$DRY_RUN" = "1" ]; then
 			echo "Setup hotspot: SSID mirror-setup-<3 digits>; a random password is generated on a real run."
 		else
 			echo "Setup hotspot: SSID mirror-setup-<3 digits>, password: $PW (also shown on the mirror's screen when it appears; later: sudo grep ap_password /etc/comitup.conf)."
 		fi
-		echo "comitup starts on the next reboot (not now, so this session isn't interrupted)."
+		echo "The hotspot exists ONLY when there is no Ethernet and no Wi-Fi connection (checked every 5 s; it waits 60 s after boot first)."
+		echo "Watch the guard decide: journalctl -u mirror-wifi-guard -f"
 	fi
 fi
 log "Wi-Fi setup done. Check it any time with: ~/smart-mirror/scripts/wifi-status.sh"

@@ -36,6 +36,14 @@ restore_stash
 log "Refreshing MagicMirror + modules"
 "$REPO_DIR/scripts/setup-magicmirror.sh"
 
+# Keep the root-owned Wi-Fi guard in step with the repo (only if it was installed by setup-wifi.sh).
+if [ -f /usr/local/sbin/mirror-wifi-guard ] && ! cmp -s "$REPO_DIR/scripts/wifi-guard.sh" /usr/local/sbin/mirror-wifi-guard; then
+	log "Updating the Wi-Fi guard"
+	sudo install -m 755 "$REPO_DIR/scripts/wifi-guard.sh" /usr/local/sbin/mirror-wifi-guard
+	sudo install -m 755 "$REPO_DIR/scripts/comitup-callback" /usr/local/bin/comitup-callback 2> /dev/null || true
+	sudo systemctl restart mirror-wifi-guard.service || true
+fi
+
 log "Validating config"
 if ! (cd "${MM_DIR:-$HOME/MagicMirror}" && node js/check_config.js); then
 	warn "Config check failed — rolling back to ${PREV:0:7}; the running mirror was not touched."

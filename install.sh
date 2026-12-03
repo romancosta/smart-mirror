@@ -63,7 +63,7 @@ FORCE_HDMI="${FORCE_HDMI:-}"
 echo "LVDS controller boards often don't report their screen to the Pi, which gives 'no signal'."
 ask FORCE_HDMI "Force HDMI-A-1 (HDMI0) to 1920x1080@60? (yes/no)" "yes"
 WIFI_COUNTRY="${WIFI_COUNTRY:-US}"; WIFI_HOTSPOT="${WIFI_HOTSPOT:-}"
-echo "Wi-Fi: the country is set to $WIFI_COUNTRY and power saving is turned off. A setup hotspot lets you join a new network from your phone (no keyboard)."
+echo "Wi-Fi: the country is set to $WIFI_COUNTRY and power saving is turned off. A setup hotspot lets you join a new network from your phone (no keyboard); it exists only when there is no Ethernet and no Wi-Fi connection."
 ask WIFI_HOTSPOT "Install the Wi-Fi setup hotspot? (yes/no)" "yes"
 FINNHUB_API_KEY="${FINNHUB_API_KEY:-$(env_get "$ENV_FILE" FINNHUB_API_KEY)}"
 if [ -z "$FINNHUB_API_KEY" ]; then
