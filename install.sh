@@ -84,7 +84,7 @@ fi
 # ---------------------------------------------------------------- 3. system packages
 log "Installing system packages"
 run sudo apt-get update -y
-PKGS=(git curl ca-certificates python3 avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto
+PKGS=(git curl ca-certificates python3 unattended-upgrades avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto
 	libnss3 libxss1 libgbm1 libxkbcommon0 libdrm2 libxtst6 libnotify4 libsecret-1-0 xdg-utils)
 if [ "$DRY_RUN" = "1" ]; then
 	PKGS+=(libgtk-3-0t64 libasound2t64 libatk-bridge2.0-0t64 libcups2t64)
@@ -97,6 +97,10 @@ else
 fi
 run sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${PKGS[@]}"
 run sudo systemctl enable --now avahi-daemon
+# Automatic Debian security updates (daily); no reboots are forced.
+if [ "$DRY_RUN" = "1" ]; then echo "[dry-run] enable unattended security upgrades"; else
+	printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' | sudo tee /etc/apt/apt.conf.d/20auto-upgrades > /dev/null
+fi
 run sudo usermod -aG video,render,input "$USER_NAME"
 
 # ---------------------------------------------------------------- 4. Node.js 22 + pm2

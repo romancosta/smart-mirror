@@ -205,7 +205,33 @@ journalctl -u NetworkManager --since "1 hour ago" --no-pager | grep -i -E "disco
 
 To apply the settings to an existing install (or after changing country), re-run: `~/smart-mirror/scripts/setup-wifi.sh` (add `--no-hotspot` to skip the hotspot). The hotspot starts after the next reboot.
 
-## 7. Troubleshooting
+## 7. Security (the basics)
+
+The mirror is a normal home gadget behind your router, not exposed to the internet. What protects it:
+
+- **LAN-only access.** MagicMirror only answers devices on your home network (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`). Never port-forward 8080 or 22 on your router.
+- **The phone remote can't change the mirror.** MMM-Remote-Control's web page has no password, and out of the box could rewrite the mirror's config, install code, or shut it down for anyone on your network. `MMM-RemoteGuard` blocks all of that: your phone can still show/hide modules, turn the monitor on and off, and change brightness. Anything bigger needs SSH.
+- **Wi-Fi setup hotspot:** password-protected and present only when there is no Ethernet and no Wi-Fi.
+- **Automatic security updates** are on (Debian security patches, daily, no forced reboots).
+- **Secrets** (`.env`, hotspot password) are readable only by their owner.
+
+**One optional step worth doing: SSH keys.** The `admin` user has passwordless `sudo`, so an SSH password is effectively the mirror's root password. Use a long, unique password at minimum. Better: switch SSH to keys. On your Windows PC (PowerShell; press Enter at the prompts to accept defaults):
+
+```powershell
+if (-not (Test-Path $HOME\.ssh\id_ed25519)) { ssh-keygen -t ed25519 }
+type $HOME\.ssh\id_ed25519.pub | ssh admin@mirror.local "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+ssh admin@mirror.local "echo key login works"
+```
+
+The last command must work **without asking for a password**. Then, on the Pi, turn passwords off (it refuses if no key is installed, so you can't lock yourself out):
+
+```bash
+~/smart-mirror/scripts/harden-ssh.sh
+```
+
+Keep your current SSH window open until you've opened a second one and confirmed it still logs in.
+
+## 8. Troubleshooting
 
 ### No signal on HDMI0
 

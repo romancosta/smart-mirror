@@ -147,6 +147,11 @@ const config = {
 			}
 		},
 		{
+			// MUST stay above MMM-Remote-Control: blocks its unauthenticated web-UI routes for config save, module
+			// install, update, shutdown and shell commands (see PHASE_7_NOTES.md). Show/hide/monitor/brightness still work.
+			module: "MMM-RemoteGuard"
+		},
+		{
 			// Phone control at http://mirror.local:8080/remote.html (LAN only). No on-screen UI.
 			module: "MMM-Remote-Control",
 			config: {

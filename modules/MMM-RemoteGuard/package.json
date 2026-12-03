@@ -1,0 +1,1 @@
+{ "name": "mmm-remoteguard", "version": "1.0.0", "private": true, "description": "Restricts MMM-Remote-Control's unauthenticated web-UI routes to harmless actions", "main": "MMM-RemoteGuard.js", "license": "MIT" }
