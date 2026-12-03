@@ -3,7 +3,7 @@
 #   ~/smart-mirror/install.sh            interactive (a few questions, all with defaults)
 #   ~/smart-mirror/install.sh --yes      accept every default / env override, no questions
 #   ~/smart-mirror/install.sh --dry-run  show what it would do without changing anything (works on any Linux)
-# Env overrides: MIRROR_HOSTNAME  MIRROR_ROTATION(0|90|180|270)  FORCE_HDMI(yes|no)  FINNHUB_API_KEY
+# Env overrides: MIRROR_HOSTNAME  MIRROR_ROTATION(0|90|180|270)  FORCE_HDMI(yes|no)  FINNHUB_API_KEY  WIFI_COUNTRY(US)  WIFI_HOTSPOT(yes|no)
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,6 +62,9 @@ case "$MIRROR_ROTATION" in 0|90|180|270) ;; *) die "Rotation must be 0, 90, 180 
 FORCE_HDMI="${FORCE_HDMI:-}"
 echo "LVDS controller boards often don't report their screen to the Pi, which gives 'no signal'."
 ask FORCE_HDMI "Force HDMI-A-1 (HDMI0) to 1920x1080@60? (yes/no)" "yes"
+WIFI_COUNTRY="${WIFI_COUNTRY:-US}"; WIFI_HOTSPOT="${WIFI_HOTSPOT:-}"
+echo "Wi-Fi: the country is set to $WIFI_COUNTRY and power saving is turned off. A setup hotspot lets you join a new network from your phone (no keyboard)."
+ask WIFI_HOTSPOT "Install the Wi-Fi setup hotspot? (yes/no)" "yes"
 FINNHUB_API_KEY="${FINNHUB_API_KEY:-$(env_get "$ENV_FILE" FINNHUB_API_KEY)}"
 if [ -z "$FINNHUB_API_KEY" ]; then
 	echo "Optional: a free Finnhub key is only a 3rd-tier stock fallback. Get one at https://finnhub.io/register (dashboard -> API key)."
@@ -186,6 +189,11 @@ else
 	fi
 fi
 
+# ---------------------------------------------------------------- 9. Wi-Fi: country, power saving, setup hotspot
+log "Wi-Fi: regulatory country, power saving off, setup hotspot"
+export WIFI_COUNTRY WIFI_HOTSPOT
+"$REPO_DIR/scripts/setup-wifi.sh"
+
 # ---------------------------------------------------------------- done
 cat <<INSTALL_DONE
 
@@ -194,6 +202,7 @@ $(printf '\033[1;32mInstall complete.\033[0m')
   Reboot to start everything:   sudo reboot
   After boot (about 1 minute) the mirror appears. Phone control: http://${MIRROR_HOSTNAME}.local:8080/remote.html
   Logs: pm2 logs magicmirror      Update later: ~/smart-mirror/update.sh
+  Wi-Fi: ~/smart-mirror/scripts/wifi-status.sh (signal check). No known network? Join "mirror-setup-NNN" from your phone.
 INSTALL_DONE
 if [ "$DRY_RUN" != "1" ] && [ "$ASSUME_YES" != "1" ] && [ -t 0 ]; then
 	read -r -p "Reboot now? (y/N) " yn

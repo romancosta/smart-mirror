@@ -1,0 +1,4 @@
+.wifisetup { text-align: left; padding: 6px 0; }
+.wifisetup-title { font-size: 18px; letter-spacing: 0.12em; }
+.wifisetup-step, .wifisetup-pw { font-size: 28px; line-height: 1.3; }
+.wifisetup-pw { letter-spacing: 0.06em; }

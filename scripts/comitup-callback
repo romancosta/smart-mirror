@@ -1,0 +1,38 @@
+#!/bin/bash
+# comitup state hook (installed to /usr/local/bin/comitup-callback by scripts/setup-wifi.sh).
+# comitup runs it on every state change: comitup-callback HOTSPOT | CONNECTING | CONNECTED
+# It publishes the state for the mirror's MMM-WifiSetup banner: /run/smart-mirror/wifi.json
+# Test overrides: MIRROR_ROOT (prefix for every path), MIRROR_STATE_DIR.
+set -u
+STATE="${1:-}"
+case "$STATE" in HOTSPOT|CONNECTING|CONNECTED) ;; *) exit 0 ;; esac
+
+ROOT="${MIRROR_ROOT:-}"
+CONF="$ROOT/etc/comitup.conf"
+ID_FILE="$ROOT/var/lib/comitup/comitup.json"
+OUT_DIR="${MIRROR_STATE_DIR:-$ROOT/run/smart-mirror}"
+OUT="$OUT_DIR/wifi.json"
+
+conf_get() { sed -n "s/^$1:[[:space:]]*//p" "$CONF" 2> /dev/null | tail -1; }
+jesc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+
+ssid=""; password=""
+if [ "$STATE" = "HOTSPOT" ]; then
+	# Same expansion comitup uses: <nnn> -> first 3 digits of its persistent 4-digit id, <hostname> -> hostname.
+	ssid="$(conf_get ap_name)"; ssid="${ssid:-comitup-<nnn>}"
+	id="$(sed -n 's/.*"id": *"\{0,1\}\([0-9]\{4\}\).*/\1/p' "$ID_FILE" 2> /dev/null | head -1)"
+	for n in 4 3 2 1; do
+		ph="<$(printf 'n%.0s' $(seq 1 "$n"))>"
+		ssid="${ssid//"$ph"/${id:0:$n}}"
+	done
+	ssid="${ssid//"<hostname>"/$(hostname)}"
+	password="$(conf_get ap_password)"
+fi
+
+mkdir -p "$OUT_DIR" && chmod 755 "$OUT_DIR" 2> /dev/null
+tmp="$(mktemp "$OUT_DIR/.wifi.XXXXXX")" || exit 0
+printf '{"state":"%s","ssid":"%s","password":"%s","portal":"http://10.41.0.1","updated":"%s"}\n' \
+	"$STATE" "$(jesc "$ssid")" "$(jesc "$password")" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$tmp"
+chmod 644 "$tmp"
+mv -f "$tmp" "$OUT"
+exit 0

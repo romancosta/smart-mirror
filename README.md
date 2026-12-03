@@ -27,7 +27,7 @@ Use the **new** card. Do not use the card that runs "Steven".
 5. In the customisation / settings screens (Imager shows them as "Customisation", "OS customisation" or "Edit settings", depending on version), set exactly:
    - **Hostname:** `mirror`
    - **Username:** `admin`, with a password you will remember
-   - **Wi-Fi:** leave empty (you will use Ethernet)
+   - **Wi-Fi:** optional. Ethernet needs nothing here. If you will use Wi-Fi, enter your network name and password and set the Wi-Fi country to **US**. If you skip this, you can join a network later from your phone (see "Moving / changing Wi-Fi").
    - **Time zone:** `America/New_York` (or the capital city "New York"), **keyboard:** `us`
    - **Services / Remote access:** enable **SSH**, password authentication
 6. **Write**, wait for "verified", remove the card.
@@ -62,6 +62,7 @@ The install takes about 10 to 15 minutes. It is safe to re-run if anything is in
 - install the display stack (`labwc` compositor, `wlr-randr`, `wlopm`), Electron's libraries, Node 22 and pm2;
 - install MagicMirror and the modules, with this repo's `config/` linked in;
 - set console autologin → labwc → MagicMirror, with the rotation applied;
+- set the Wi-Fi country to US, turn Wi-Fi power saving off, and set up a password-protected **setup hotspot** so you can join a new Wi-Fi network from your phone, with no keyboard (see "Moving / changing Wi-Fi");
 - turn off console screen blanking and, if you accept the default, force HDMI0 to 1920×1080@60 (this is the usual cure for "no signal" on LVDS boards);
 - register MagicMirror with pm2 so it starts on every boot.
 
@@ -121,7 +122,90 @@ echo "FINNHUB_API_KEY='$K'" >> ~/smart-mirror/.env && chmod 600 ~/smart-mirror/.
 
 ---
 
-## 6. Troubleshooting
+## 6. Moving / changing Wi-Fi
+
+Ethernet and Wi-Fi both work. If both are connected, Ethernet is used (NetworkManager gives it the higher priority).
+
+### Easiest: the setup hotspot (no keyboard, no computer)
+
+When the mirror can't join any network it knows (you've moved, or the Wi-Fi password changed), it creates its own hotspot (within a few minutes of booting) and **shows instructions on the mirror screen**:
+
+1. On your phone, join the Wi-Fi network **`mirror-setup-NNN`** (the three digits are shown on the mirror). Use the password shown on the mirror. If you've lost it:
+
+```bash
+sudo grep ap_password /etc/comitup.conf
+```
+
+2. A sign-in page should open by itself. If not, open **http://10.41.0.1** in your phone's browser.
+3. Pick your network, enter its password, and submit. The hotspot disappears and the mirror joins your network within about a minute. The instructions vanish from the screen once it is connected.
+
+The hotspot is password-protected on purpose, because phones on it can reach the mirror's remote-control page. The hotspot also appears at every boot for a few seconds before the mirror connects to a known network; that is normal. If you use Ethernet only and never configure Wi-Fi, the hotspot is still broadcast (password-protected) because comitup only looks at Wi-Fi. To stop it: `sudo systemctl disable --now comitup`. To never install it, answer `no` to the hotspot question in `install.sh` (or run `~/smart-mirror/scripts/setup-wifi.sh --no-hotspot`). `sudo systemctl enable --now comitup` turns it back on.
+
+### With a keyboard or SSH: `nmcli`
+
+(If you change network while connected over Wi-Fi, your SSH session will end; reconnect with `ssh admin@mirror.local` once the Pi is on the new network.)
+
+See what's around, with signal strength (the `*` marks the network you're on):
+
+```bash
+nmcli -f IN-USE,SSID,SIGNAL,BARS,CHAN,RATE dev wifi list --rescan yes
+```
+
+Join a new network (it asks for the name and password; hidden input):
+
+```bash
+read -r -p "Network name (SSID): " SSID; read -r -s -p "Password: " PW; echo
+sudo nmcli dev wifi connect "$SSID" password "$PW" ifname wlan0
+```
+
+For a hidden network, add `hidden yes` to the end of that `nmcli` command.
+
+List saved networks, set which one is preferred (higher number wins), forget one:
+
+```bash
+nmcli -f NAME,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY connection show
+read -r -p "Network to prefer: " N; sudo nmcli connection modify "$N" connection.autoconnect-priority 10
+read -r -p "Network to forget: " N; sudo nmcli connection delete "$N"
+```
+
+Which network am I on, and what's my address?
+
+```bash
+nmcli -t -f GENERAL.CONNECTION dev show wlan0; hostname -I
+```
+
+### Signal strength check
+
+One-screen summary (add `-w` to refresh every 2 seconds while you move the mirror or an antenna around):
+
+```bash
+~/smart-mirror/scripts/wifi-status.sh
+```
+
+Or the raw numbers:
+
+```bash
+iw dev wlan0 link
+```
+
+Read the `signal:` line: **-50 dBm or higher** is excellent, **-60** very good, **-67** good enough for streaming, **-70** fair, **-80 or lower** will drop out. If it's weak, try moving the router closer, or force the 5 GHz band if the Pi is within range (`sudo nmcli connection modify "$SSID" 802-11-wireless.band a`; use `bg` for 2.4 GHz, and `sudo nmcli connection up "$SSID"` to apply). 2.4 GHz reaches further; 5 GHz is faster.
+
+### Check what the installer set
+
+```bash
+iw dev wlan0 get power_save   # should say: Power save: off
+iw reg get                    # should include: country US
+```
+
+If dropouts continue, look for disconnect events:
+
+```bash
+journalctl -u NetworkManager --since "1 hour ago" --no-pager | grep -i -E "disconnect|deauth|roam|fail" | tail -20
+```
+
+To apply the settings to an existing install (or after changing country), re-run: `~/smart-mirror/scripts/setup-wifi.sh` (add `--no-hotspot` to skip the hotspot). The hotspot starts after the next reboot.
+
+## 7. Troubleshooting
 
 ### No signal on HDMI0
 

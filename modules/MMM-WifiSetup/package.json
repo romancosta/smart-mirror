@@ -1,0 +1,1 @@
+{ "name": "mmm-wifisetup", "version": "1.0.0", "private": true, "description": "Banner shown only while the Wi-Fi setup hotspot (comitup) is active", "main": "MMM-WifiSetup.js", "license": "MIT" }

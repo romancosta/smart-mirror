@@ -31,6 +31,12 @@ const config = {
 	modules: [
 		{ module: "alert" },
 		{
+			// Appears ONLY while the Wi-Fi setup hotspot is up (no known network found): tells you how to join one.
+			module: "MMM-WifiSetup",
+			position: "top_bar",
+			config: { showPassword: true }
+		},
+		{
 			module: "clock",
 			position: "top_left",
 			config: {
