@@ -60,3 +60,10 @@ test("LAN whitelist really admits phones: evaluated with MagicMirror's own match
 	for (const ok of ["127.0.0.1", "::1", "::ffff:192.168.1.50", "::ffff:10.0.0.5", "::ffff:172.20.1.1", "192.168.0.2"]) assert.ok(allowed(ok), ok);
 	for (const bad of ["8.8.8.8", "::ffff:172.32.0.1", "::ffff:11.0.0.1", "2001:db8::1"]) assert.ok(!allowed(bad), bad);
 });
+
+test("weather units are explicit imperial/°F on both blocks (not inherited), and the current temp shows °F", () => {
+	const wx = config.modules.filter((m) => m.module === "weather");
+	assert.equal(wx.length, 2);
+	for (const m of wx) assert.deepEqual([m.config.units, m.config.tempUnits, m.config.windUnits], ["imperial", "imperial", "imperial"]);
+	assert.equal(wx.find((m) => m.config.type === "current").config.degreeLabel, true);
+});

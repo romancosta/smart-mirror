@@ -65,6 +65,11 @@ const config = {
 			config: {
 				weatherProvider: "weathergov", // NWS, no API key
 				type: "current",
+				// Units are explicit (not inherited from the global setting): US units, Fahrenheit.
+				units: "imperial",
+				tempUnits: "imperial",
+				windUnits: "imperial",
+				degreeLabel: true, // shows 82°F, so a wrong unit is obvious at a glance
 				lat: SITE.lat,
 				lon: SITE.lon,
 				updateInterval: 10 * 60 * 1000,
@@ -81,6 +86,9 @@ const config = {
 			config: {
 				weatherProvider: "weathergov",
 				type: "forecast",
+				units: "imperial",
+				tempUnits: "imperial",
+				windUnits: "imperial",
 				lat: SITE.lat,
 				lon: SITE.lon,
 				updateInterval: 30 * 60 * 1000,
