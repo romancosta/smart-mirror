@@ -67,3 +67,12 @@ test("weather units are explicit imperial/°F on both blocks (not inherited), an
 	for (const m of wx) assert.deepEqual([m.config.units, m.config.tempUnits, m.config.windUnits], ["imperial", "imperial", "imperial"]);
 	assert.equal(wx.find((m) => m.config.type === "current").config.degreeLabel, true);
 });
+
+test("forecast shows Today, then weekday names (no Tomorrow)", () => {
+	const fc = config.modules.find((m) => m.module === "weather" && m.config.type === "forecast").config;
+	assert.equal(fc.ignoreToday, false);
+	assert.equal(fc.absoluteDates, true);
+	assert.equal(fc.forecastDateFormat, "ddd");
+	const css = require("node:fs").readFileSync(path.join(__dirname, "..", "config", "custom.css"), "utf8");
+	assert.match(css, /weather-forecast-row:first-child \.day::after\s*\{[^}]*content:\s*"Today"/);
+});

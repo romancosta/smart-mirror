@@ -95,6 +95,10 @@ const config = {
 				maxNumberOfDays: 5,
 				tableClass: "medium",
 				ignoreToday: false,
+				// Weekday names for every row ("Thu", "Fri", ...), no "Tomorrow". The first row is relabeled
+				// "Today" in custom.css (MM has no option for "Today" + weekday names).
+				absoluteDates: true,
+				forecastDateFormat: "ddd",
 				showPrecipitationProbability: true,
 				fade: false,
 				colored: false,
