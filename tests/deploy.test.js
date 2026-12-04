@@ -181,6 +181,7 @@ function updateRig ({ checkPasses = true } = {}) {
 	fs.copyFileSync(path.join(ROOT, "update.sh"), path.join(origin, "update.sh"));
 	fs.copyFileSync(path.join(ROOT, "scripts", "lib", "common.sh"), path.join(origin, "scripts", "lib", "common.sh"));
 	fs.writeFileSync(path.join(origin, "scripts", "setup-magicmirror.sh"), "#!/usr/bin/env bash\necho setup-ran >> \"$(dirname \"$0\")/../setup.log\"\n", { mode: 0o755 });
+	fs.writeFileSync(path.join(origin, "scripts", "install-heat-guard.sh"), "#!/usr/bin/env bash\necho heat-ran >> \"$(dirname \"$0\")/../setup.log\"\n", { mode: 0o755 });
 	fs.writeFileSync(path.join(origin, "config.txt"), "line1\nline2\nline3\n");
 	fs.writeFileSync(path.join(origin, "other.txt"), "v1\n");
 	fs.writeFileSync(path.join(origin, ".gitignore"), "setup.log\n.env\n");
@@ -203,7 +204,8 @@ test("update.sh: pulls, KEEPS local edits (auto-stash/re-apply), refreshes, rest
 	assert.equal(res.status, 0, res.stderr + res.stdout);
 	assert.equal(r.read("other.txt"), "v2\n", "upstream change pulled");
 	assert.match(r.read("config.txt"), /MY EDIT/, "local edit survived");
-	assert.equal(fs.existsSync(path.join(r.clone, "setup.log")), true, "setup-magicmirror.sh ran");
+	assert.match(r.read("setup.log"), /setup-ran/, "setup-magicmirror.sh ran");
+	assert.match(r.read("setup.log"), /heat-ran/, "overheat guard installed/refreshed");
 	assert.match(fs.readFileSync(path.join(r.d, "pm2.log"), "utf8"), /startOrRestart ecosystem\.config\.js/);
 	assert.equal(r.git(r.clone, "stash list"), "", "nothing left in the stash");
 	fs.rmSync(r.d, { recursive: true });
@@ -235,6 +237,59 @@ test("update.sh: config check fails → rolled back to the previous commit, loca
 	assert.match(r.read("config.txt"), /MY EDIT/);
 	assert.equal(fs.existsSync(path.join(r.d, "pm2.log")), false, "pm2 never touched");
 	fs.rmSync(r.d, { recursive: true });
+});
+
+// ------------------------------------------------------------------ overheat guard
+/** Run heat-guard.sh against fake temperature readings (millidegrees, one per read); poweroff is stubbed. */
+function heatGuard (readings, env = {}) {
+	const d = tmp(); const temp = path.join(d, "temp"); const queue = path.join(d, "queue");
+	fs.writeFileSync(queue, readings.join("\n") + "\n");
+	// Each read pops the next value: a tiny "sensor" that changes between the first check and the re-check.
+	const sensor = path.join(d, "sensor.sh");
+	fs.writeFileSync(sensor, `#!/usr/bin/env bash\nhead -1 "${queue}" > "${temp}"; sed -i 1d "${queue}"\n`, { mode: 0o755 });
+	const res = sh(`"${sensor}"; cat > "${d}/sleep" <<'S'\n#!/usr/bin/env bash\n"${sensor}"\nS\nchmod +x "${d}/sleep"; PATH="${d}:$PATH" bash "${ROOT}/scripts/heat-guard.sh"`,
+		{ env: { ...process.env, HEAT_TEMP_FILE: temp, HEAT_LOG: path.join(d, "heat.log"), HEAT_POWEROFF_CMD: `touch ${d}/POWEROFF`, ...env } });
+	const out = { res, off: fs.existsSync(path.join(d, "POWEROFF")), log: fs.existsSync(path.join(d, "heat.log")) ? fs.readFileSync(path.join(d, "heat.log"), "utf8") : "" };
+	fs.rmSync(d, { recursive: true });
+	return out;
+}
+
+test("heat-guard: normal temperature → no log file, no shutdown", () => {
+	const g = heatGuard([55000]);
+	assert.equal(g.res.status, 0); assert.equal(g.off, false); assert.equal(g.log, "");
+	assert.match(g.res.stdout, /55°C \(OK/);
+});
+
+test("heat-guard: hot but under the limit → warning logged, no shutdown", () => {
+	const g = heatGuard([82300]);
+	assert.equal(g.off, false); assert.match(g.log, /WARNING: CPU 82°C/);
+});
+
+test("heat-guard: over the limit twice → logs SHUTDOWN and powers off", () => {
+	const g = heatGuard([86000, 87500]);
+	assert.equal(g.off, true, g.res.stdout + g.res.stderr); assert.match(g.log, /SHUTDOWN: CPU still 87°C \(limit 85°C\)/);
+});
+
+test("heat-guard: one spike that cools on re-check → no shutdown; limit is configurable; unreadable sensor is ignored", () => {
+	const spike = heatGuard([90000, 70000]);
+	assert.equal(spike.off, false); assert.match(spike.log, /back to 70°C; no shutdown/);
+	assert.equal(heatGuard([78000, 78000], { HEAT_LIMIT_C: "75", HEAT_WARN_C: "70" }).off, true);
+	const junk = heatGuard(["garbage"]);
+	assert.equal(junk.res.status, 0); assert.equal(junk.off, false); assert.match(junk.res.stdout, /Can't read/);
+});
+
+test("install-heat-guard: copies script + units, idempotent (nothing to do on a re-run)", () => {
+	const d = tmp();
+	const inst = () => sh(`bash "${ROOT}/scripts/install-heat-guard.sh"`, { env: { ...process.env, HEAT_GUARD_ROOT: d, SUDO: "" } });
+	const first = inst();
+	assert.equal(first.status, 0, first.stderr); assert.match(first.stdout, /installed\/updated/);
+	assert.ok(fs.statSync(path.join(d, "usr/local/sbin/mirror-heat-guard")).mode & 0o100);
+	const timer = fs.readFileSync(path.join(d, "etc/systemd/system/mirror-heat-guard.timer"), "utf8");
+	assert.match(timer, /OnUnitActiveSec=5min/);
+	assert.match(fs.readFileSync(path.join(d, "etc/systemd/system/mirror-heat-guard.service"), "utf8"), /HEAT_LIMIT_C=85/);
+	const again = inst();
+	assert.equal(again.status, 0); assert.doesNotMatch(again.stdout, /installed/);
+	fs.rmSync(d, { recursive: true });
 });
 
 // ------------------------------------------------------------------ config-edit helpers

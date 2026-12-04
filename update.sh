@@ -44,6 +44,9 @@ if [ -f /usr/local/sbin/mirror-wifi-guard ] && ! cmp -s "$REPO_DIR/scripts/wifi-
 	sudo systemctl restart mirror-wifi-guard.service || true
 fi
 
+# Overheat guard: checks the CPU temperature every 5 minutes and powers off at 85°C. Installs itself on the first update.
+"$REPO_DIR/scripts/install-heat-guard.sh" || warn "Couldn't install/refresh the overheat guard (re-run: ~/smart-mirror/scripts/install-heat-guard.sh)"
+
 # Existing installs don't get the Wi-Fi extras from an update: say so loudly (the hotspot is the recovery path if Wi-Fi is lost).
 if [ ! -f /etc/NetworkManager/conf.d/99-mirror-wifi.conf ]; then
 	warn "Wi-Fi setup (country, power-save off, setup hotspot, automatic security updates) has NOT been applied on this Pi. Run it while the Pi has internet:  ~/smart-mirror/scripts/setup-wifi.sh --yes"

@@ -122,6 +122,18 @@ echo "FINNHUB_API_KEY='$K'" >> ~/smart-mirror/.env && chmod 600 ~/smart-mirror/.
 
 ---
 
+## Overheat protection
+
+The mirror is a closed box next to a TV power board, so the Pi checks its own temperature **every 5 minutes**. At 80°C it writes a warning; at **85°C** (the Pi's rated maximum) it checks again 30 seconds later and, if it is still that hot, **powers itself off cleanly**. A single bad reading never shuts it down. After a heat shutdown the screen stays dark until you unplug the mirror, let it cool, and plug it back in. The first check after a start is 5 minutes in.
+
+- Why did it shut off? `cat /var/log/mirror-heat-guard.log` (warnings and shutdowns, kept across restarts)
+- Every check: `journalctl -u mirror-heat-guard`
+- Temperature right now: `vcgencmd measure_temp`
+- Change the limit: edit `HEAT_LIMIT_C` in `scripts/mirror-heat-guard.service`, then `~/smart-mirror/update.sh`
+- Turn it off: `sudo systemctl disable --now mirror-heat-guard.timer`
+
+`install.sh` and `update.sh` install it (`scripts/install-heat-guard.sh`).
+
 ## 6. Moving / changing Wi-Fi
 
 Ethernet and Wi-Fi both work. If both are connected, Ethernet is used (NetworkManager gives it the higher priority).

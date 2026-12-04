@@ -1,0 +1,9 @@
+[Unit]
+Description=Mirror overheat guard: power the Pi off if it is dangerously hot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mirror-heat-guard
+# °C at/above which the Pi is shut down (checked twice, 30 s apart). The Pi throttles itself at 80°C and is rated to 85°C.
+Environment=HEAT_LIMIT_C=85
+Environment=HEAT_WARN_C=80

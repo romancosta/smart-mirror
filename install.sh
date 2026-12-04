@@ -129,6 +129,9 @@ fi
 log "Setting up MagicMirror ${MM_VERSION} and modules"
 run "$REPO_DIR/scripts/setup-magicmirror.sh"
 
+log "Installing the overheat guard (checks every 5 min, powers off at 85°C)"
+"$REPO_DIR/scripts/install-heat-guard.sh"
+
 # ---------------------------------------------------------------- 6. settings (.env, gitignored)
 log "Saving settings to $ENV_FILE"
 if [ "$DRY_RUN" = "1" ]; then
