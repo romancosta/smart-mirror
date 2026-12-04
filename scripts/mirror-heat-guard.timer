@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the mirror's temperature every 5 minutes
+
+[Timer]
+# First check 5 minutes after boot: time to SSH in and run  sudo systemctl disable --now mirror-heat-guard.timer  if needed.
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
