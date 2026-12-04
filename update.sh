@@ -44,6 +44,11 @@ if [ -f /usr/local/sbin/mirror-wifi-guard ] && ! cmp -s "$REPO_DIR/scripts/wifi-
 	sudo systemctl restart mirror-wifi-guard.service || true
 fi
 
+# Existing installs don't get the Wi-Fi extras from an update: say so loudly (the hotspot is the recovery path if Wi-Fi is lost).
+if [ ! -f /etc/NetworkManager/conf.d/99-mirror-wifi.conf ]; then
+	warn "Wi-Fi setup (country, power-save off, setup hotspot, automatic security updates) has NOT been applied on this Pi. Run it while the Pi has internet:  ~/smart-mirror/scripts/setup-wifi.sh --yes"
+fi
+
 log "Validating config"
 if ! (cd "${MM_DIR:-$HOME/MagicMirror}" && node js/check_config.js); then
 	warn "Config check failed — rolling back to ${PREV:0:7}; the running mirror was not touched."
