@@ -38,3 +38,11 @@ html, body { background: #000 !important; cursor: none !important; }
  * as m/s, overstating it ~3.6x. Remove this rule once fixed upstream. */
 .wx-current .normal.medium:has(.wi-strong-wind) { display: none; }
 .weather table.medium td { padding: 2px 10px; font-size: 28px; }
+
+/* 5-day forecast: config sets absoluteDates (weekday names on every row, no "Tomorrow");
+ * relabel only the first row (today) as "Today". */
+.weather .weather-forecast .weather-forecast-row:first-child .day { font-size: 0; }
+.weather .weather-forecast .weather-forecast-row:first-child .day::after {
+	content: "Today";
+	font-size: var(--font-size-medium);
+}
