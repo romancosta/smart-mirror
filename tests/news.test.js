@@ -140,8 +140,37 @@ test("pick: local slot replaces the weakest national story; sports never jump ah
 	assert.deepEqual(top.map((s) => s.headline), ["A", "B", "L", "S"], "3-source sports story still after the news; L took C's slot");
 });
 
+test("filters (real feeds): election chatter, routine crime, hidden words, off-interest sports are left out", () => {
+	const store = new NewsStore({ ...newsCfg.config }, { log: quiet });
+	const o = { now: NOW, count: 20, maxSports: 10, localSlots: 1, maxLocal: 10, preference, topics: store.topics, sportsRe: store.sportsRe };
+	const before = rank.pick(rank.cluster(allItems()), { now: NOW, count: 20, maxSports: 10, localSlots: 1, maxLocal: 10, preference });
+	const after = rank.pick(rank.cluster(allItems()), o);
+	const shown = rank.pick(rank.cluster(allItems()), { ...o, count: 6, maxSports: 2, maxLocal: 2 });
+	const has = (list, re) => list.some((s) => re.test(s.headline));
+	assert.ok(has(before, /Schumer/) && !has(shown, /Schumer/), "re-election/retirement story gone from what's shown");
+	assert.ok(!after.some((s) => /Schumer/.test(s.headline) && s.sources > 1), "the 5-outlet retirement story is gone entirely");
+	assert.ok(has(before, /Pompano/) && !has(after, /Pompano/), "local shooting gone");
+	assert.ok(has(after, /Fort Hood/), "crime story covered by 3+ outlets stays");
+	assert.ok(has(after, /Pakistan/), "world news untouched");
+	assert.ok(has(after, /College Football Playoff|CFP/), "CFP story stays");
+	assert.ok(after.filter((s) => s.sports).every((s) => store.sportsRe.test(s.headline) || s.sources > 1), "sports are about things followed");
+	assert.equal(shown.length, 6, "still a full list");
+	assert.ok(shown.some((s) => s.local) && !shown.some((s) => s.local && /shot|killed|crash|dies/i.test(s.headline)), "a local story, but not a routine crime one");
+	store.setHidden(["Pakistan"]);
+	assert.ok(!has(rank.pick(rank.cluster(allItems()), { ...o, hideRe: store.hideRe }), /Pakistan/), "phone-page word hides the whole story");
+	const bad = new NewsStore({ ...newsCfg.config, hideTopics: [{ name: "broken", pattern: "(" }] }, { log: quiet });
+	assert.equal(bad.topics.length, 0, "a bad pattern is skipped, not fatal");
+});
+
+test("wordsRe: whole words, any case, possessives; regex characters are literal", () => {
+	const re = rank.wordsRe(["Schumer", "Man Utd", "a.b"]);
+	assert.ok(re.test("Democrats reflect on Schumer’s leadership") && re.test("MAN  UTD sack coach"));
+	assert.ok(!re.test("Schumerville") && !re.test("axb") && !re.test("Manchester"));
+	assert.equal(rank.wordsRe([]), null);
+});
+
 // ------------------------------------------------------------------ store
-const STORE_CFG = { ...newsCfg.config, count: 6, maxSports: 2, localSlots: 1, maxLocal: 2, staleAfter: 3600e3, requestTimeout: 1000, userAgent: "test" };
+const STORE_CFG = { ...newsCfg.config, hideTopics: [], count: 6, maxSports: 2, localSlots: 1, maxLocal: 2, staleAfter: 3600e3, requestTimeout: 1000, userAgent: "test" };
 const fetchFrom = (failing = new Set(), calls = []) => async (url, opts) => {
 	calls.push([url, opts.headers["User-Agent"]]);
 	if (failing.has(url)) return { ok: false, status: 503, text: async () => "" };

@@ -65,12 +65,39 @@ function cluster (items, opts = {}) {
 	return [...groups.values()].map((g) => ({ items: g, sources: new Set(g.map((x) => x.source)), tokens: g.map((x) => toks[items.indexOf(x)]) }));
 }
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Whole-word, case-insensitive match for any of the words/phrases ("Schumer" matches "Schumer’s", not "Schumerville"). */
+function wordsRe (words) {
+	const list = (words || []).filter((w) => typeof w === "string" && w.trim()).map((w) => escapeRe(w.trim()).replace(/\s+/g, "\\s+"));
+	return list.length ? new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${list.join("|")})(?=$|[^\\p{L}\\p{N}])`, "iu") : null;
+}
+
+/**
+ * Should this story be left out?
+ * - hide:   any headline in the story mentions a word the user hid (phone page)
+ * - topics: most of its headlines match a topic pattern, and fewer than `unlessSources` outlets cover it
+ *           (`newsOnly` topics don't apply to sports stories)
+ * - sports: a sports story that mentions none of the user's sports interests
+ */
+function filtered (c, sports, { hideRe, topics = [], sportsRe }) {
+	const titles = c.items.map((i) => i.title);
+	if (hideRe && titles.some((t) => hideRe.test(t))) return true;
+	for (const tp of topics) {
+		if (tp.newsOnly && sports) continue;
+		const share = titles.filter((t) => tp.re.test(t)).length / titles.length;
+		if (share >= 0.5 && c.sources.size < (tp.unlessSources || Infinity)) return true;
+	}
+	return Boolean(sports && sportsRe && !titles.some((t) => sportsRe.test(t)));
+}
+
 /**
  * Rank and pick what the mirror shows.
  * Order: news (world, national, local) first, by coverage then freshness; then sports. One local slot is kept for
  * the top South Florida story if none made the list on its own.
  * @param {object[]} clusters  from cluster()
- * @param {object} o           {now, count=6, maxSports=2, localSlots=1, maxLocal=2, preference: source names, best first}
+ * @param {object} o           {now, count=6, maxSports=2, localSlots=1, maxLocal=2, preference: source names, best first,
+ *                             hideRe, topics: [{re, unlessSources}], sportsRe}  (see filtered())
  */
 function pick (clusters, o) {
 	const { now = new Date(), count = 6, maxSports = 2, localSlots = 1, maxLocal = 2, preference = [] } = o;
@@ -87,6 +114,7 @@ function pick (clusters, o) {
 		};
 		const best = [...shown].sort((a, b) => pref(a.source) - pref(b.source) || central(b) - central(a) || (b.date || 0) - (a.date || 0))[0];
 		const sportsVotes = c.items.filter((i) => i.sports).length;
+		if (filtered(c, sportsVotes * 2 > c.items.length, o)) return null;
 		return {
 			headline: best.title,
 			source: best.source,
@@ -121,4 +149,4 @@ function pick (clusters, o) {
 	return [...news, ...sports.slice(0, count - news.length)].map(({ score, ...s }) => s);
 }
 
-module.exports = { tokens, stem, cluster, pick, STOP };
+module.exports = { tokens, stem, cluster, pick, wordsRe, STOP };

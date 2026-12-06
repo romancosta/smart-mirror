@@ -39,7 +39,7 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize("garbage"), settings.defaults());
 });
 
@@ -200,6 +200,15 @@ test("controller: news toggle, team open/close, standings switch, screen actions
 	c.setNews({ enabled: true });
 	assert.equal(emitted.at(-1)[1].news.enabled, true);
 	assert.throws(() => c.setNews({ enabled: "1" }));
+	c.setNews({ hide: ["  Chuck   Schumer ", "BSO", "bso", "Café"] });
+	assert.deepEqual(emitted.at(-1)[1].news.hide, ["Chuck Schumer", "BSO", "Café"], "trimmed, de-duplicated, sent to the mirror");
+	assert.deepEqual(c.state().news, { enabled: true, hide: ["Chuck Schumer", "BSO", "Café"] });
+	for (const bad of [["<b>x</b>"], ["a"], ["x".repeat(31)], ["/.*/"], [5], "Schumer", Array.from({ length: 21 }, (_, i) => `word${i}`)]) {
+		assert.throws(() => c.setNews({ hide: bad }), undefined, JSON.stringify(bad));
+	}
+	assert.throws(() => c.setNews({ hide: [], enabled: false }), "one change at a time");
+	assert.equal(c.state().news.hide.length, 3, "rejected lists changed nothing");
+	assert.deepEqual(settings.sanitize({ news: { hide: ["ok word", "<script>", "ok WORD", 7] } }).news.hide, ["ok word"]);
 
 	c.teamAction({ action: "open", team: "14" });
 	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "team", action: "open", team: "14", standings: 0, seconds: 60 }]);

@@ -18,6 +18,11 @@ module.exports = NodeHelper.create({
 			return;
 		}
 		const inst = this.inst[identifier];
+		if (inst && notification === "NEWS_HIDE") {
+			inst.store.setHidden(payload.hide);
+			this.push(identifier);
+			return;
+		}
 		if (!inst || notification !== "NEWS_ENABLE") return;
 		inst.enabled = payload.enabled === true;
 		clearInterval(inst.timer);

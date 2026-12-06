@@ -13,6 +13,8 @@ Module.register("MMM-CenterNews", {
 		requestTimeout: 15 * 1000,
 		timeZone: "America/New_York",
 		showSourceCount: true,
+		hideTopics: [], // [{name, pattern (regex string), unlessSources?, newsOnly?}] — set in config.js
+		sportsInterests: [], // sports stories must mention one of these; empty = any sports story
 		userAgent: "MagicMirror-CenterNews/1.0 (home mirror; RSS reader)"
 	},
 
@@ -29,6 +31,11 @@ Module.register("MMM-CenterNews", {
 	notificationReceived (notification, payload) {
 		if (notification === "DOM_OBJECTS_CREATED" && !this.enabled) this.hide(0, () => {}, { lockString: "news-off" });
 		if (notification !== "CONTROL_SETTINGS" || !payload || !payload.news) return;
+		const hide = JSON.stringify(payload.news.hide || []);
+		if (hide !== this.hidden) {
+			this.hidden = hide;
+			this.sendSocketNotification("NEWS_HIDE", { identifier: this.identifier, hide: payload.news.hide || [] });
+		}
 		const on = payload.news.enabled === true;
 		if (on === this.enabled) return;
 		this.enabled = on;

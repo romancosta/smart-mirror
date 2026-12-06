@@ -152,6 +152,14 @@ const config = {
 				maxAgeHours: 24,
 				updateInterval: 15 * 60 * 1000, // only while switched on
 				timeZone: SITE.timezone,
+				// Story types to skip. A story is skipped when most of its headlines match `pattern` (case-insensitive),
+				// unless at least `unlessSources` outlets cover it. `newsOnly` leaves sports stories alone (a player retiring). Add one-off words from the phone page instead ("Hide stories mentioning").
+				hideTopics: [
+					{ name: "election chatter", newsOnly: true, pattern: String.raw`\b(re-?elect\w*|retir\w*|(won[’']?t|not|will not) (seek|run)|seek\w* (another|a \w+) term|run(s|ning)? for|succeed\w* \w+ in 20\d\d|(presidential|senate|governor\w*|reelection) (campaign|bid|race)|campaign trail|primar(y|ies)|polls? (show|find)\w*|candidates?|20(28|30|32))\b` },
+					{ name: "routine crime and accidents", pattern: String.raw`\b(shot|shooting|stabb\w+|homicide|murder\w*|dies after|crash\w*|wreck|collision|arrest\w*|charged|carjack\w*|robber(y|ies)|burglar\w*|deputies|police say|BSO|hurt|injur\w*|plunges?|drown\w*|missing)\b`, unlessSources: 3 }
+				],
+				// Sports stories must mention one of these (whole words, any case).
+				sportsInterests: ["Dolphins", "Heat", "Hurricanes", "Canes", "Manchester United", "Man Utd", "Man United", "college football", "College Football Playoff", "CFP", "bowl", "playoff", "NFL", "NBA", "Premier League", "Champions League", "World Cup"],
 				// Order = preference for whose headline is shown when several outlets cover a story.
 				feeds: [
 					{ name: "BBC", url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },

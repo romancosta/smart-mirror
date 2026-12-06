@@ -43,6 +43,12 @@
 	<section>
 		<h2>News</h2>
 		<label class="switch"><input id="news" type="checkbox"><span>Show headlines on the mirror</span></label>
+		<p class="dim">Hide stories mentioning (tap a word to remove it):</p>
+		<form id="hide-form" class="row" autocomplete="off">
+			<input id="hide-word" type="text" maxlength="30" placeholder="e.g. Schumer" spellcheck="false" aria-label="Word to hide">
+			<button type="submit">Hide</button>
+		</form>
+		<div id="hide-list" class="chips"></div>
 	</section>
 
 	<section>

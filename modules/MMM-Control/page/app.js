@@ -103,6 +103,15 @@ function render () {
 	}
 
 	$("news").checked = state.news.enabled;
+	const hide = $("hide-list");
+	hide.replaceChildren();
+	for (const w of state.news.hide) {
+		const b = el("button", `${w} ×`);
+		b.type = "button";
+		b.setAttribute("aria-label", `Stop hiding ${w}`);
+		b.addEventListener("click", () => run("news", { hide: state.news.hide.filter((x) => x !== w) }, b));
+		hide.appendChild(b);
+	}
 	$("brightness").value = String(state.brightness);
 }
 
@@ -129,6 +138,12 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 	$("team-close").addEventListener("click", (e) => run("team", { action: "close" }, e.currentTarget));
 	$("news").addEventListener("change", (e) => run("news", { enabled: e.currentTarget.checked }));
+	$("hide-form").addEventListener("submit", (e) => {
+		e.preventDefault();
+		const w = $("hide-word").value.trim().replace(/\s+/g, " ");
+		if (!/^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u.test(w)) { status("Use a word or short phrase (2–30 letters or numbers).", true); return; }
+		run("news", { hide: [...state.news.hide, w] }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("hide-word").value = ""; });
+	});
 	for (const b of document.querySelectorAll("[data-screen]")) {
 		b.addEventListener("click", () => run("screen", { action: b.dataset.screen }, b));
 	}

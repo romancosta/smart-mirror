@@ -15,6 +15,8 @@ const SYMBOL_RE = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/; // UNH, AAPL, SPY, BRK.B
 const TEAM_KEY_RE = /^[0-9]{1,8}$/; // ESPN team id
 const MAX_FAVORITES = 6;
 const MAX_NAME = 80;
+const MAX_HIDE = 20; // phone-page "hide stories mentioning" words
+const HIDE_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u; // a word or short phrase, 2–30 chars
 
 /** "brk-b " → "BRK.B"; anything else that isn't a plausible US ticker → null. */
 function normalizeSymbol (s) {
@@ -24,10 +26,22 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false }, standings: {} };
+	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false, hide: [] }, standings: {} };
+}
+
+/** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
+function normalizeHideWord (w) {
+	if (typeof w !== "string") return null;
+	const t = w.normalize("NFC").trim().replace(/\s+/g, " ");
+	return HIDE_RE.test(t) ? t : null;
 }
 
 const cleanText = (s) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, MAX_NAME) : null) || null;
+
+function dedupeWords (words) {
+	const seen = new Set();
+	return words.filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
+}
 
 /** Always returns a complete, valid settings object built only from fields that pass validation. */
 function sanitize (raw) {
@@ -43,7 +57,10 @@ function sanitize (raw) {
 	if (Array.isArray(st.favorites)) {
 		out.stock.favorites = [...new Set(st.favorites.map(normalizeSymbol).filter(Boolean))].slice(0, MAX_FAVORITES);
 	}
-	if (r.news && typeof r.news === "object") out.news.enabled = r.news.enabled === true;
+	if (r.news && typeof r.news === "object") {
+		out.news.enabled = r.news.enabled === true;
+		if (Array.isArray(r.news.hide)) out.news.hide = dedupeWords(r.news.hide.map(normalizeHideWord).filter(Boolean)).slice(0, MAX_HIDE);
+	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
 			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;
@@ -70,4 +87,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, normalizeSymbol, defaults, sanitize, load, save };
+module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

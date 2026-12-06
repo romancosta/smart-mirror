@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { parseFeed } = require("./rss");
 const { prepare } = require("./feeds");
-const { cluster, pick } = require("./rank");
+const { cluster, pick, wordsRe } = require("./rank");
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -20,6 +20,17 @@ class NewsStore {
 			try { this.state = { ...this.state, ...JSON.parse(fs.readFileSync(this.cacheFile, "utf8")) }; } catch { /* first run */ }
 		}
 		this.inflight = null;
+		this.topics = [];
+		for (const t of config.hideTopics || []) {
+			try { this.topics.push({ name: t.name, re: new RegExp(t.pattern, "iu"), unlessSources: t.unlessSources, newsOnly: t.newsOnly === true }); } catch (e) { this.log.warn(`[MMM-CenterNews] hideTopics "${t.name}" ignored: ${e.message}`); }
+		}
+		this.sportsRe = wordsRe(config.sportsInterests);
+		this.hideRe = null;
+	}
+
+	/** Words the user hid from the phone page (already validated there). */
+	setHidden (words) {
+		this.hideRe = wordsRe(Array.isArray(words) ? words.filter((w) => typeof w === "string").slice(0, 50) : []);
 	}
 
 	save () {
@@ -81,7 +92,7 @@ class NewsStore {
 			const items = st.items.map((x) => ({ ...x, date: x.date ? new Date(x.date) : null }));
 			all.push(...prepare(items, f, { now, maxAgeHours: f.maxAgeHours || c.maxAgeHours }));
 		}
-		const stories = pick(cluster(all), { now, count: c.count, maxSports: c.maxSports, localSlots: c.localSlots, maxLocal: c.maxLocal, preference: c.feeds.filter((f) => !f.rankOnly).map((f) => f.name) });
+		const stories = pick(cluster(all), { now, count: c.count, maxSports: c.maxSports, localSlots: c.localSlots, maxLocal: c.maxLocal, preference: c.feeds.filter((f) => !f.rankOnly).map((f) => f.name), hideRe: this.hideRe, topics: this.topics, sportsRe: this.sportsRe });
 		const loaded = Boolean(this.state.lastAttempt);
 		return {
 			loaded,

@@ -45,7 +45,7 @@ class Controller {
 		const open = this.detail && this.detail.until > this.now() ? this.detail : null;
 		return {
 			stock: { symbol: this.symbol(), name: s.stock.symbol ? s.stock.name : null, favorites: s.stock.favorites, isDefault: !s.stock.symbol, defaultSymbol: this.defaultSymbol },
-			news: { enabled: s.news.enabled },
+			news: { enabled: s.news.enabled, hide: s.news.hide },
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? { team: open.team } : null,
 			brightness: this.brightness
@@ -98,7 +98,22 @@ class Controller {
 		return {};
 	}
 
-	setNews ({ enabled }) {
+	/** {enabled} switches the widget; {hide: [...]} replaces the "hide stories mentioning" list. */
+	setNews ({ enabled, hide }) {
+		if (hide !== undefined) {
+			if (!Array.isArray(hide) || enabled !== undefined) throw userError("Bad value.");
+			const words = [];
+			for (const w of hide) {
+				const n = settingsLib.normalizeHideWord(w);
+				if (!n) throw userError("Use a word or short phrase (2–30 letters or numbers).");
+				words.push(n);
+			}
+			const list = settingsLib.dedupeWords(words);
+			if (list.length > settingsLib.MAX_HIDE) throw userError(`That's the limit (${settingsLib.MAX_HIDE}). Remove one first.`);
+			this.settings.news.hide = list;
+			this.persist();
+			return {};
+		}
 		if (typeof enabled !== "boolean") throw userError("Bad value.");
 		this.settings.news.enabled = enabled;
 		this.persist();
