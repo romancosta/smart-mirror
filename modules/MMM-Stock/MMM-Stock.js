@@ -21,6 +21,12 @@ Module.register("MMM-Stock", {
 		return ["MMM-Stock.css"];
 	},
 
+	// Ticker chosen on the phone page (MMM-Control broadcasts its settings).
+	notificationReceived (notification, payload) {
+		if (notification !== "CONTROL_SETTINGS" || !payload || !payload.stock || !payload.stock.symbol) return;
+		this.sendSocketNotification("STOCK_SET", { identifier: this.identifier, symbol: payload.stock.symbol, assetClass: payload.stock.assetClass });
+	},
+
 	socketNotificationReceived (notification, payload) {
 		if (notification !== "STOCK_DATA" || payload.identifier !== this.identifier) return;
 		this.view = payload.view;

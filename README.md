@@ -10,7 +10,8 @@ Pure black, white/grey text, clear centre for your reflection. Top-left: clock +
 | UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
 | Fantasy basketball: both scores, projected week finals, win probability | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
-| Phone control | MMM-Remote-Control, LAN only | none |
+| Phone page: stock picker, team details, news toggle, screen on/off (`modules/MMM-Control`) | LAN only, optional PIN | none |
+| Phone control (module show/hide) | MMM-Remote-Control, LAN only | none |
 
 Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2, fantasy-basketball-gm commit `a6d301b`.
 
@@ -68,7 +69,13 @@ The install takes about 10 to 15 minutes. It is safe to re-run if anything is in
 
 When it asks to reboot, answer `y`. After about a minute the mirror appears.
 
-**Phone control:** on a phone on the same Wi-Fi/LAN open `http://mirror.local:8080/remote.html`. If the phone can't resolve `.local`, run `hostname -I` on the Pi and use `http://<that address>:8080/remote.html`.
+**Phone page:** on a phone on the same Wi-Fi, scan the QR code the mirror shows for 90 seconds after it boots, or open **`http://mirror.local:8080/control`**. From there: change the stock (and keep up to 6 favorites), open a team's detail panel, turn the news on/off, turn the screen on/off, set the brightness, and show the QR code again (for 2 minutes) for another phone. If a phone can't resolve `.local`, use the address the QR code opens (or `hostname -I` on the Pi): `http://<that address>:8080/control`. The older module show/hide page is still at `http://mirror.local:8080/remote.html`.
+
+**Optional PIN for the phone page** (asks; just Enter = no PIN; changing it logs out every phone):
+
+```bash
+~/smart-mirror/scripts/set-control-pin.sh
+```
 
 ## 4. Daily use
 
@@ -87,7 +94,7 @@ pm2 restart magicmirror         # restart after editing config
 
 All of it lives in `~/smart-mirror/config/config.js`. Open it with `nano ~/smart-mirror/config/config.js` (save with Ctrl+O then Enter, exit with Ctrl+X), then `pm2 restart magicmirror`.
 
-**Stock ticker** (prompts you):
+**Stock ticker:** easiest from the phone page (it checks that the symbol returns a quote before saving). Or over SSH (prompts you; this also clears a ticker picked on the phone):
 
 ```bash
 ~/smart-mirror/scripts/set-ticker.sh
@@ -99,7 +106,7 @@ All of it lives in `~/smart-mirror/config/config.js`. Open it with `nano ~/smart
 ~/smart-mirror/scripts/set-location.sh
 ```
 
-**Teams.** Search ESPN for the team (prompts you), then paste the printed line into the `teams: [ ... ]` list in `config.js`, replacing or adding to a line there:
+**Teams.** Search ESPN for the team (prompts you), then paste the printed line into the `TEAMS` list at the top of `config.js`, replacing or adding to a line there. Add a `standings` entry (see the existing teams) for the detail panel's table:
 
 ```bash
 ~/smart-mirror/scripts/find-team.sh
@@ -223,6 +230,7 @@ The mirror is a normal home gadget behind your router, not exposed to the intern
 
 - **LAN-only access.** MagicMirror only answers devices on your home network (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`). Never port-forward 8080 or 22 on your router.
 - **The phone remote can't change the mirror.** MMM-Remote-Control's web page has no password, and out of the box could rewrite the mirror's config, install code, or shut it down for anyone on your network. `MMM-RemoteGuard` blocks all of that: your phone can still show/hide modules, turn the monitor on and off, and change brightness. Anything bigger needs SSH.
+- **The phone page (`/control`) can only change a few validated settings** (ticker, favorites, news on/off, which table, screen on/off/brightness). It never writes `config.js`, code or CSS and never installs anything. It refuses requests from other web sites (Origin check, CSRF token, Host check), rate-limits, and takes an optional PIN (`scripts/set-control-pin.sh`).
 - **Wi-Fi setup hotspot:** password-protected and present only when there is no Ethernet and no Wi-Fi.
 - **Automatic security updates** are on (Debian security patches, daily, no forced reboots).
 - **Secrets** (`.env`, hotspot password) are readable only by their owner.
@@ -357,7 +365,8 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 |---|---|
 | Your config | `~/smart-mirror/config/config.js` (linked into MagicMirror) |
 | Look and feel (colours, fonts) | `~/smart-mirror/config/custom.css` |
-| Settings that aren't in git | `~/smart-mirror/.env` (rotation, optional Finnhub key) |
+| Settings that aren't in git | `~/smart-mirror/.env` (rotation, optional Finnhub key, optional `CONTROL_PIN`) |
+| What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
 

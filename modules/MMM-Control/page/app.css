@@ -1,0 +1,32 @@
+:root { color-scheme: dark; --fg: #f2f2f2; --dim: #8a8a8a; --line: #2c2c2c; --btn: #1c1c1c; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px 16px 40px; background: #000; color: var(--fg); font: 17px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-size: 22px; font-weight: 600; margin: 4px 0 8px; letter-spacing: 0.04em; }
+h2 { font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 10px; }
+section { border-top: 1px solid var(--line); padding: 16px 0; }
+.status { margin: 0; font-size: 14px; color: var(--dim); text-align: right; min-height: 1.4em; }
+.status.err { color: #fff; }
+.dim { color: var(--dim); margin: 2px 0 10px; font-size: 14px; }
+.big { font-size: 26px; font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row > input { flex: 1; min-width: 0; }
+.list { display: grid; gap: 8px; margin-bottom: 10px; }
+.team { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.seg { grid-column: 1 / -1; display: flex; gap: 6px; }
+.seg button { flex: 1; font-size: 14px; padding: 8px; }
+input[type="text"], input[type="password"] { font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #0d0d0d; color: var(--fg); text-transform: uppercase; }
+button { font: inherit; padding: 12px 16px; border-radius: 10px; border: 1px solid #3a3a3a; background: var(--btn); color: var(--fg); touch-action: manipulation; }
+button:active { background: #333; }
+button.secondary { background: transparent; color: var(--dim); }
+button.on { border-color: var(--fg); background: #2a2a2a; }
+button.icon { font-size: 24px; padding: 4px 12px; background: transparent; border: none; }
+button:disabled { opacity: 0.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chips button { padding: 8px 14px; font-size: 15px; }
+.switch { display: flex; align-items: center; gap: 12px; }
+.switch input { width: 26px; height: 26px; accent-color: #fff; }
+.slider { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--dim); }
+.slider input { flex: 1; accent-color: #fff; }
+form#login-form { display: flex; gap: 8px; }
+form#login-form input { flex: 1; text-transform: none; }

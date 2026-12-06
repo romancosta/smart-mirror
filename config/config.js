@@ -10,6 +10,23 @@ const SITE = {
 	timezone: "America/New_York"
 };
 
+// Your teams: used by the sports rows (MMM-TeamSchedule), the team detail panel and the phone page.
+// sport/league/id come from ESPN URLs (espn.com/<sport>/team/_/id/<id>). league "all" = every soccer competition.
+// standings: the table(s) the detail panel can show (ESPN /apis/v2/sports/<sport>/<league>/standings?<params>);
+// the panel picks the group that contains the team. More than one = a toggle on the phone page.
+const TEAMS = [
+	{
+		name: "Man Utd", sport: "soccer", league: "all", id: "360", includeFriendlies: true,
+		standings: [
+			{ label: "Premier League", league: "eng.1" },
+			{ label: "Champions League", league: "uefa.champions" }
+		]
+	},
+	{ name: "Heat", sport: "basketball", league: "nba", id: "14", standings: [{ label: "East", league: "nba" }] },
+	{ name: "Canes", sport: "football", league: "college-football", id: "2390", standings: [{ label: "ACC", league: "college-football", params: "group=1" }] },
+	{ name: "Dolphins", sport: "football", league: "nfl", id: "15", standings: [{ label: "AFC East", league: "nfl", params: "level=3" }] }
+];
+
 const config = {
 	address: "0.0.0.0", // listen on LAN so Remote-Control works from your phone
 	port: 8080,
@@ -123,18 +140,12 @@ const config = {
 			}
 		},
 		{
-			// Last result + next game. ESPN ids verified in PHASE_0_NOTES.md.
-			// sport/league/id come from ESPN URLs (espn.com/<sport>/team/_/id/<id>). league "all" = every soccer competition.
+			// Last result + next game. ESPN ids verified in PHASE_0_NOTES.md. Teams: TEAMS at the top of this file.
 			module: "MMM-TeamSchedule",
 			position: "bottom_bar",
 			config: {
 				timeZone: SITE.timezone,
-				teams: [
-					{ name: "Man Utd", sport: "soccer", league: "all", id: "360", includeFriendlies: true },
-					{ name: "Heat", sport: "basketball", league: "nba", id: "14" },
-					{ name: "Canes", sport: "football", league: "college-football", id: "2390" },
-					{ name: "Dolphins", sport: "football", league: "nfl", id: "15" }
-				],
+				teams: TEAMS,
 				updateInterval: 15 * 60 * 1000, // 15 min normally
 				liveUpdateInterval: 2 * 60 * 1000, // 2 min while a game is on / about to start
 				staleAfter: 60 * 60 * 1000 // show "stale" if no successful refresh for 1 h
@@ -156,6 +167,20 @@ const config = {
 				],
 				updateInterval: 10 * 60 * 1000,
 				winProb: true // show win probability (the model's simulation, ~0.2 s per poll); false = projected margin instead
+			}
+		},
+		{
+			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
+			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
+			// Shows a QR code (bottom-left) for bootQrSeconds after boot and qrSeconds when asked; invisible otherwise.
+			module: "MMM-Control",
+			position: "bottom_left",
+			config: {
+				panelSeconds: 60, // team detail panel closes itself after this long
+				qrSeconds: 120,
+				bootQrSeconds: 90,
+				qrSize: 240,
+				qrInvert: true // white-on-black QR; set false if a phone won't scan it
 			}
 		},
 		{

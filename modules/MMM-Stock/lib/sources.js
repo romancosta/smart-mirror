@@ -22,8 +22,8 @@ function mapStatus (text) {
 }
 
 /** Normalised quote shape. change/changePct are signed numbers; status is pre|open|after|closed. */
-function quote (symbol, source, { price, change, changePct, status, asOfText = null, asOf = null }) {
-	return { symbol, source, price, change, changePct, status, asOfText, asOf };
+function quote (symbol, source, { price, change, changePct, status, asOfText = null, asOf = null, name = null }) {
+	return { symbol, source, price, change, changePct, status, asOfText, asOf, name };
 }
 
 function parseNasdaq (json, symbol) {
@@ -42,7 +42,8 @@ function parseNasdaq (json, symbol) {
 	return quote(symbol, "nasdaq", {
 		price, change, changePct: pct,
 		status: mapStatus(json.data.marketStatus),
-		asOfText: p.lastTradeTimestamp || null
+		asOfText: p.lastTradeTimestamp || null,
+		name: json.data.companyName || null
 	});
 }
 
@@ -77,7 +78,23 @@ async function getJson (url, fetchImpl, timeoutMs, headers = {}) {
 }
 
 const SOURCES = {
-	nasdaq: async (symbol, ctx) => parseNasdaq(await getJson(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=stocks`, ctx.fetchImpl, ctx.timeoutMs), symbol),
+	// Nasdaq files ETFs under a different asset class ("Symbol not exists" with assetclass=stocks), so try both,
+	// the configured/last-known class first.
+	nasdaq: async (symbol, ctx) => {
+		const classes = ctx.assetClass === "etf" ? ["etf", "stocks"] : ["stocks", "etf"];
+		let lastErr;
+		for (const cls of classes) {
+			try {
+				const q = parseNasdaq(await getJson(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=${cls}`, ctx.fetchImpl, ctx.timeoutMs), symbol);
+				q.assetClass = cls;
+				return q;
+			} catch (e) {
+				lastErr = e;
+				if (!/not exist/i.test(e.message)) throw e;
+			}
+		}
+		throw lastErr;
+	},
 	yahoo: async (symbol, ctx) => {
 		let lastErr;
 		for (const host of ["query1", "query2"]) { // two hosts: either may rate-limit independently
@@ -98,7 +115,7 @@ const SOURCES = {
  * NYSE calendar's. Skips finnhub when no key is configured. Throws one aggregated error if everything fails.
  */
 async function fetchQuote (config, { fetchImpl = globalThis.fetch, finnhubKey = "", now = new Date() } = {}) {
-	const ctx = { fetchImpl, finnhubKey, timeoutMs: config.requestTimeout || 15000 };
+	const ctx = { fetchImpl, finnhubKey, timeoutMs: config.requestTimeout || 15000, assetClass: config.assetClass };
 	const errors = [];
 	for (const name of config.sources) {
 		if (!SOURCES[name]) { errors.push(`${name}: unknown source`); continue; }

@@ -1,0 +1,137 @@
+/* Phone page logic. Every piece of text from the server is set with textContent (never parsed as HTML). */
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+let csrf = "";
+let state = null;
+let busy = false;
+
+function status (msg, isError = false) {
+	const s = $("status");
+	s.textContent = msg || "";
+	s.className = isError ? "status err" : "status";
+	if (msg && !isError) setTimeout(() => { if (s.textContent === msg) s.textContent = ""; }, 4000);
+}
+
+function el (tag, text, cls) {
+	const e = document.createElement(tag);
+	if (text !== undefined) e.textContent = text;
+	if (cls) e.className = cls;
+	return e;
+}
+
+async function api (cmd, body) {
+	const res = await fetch(`/control/api/${cmd}`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+		body: JSON.stringify(body || {}),
+		credentials: "same-origin"
+	});
+	let data = {};
+	try { data = await res.json(); } catch { /* non-JSON error page */ }
+	if (!res.ok || !data.ok) {
+		if (res.status === 401 && cmd !== "login") { await load(); }
+		throw new Error(data.error || `Error ${res.status}`);
+	}
+	return data;
+}
+
+/** Runs a command, shows its message, redraws with the state the server sends back. */
+async function run (cmd, body, button) {
+	if (busy) return;
+	busy = true;
+	if (button) button.disabled = true;
+	try {
+		const data = await api(cmd, body);
+		if (data.stock) { state = data; render(); }
+		if (data.message) status(data.message);
+	} catch (e) {
+		status(e.message, true);
+	} finally {
+		busy = false;
+		if (button) button.disabled = false;
+	}
+}
+
+async function load () {
+	const res = await fetch("/control/api/state", { credentials: "same-origin" });
+	const data = await res.json();
+	if (!data.ok) throw new Error(data.error || "Can't reach the mirror");
+	csrf = data.csrf;
+	$("login").hidden = data.authed;
+	$("app").hidden = !data.authed;
+	if (data.authed) { state = data; render(); } else { $("pin").focus(); }
+}
+
+function render () {
+	const s = state.stock;
+	$("stock-current").textContent = s.symbol;
+	$("stock-name").textContent = s.name || (s.isDefault ? "default from config" : "");
+	const starred = s.favorites.includes(s.symbol);
+	$("star").textContent = starred ? "★" : "☆";
+	$("star").setAttribute("aria-pressed", String(starred));
+
+	const favs = $("favorites");
+	favs.replaceChildren();
+	for (const f of s.favorites) {
+		const b = el("button", f, f === s.symbol ? "on" : "");
+		b.type = "button";
+		b.addEventListener("click", () => f !== s.symbol && run("stock", { symbol: f }, b));
+		favs.appendChild(b);
+	}
+
+	const teams = $("teams");
+	teams.replaceChildren();
+	for (const t of state.teams) {
+		const row = el("div", undefined, "team");
+		const open = el("button", t.name, state.detail && state.detail.team === t.key ? "on" : "");
+		open.type = "button";
+		open.addEventListener("click", () => run("team", { action: "open", team: t.key }, open));
+		row.appendChild(open);
+		row.appendChild(el("span", t.standings[t.choice] || "", "dim"));
+		if (t.standings.length > 1) {
+			const seg = el("div", undefined, "seg");
+			t.standings.forEach((label, i) => {
+				const b = el("button", label, i === t.choice ? "on" : "");
+				b.type = "button";
+				b.addEventListener("click", () => run("standings", { team: t.key, choice: i }, b));
+				seg.appendChild(b);
+			});
+			row.appendChild(seg);
+		}
+		teams.appendChild(row);
+	}
+
+	$("news").checked = state.news.enabled;
+	$("brightness").value = String(state.brightness);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+	$("login-form").addEventListener("submit", async (e) => {
+		e.preventDefault();
+		try {
+			const d = await api("login", { pin: $("pin").value });
+			$("pin").value = "";
+			csrf = d.csrf;
+			await load();
+		} catch (err) { status(err.message, true); }
+	});
+	$("stock-form").addEventListener("submit", (e) => {
+		e.preventDefault();
+		const v = $("symbol").value.trim();
+		if (!/^[A-Za-z]{1,5}([.-][A-Za-z]{1,2})?$/.test(v)) { status("Use a ticker like AAPL, SPY or BRK.B.", true); return; }
+		status(`Checking ${v.toUpperCase()}…`);
+		run("stock", { symbol: v }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("symbol").value = ""; });
+	});
+	$("star").addEventListener("click", () => {
+		const s = state.stock;
+		run("favorite", { symbol: s.symbol, on: !s.favorites.includes(s.symbol) }, $("star"));
+	});
+	$("team-close").addEventListener("click", (e) => run("team", { action: "close" }, e.currentTarget));
+	$("news").addEventListener("change", (e) => run("news", { enabled: e.currentTarget.checked }));
+	for (const b of document.querySelectorAll("[data-screen]")) {
+		b.addEventListener("click", () => run("screen", { action: b.dataset.screen }, b));
+	}
+	$("brightness").addEventListener("change", (e) => run("screen", { action: "brightness", value: Number(e.currentTarget.value) }));
+	load().catch((e) => status(e.message, true));
+});

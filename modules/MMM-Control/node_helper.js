@@ -1,0 +1,87 @@
+/* Server side of the phone page: registers /control on MagicMirror's own web server (behind its LAN-only
+ * ipWhitelist), keeps the validated settings file, and relays commands to the mirror as notifications. */
+const os = require("node:os");
+const path = require("node:path");
+const NodeHelper = require("node_helper");
+const Log = require("logger");
+const settingsLib = require("./lib/settings");
+const { Security, RateLimiter, loadSecret, parsePin } = require("./lib/security");
+const { Controller, teamsFrom } = require("./lib/controller");
+const routes = require("./lib/routes");
+const net = require("./lib/net");
+const { loadEnv } = require("./lib/env");
+const { fetchQuote } = require("../MMM-Stock/lib/sources");
+
+// Tunables; override any of them in config.js → MMM-Control → config.
+const DEFAULTS = {
+	panelSeconds: 60, // team detail panel closes itself after this long
+	qrSeconds: 120, // "Show QR" from the phone
+	bootQrSeconds: 90, // QR shown this long after the Pi boots…
+	bootWindowMinutes: 10, // …if MagicMirror starts within this many minutes of boot (not after every restart)
+	publicUrl: "", // QR target override, e.g. "http://192.168.1.50:8080/control"; empty = the Pi's LAN IP
+	allowedHosts: [], // extra host names the page may be opened by (mirror.local, <hostname>.local, IPs always work)
+	stockSources: ["nasdaq", "yahoo", "finnhub"],
+	requestTimeout: 10 * 1000,
+	quoteChecksPerMinute: 10,
+	brightnessMin: 10,
+	sessionDays: 30, // a phone that entered the PIN stays logged in this long
+	loginAttempts: 5, // wrong PINs allowed per phone…
+	loginWindowMinutes: 15, // …per this many minutes
+	commandsPerMinute: 60
+};
+
+const moduleConfig = (name) => ((global.config && global.config.modules) || []).find((m) => m.module === name && !m.disabled);
+
+module.exports = NodeHelper.create({
+	start () {
+		const own = moduleConfig("MMM-Control");
+		this.cfg = { ...DEFAULTS, ...((own && own.config) || {}) };
+		const env = loadEnv([path.join(__dirname, "..", "..", ".env")]);
+		let pin;
+		try { pin = parsePin(env.CONTROL_PIN); } catch (e) {
+			Log.error(`[MMM-Control] ${e.message}; the phone page is disabled until it is fixed.`);
+			this.expressApp.use("/control", (req, res) => res.status(503).type("text/plain").send(`Phone page disabled: ${e.message} (in ~/smart-mirror/.env).`));
+			return;
+		}
+		const security = new Security({ secret: loadSecret(path.join(settingsLib.DATA_DIR, "control-secret")), pin, allowedHosts: this.cfg.allowedHosts, sessionDays: this.cfg.sessionDays });
+
+		const stock = moduleConfig("MMM-Stock");
+		const sports = moduleConfig("MMM-TeamDetail") || moduleConfig("MMM-TeamSchedule");
+		this.controller = new Controller({
+			config: this.cfg,
+			defaultSymbol: (stock && stock.config && stock.config.symbol) || "UNH",
+			teams: teamsFrom(sports && sports.config && sports.config.teams),
+			fetchQuote: ({ symbol }) => fetchQuote({ symbol, sources: this.cfg.stockSources, requestTimeout: this.cfg.requestTimeout }, { finnhubKey: env.FINNHUB_API_KEY || "" }),
+			emit: (n, p) => this.sendSocketNotification(n, p),
+			log: Log
+		});
+
+		routes.register(this.expressApp, {
+			security,
+			loginLimiter: new RateLimiter(this.cfg.loginAttempts, this.cfg.loginWindowMinutes * 60 * 1000),
+			commandLimiter: new RateLimiter(this.cfg.commandsPerMinute, 60 * 1000),
+			commands: this.controller.commands(),
+			state: () => this.controller.state(),
+			log: Log
+		});
+
+		const port = (global.config && global.config.port) || 8080;
+		this.urls = net.controlUrls({ publicUrl: this.cfg.publicUrl, port });
+		this.bootQrPending = os.uptime() < this.cfg.bootWindowMinutes * 60;
+		Log.log(`[MMM-Control] phone page at ${this.urls.url} (${this.urls.label}); PIN ${pin ? "on" : "off"}`);
+	},
+
+	socketNotificationReceived (notification) {
+		if (notification !== "CONTROL_INIT" || !this.controller) return;
+		this.sendSocketNotification("CONTROL_SETTINGS", this.controller.publicSettings());
+		// Re-read the address each time the mirror page loads (DHCP may have handed out a new one).
+		this.urls = net.controlUrls({ publicUrl: this.cfg.publicUrl, port: (global.config && global.config.port) || 8080 });
+		try {
+			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
+		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
+		if (this.bootQrPending) {
+			this.bootQrPending = false;
+			this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", seconds: this.cfg.bootQrSeconds });
+		}
+	}
+});

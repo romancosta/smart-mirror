@@ -1,0 +1,9 @@
+{
+  "name": "mmm-control",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Phone control page for the mirror (LAN only): stock picker, team details, news toggle, screen, QR code",
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

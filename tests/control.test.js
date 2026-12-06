@@ -1,0 +1,399 @@
+// MMM-Control (phone page) + stock picker: settings validation, security (host/origin/CSRF/PIN/rate limits),
+// command logic, the routes on a real Express app, QR/URL helpers, and MMM-Stock's ETF + live-ticker changes.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const http = require("node:http");
+
+const ROOT = path.join(__dirname, "..");
+const CTL = path.join(ROOT, "modules", "MMM-Control");
+const settings = require(path.join(CTL, "lib", "settings"));
+const { Security, RateLimiter, loadSecret, parsePin, COOKIE } = require(path.join(CTL, "lib", "security"));
+const { Controller, teamsFrom } = require(path.join(CTL, "lib", "controller"));
+const routes = require(path.join(CTL, "lib", "routes"));
+const net = require(path.join(CTL, "lib", "net"));
+const src = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "sources"));
+const { StockStore } = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "store"));
+const mmConfig = require(path.join(ROOT, "config", "config.js"));
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "ctl-test-"));
+const quiet = { warn () {}, error () {}, log () {} };
+const FX = path.join(__dirname, "fixtures", "stock");
+const fx = (n) => JSON.parse(fs.readFileSync(path.join(FX, n), "utf8"));
+const SECRET = Buffer.alloc(32, 7);
+const TEAMS = teamsFrom(mmConfig.modules.find((m) => m.module === "MMM-TeamSchedule").config.teams);
+const CFG = { panelSeconds: 60, qrSeconds: 120, brightnessMin: 10, quoteChecksPerMinute: 10 };
+
+// ------------------------------------------------------------------ settings file
+test("settings: tickers are normalised and validated", () => {
+	assert.equal(settings.normalizeSymbol(" aapl "), "AAPL");
+	assert.equal(settings.normalizeSymbol("brk-b"), "BRK.B");
+	assert.equal(settings.normalizeSymbol("spy"), "SPY");
+	for (const bad of ["", "TOOLONG", "A B", "<script>", "../etc", "AAPL;rm", 42, null, ["AAPL"], "1ABC"]) assert.equal(settings.normalizeSymbol(bad), null, String(bad));
+});
+
+test("settings: sanitize keeps only known, valid fields (a tampered file can't smuggle anything in)", () => {
+	const s = settings.sanitize({
+		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E"], extra: 1 },
+		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
+	});
+	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false }, standings: { 360: 1 } });
+	assert.deepEqual(settings.sanitize("garbage"), settings.defaults());
+});
+
+test("settings: save is atomic and owner-only; load survives a corrupt file", () => {
+	const f = path.join(tmp(), "data", "settings.json");
+	settings.save({ stock: { symbol: "SPY", assetClass: "etf", favorites: ["UNH"] }, news: { enabled: true } }, f);
+	assert.equal(fs.statSync(f).mode & 0o777, 0o600);
+	assert.equal(fs.statSync(path.dirname(f)).mode & 0o777, 0o700);
+	assert.equal(settings.load(f).stock.symbol, "SPY");
+	assert.deepEqual(fs.readdirSync(path.dirname(f)), ["settings.json"], "no temp files left behind");
+	fs.writeFileSync(f, "{not json");
+	assert.deepEqual(settings.load(f), settings.defaults());
+});
+
+// ------------------------------------------------------------------ security primitives
+test("security: PIN must be 4-8 digits or empty", () => {
+	assert.equal(parsePin(""), ""); assert.equal(parsePin(undefined), ""); assert.equal(parsePin(" 1234 "), "1234");
+	for (const bad of ["123", "123456789", "abcd", "12 34"]) assert.throws(() => parsePin(bad));
+});
+
+test("security: secret is created once, 600, and reused", () => {
+	const f = path.join(tmp(), "d", "secret");
+	const a = loadSecret(f);
+	assert.equal(a.length, 32);
+	assert.equal(fs.statSync(f).mode & 0o777, 0o600);
+	assert.ok(loadSecret(f).equals(a));
+});
+
+test("security: host check allows the mirror's names and IPs only (DNS-rebinding defence)", () => {
+	const s = new Security({ secret: SECRET, hostname: "mirror" });
+	const ok = (host) => s.hostOk({ headers: { host } });
+	for (const h of ["mirror.local:8080", "MIRROR.LOCAL:8080", "192.168.1.50:8080", "10.41.0.1:8080", "localhost:8080", "mirror:8080", "[::1]:8080"]) assert.ok(ok(h), h);
+	for (const h of ["evil.example:8080", "mirror.local.evil.example", "", "192.168.1.50.nip.io:8080"]) assert.ok(!ok(h), h);
+	assert.ok(new Security({ secret: SECRET, hostname: "mirror", allowedHosts: ["Mirror.Home"] }).hostOk({ headers: { host: "mirror.home:8080" } }));
+});
+
+test("security: Origin must be this same host", () => {
+	const s = new Security({ secret: SECRET });
+	const ok = (origin, host = "mirror.local:8080") => s.originOk({ headers: { origin, host } });
+	assert.ok(ok("http://mirror.local:8080"));
+	assert.ok(!ok("http://evil.example"));
+	assert.ok(!ok("http://mirror.local:9999"));
+	assert.ok(!ok(undefined), "missing Origin is refused");
+	assert.ok(!ok("null"));
+	assert.ok(!ok("file://x"));
+});
+
+test("security: signed cookie can't be forged or altered; expiry honoured", () => {
+	let t = 1e12;
+	const s = new Security({ secret: SECRET, now: () => t });
+	const sess = s.newSession();
+	const cookie = s.cookie(sess);
+	assert.match(cookie, /HttpOnly; SameSite=Strict/);
+	const value = cookie.split(";")[0];
+	assert.equal(s.session({ headers: { cookie: value } }).sid, sess.sid);
+	const [name, token] = value.split("=");
+	const [body, sig] = token.split(".");
+	const forged = Buffer.from(JSON.stringify({ sid: "x", exp: 9e15, pin: "" })).toString("base64url");
+	assert.equal(s.session({ headers: { cookie: `${name}=${forged}.${sig}` } }), null, "body swapped");
+	assert.equal(s.session({ headers: { cookie: `${name}=${body}.AAAA` } }), null, "bad signature");
+	assert.equal(new Security({ secret: Buffer.alloc(32, 9) }).session({ headers: { cookie: value } }), null, "other secret");
+	t += 31 * 864e5;
+	assert.equal(s.session({ headers: { cookie: value } }), null, "expired after 30 days");
+});
+
+test("security: with a PIN, only sessions logged in under the current PIN are authed", () => {
+	const a = new Security({ secret: SECRET, pin: "2468" });
+	assert.ok(a.pinRequired);
+	assert.ok(a.pinOk("2468")); assert.ok(!a.pinOk("1357")); assert.ok(!a.pinOk(undefined));
+	const loggedIn = a.cookie(a.newSession(true)).split(";")[0];
+	const anon = a.cookie(a.newSession(false)).split(";")[0];
+	assert.equal(a.session({ headers: { cookie: loggedIn } }).authed, true);
+	assert.equal(a.session({ headers: { cookie: anon } }).authed, false);
+	const b = new Security({ secret: SECRET, pin: "9999" });
+	assert.equal(b.session({ headers: { cookie: loggedIn } }).authed, false, "changing the PIN logs phones out");
+	assert.equal(new Security({ secret: SECRET }).session({ headers: { cookie: anon } }).authed, true, "no PIN = everyone on the LAN");
+});
+
+test("security: CSRF token is per session and checked in constant time", () => {
+	const s = new Security({ secret: SECRET });
+	const a = s.newSession(); const b = s.newSession();
+	assert.ok(s.csrfOk({ headers: { "x-csrf-token": s.csrf(a) } }, a));
+	assert.ok(!s.csrfOk({ headers: { "x-csrf-token": s.csrf(b) } }, a));
+	assert.ok(!s.csrfOk({ headers: {} }, a));
+});
+
+test("rate limiter: window, per key, reset", () => {
+	let t = 0;
+	const r = new RateLimiter(3, 1000, () => t);
+	assert.ok(r.hit("a") && r.hit("a") && r.hit("a"));
+	assert.ok(!r.hit("a"));
+	assert.ok(r.hit("b"));
+	t = 1500;
+	assert.ok(r.hit("a"));
+	r.reset("a"); assert.equal(r.count("a"), 0);
+});
+
+// ------------------------------------------------------------------ controller
+function controller (over = {}) {
+	const emitted = [];
+	const file = path.join(tmp(), "settings.json");
+	const c = new Controller({
+		config: CFG, defaultSymbol: "UNH", teams: TEAMS, settingsFile: file, log: quiet,
+		fetchQuote: async ({ symbol }) => {
+			if (symbol === "ZZZZQ") throw new Error("nasdaq: Symbol not exists.");
+			return { symbol, name: `${symbol} Inc.`, price: 10, assetClass: symbol === "SPY" ? "etf" : "stocks" };
+		},
+		emit: (n, p) => emitted.push([n, p]),
+		...over
+	});
+	return { c, emitted, file };
+}
+
+test("controller: first run favours the config ticker; state lists the 4 teams with their tables", () => {
+	const { c } = controller();
+	const s = c.state();
+	assert.deepEqual(s.stock, { symbol: "UNH", name: null, favorites: ["UNH"], isDefault: true, defaultSymbol: "UNH" });
+	assert.deepEqual(s.teams.map((t) => t.name), ["Man Utd", "Heat", "Canes", "Dolphins"]);
+	assert.deepEqual(s.teams[0].standings, ["Premier League", "Champions League"]);
+	assert.equal(s.news.enabled, false, "news is off by default");
+});
+
+test("controller: stock is saved only after a live quote; bad format never reaches the network", async () => {
+	const calls = [];
+	const { c, emitted, file } = controller({ fetchQuote: async (q) => { calls.push(q.symbol); if (q.symbol === "ZZZZQ") throw new Error("no"); return { name: "SPDR", assetClass: "etf" }; } });
+	await assert.rejects(c.setStock({ symbol: "<img>" }), /ticker like/);
+	await assert.rejects(c.setStock({ symbol: "ZZZZQ" }), /No quote found for ZZZZQ/);
+	assert.deepEqual(calls, ["ZZZZQ"]);
+	assert.equal(settings.load(file).stock.symbol, null, "nothing saved after a failed check");
+	const r = await c.setStock({ symbol: "spy" });
+	assert.match(r.message, /SPY/);
+	assert.deepEqual(settings.load(file).stock, { symbol: "SPY", name: "SPDR", assetClass: "etf", favorites: ["UNH"] });
+	assert.equal(emitted.at(-1)[0], "CONTROL_SETTINGS");
+	assert.equal(emitted.at(-1)[1].stock.symbol, "SPY");
+});
+
+test("controller: quote checks are rate limited (the page can't be used to hammer Nasdaq)", async () => {
+	const { c } = controller({ config: { ...CFG, quoteChecksPerMinute: 2 } });
+	await c.setStock({ symbol: "AAPL" }); await c.setStock({ symbol: "MSFT" });
+	await assert.rejects(c.setStock({ symbol: "IBM" }), /Too many lookups/);
+});
+
+test("controller: favorites — only the (validated) current ticker can be starred; max 6; unstar any", async () => {
+	const { c } = controller();
+	assert.throws(() => c.favorite({ symbol: "AAPL", on: true }), /Only the ticker on the mirror/);
+	for (const s of ["AAPL", "MSFT", "IBM", "SPY", "QQQ"]) { await c.setStock({ symbol: s }); c.favorite({ symbol: s, on: true }); }
+	assert.equal(c.state().stock.favorites.length, 6);
+	await c.setStock({ symbol: "NVDA" });
+	assert.throws(() => c.favorite({ symbol: "NVDA", on: true }), /full/);
+	c.favorite({ symbol: "UNH", on: false });
+	assert.ok(!c.state().stock.favorites.includes("UNH"));
+	assert.throws(() => c.favorite({ symbol: "NVDA", on: "yes" }), /Bad favorite/);
+});
+
+test("controller: news toggle, team open/close, standings switch, screen actions", () => {
+	let t = 1000;
+	const { c, emitted } = controller({ now: () => t });
+	c.setNews({ enabled: true });
+	assert.equal(emitted.at(-1)[1].news.enabled, true);
+	assert.throws(() => c.setNews({ enabled: "1" }));
+
+	c.teamAction({ action: "open", team: "14" });
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "team", action: "open", team: "14", standings: 0, seconds: 60 }]);
+	assert.deepEqual(c.state().detail, { team: "14" });
+	assert.throws(() => c.teamAction({ action: "open", team: "999" }), /Unknown team/);
+	assert.throws(() => c.teamAction({ action: "explode", team: "14" }));
+
+	c.teamAction({ action: "open", team: "360" });
+	t += 20e3;
+	c.setStandings({ team: "360", choice: 1 }); // switch the open panel live, keep its countdown
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "team", action: "open", team: "360", standings: 1, keepTimer: true, seconds: 40 }]);
+	assert.equal(c.state().teams[0].choice, 1);
+	assert.throws(() => c.setStandings({ team: "14", choice: 1 }), /Unknown table/, "Heat has one table");
+	t += 41e3;
+	assert.equal(c.state().detail, null, "panel shown as closed once its time is up");
+	c.teamAction({ action: "close" });
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "team", action: "close" }]);
+
+	c.screen({ action: "monitor_off" });
+	assert.deepEqual(emitted.at(-1)[1], { kind: "remote", action: "MONITOROFF" });
+	c.screen({ action: "brightness", value: 70 });
+	assert.deepEqual(emitted.at(-1)[1], { kind: "remote", action: "BRIGHTNESS", value: 70 });
+	for (const v of [5, 101, "50", 50.5]) assert.throws(() => c.screen({ action: "brightness", value: v }));
+	c.screen({ action: "qr" });
+	assert.deepEqual(emitted.at(-1)[1], { kind: "qr", seconds: 120 });
+	assert.throws(() => c.screen({ action: "SHUTDOWN" }));
+	for (const [, p] of emitted.filter(([n]) => n === "CONTROL_ACTION" && true)) {
+		if (p.kind === "remote") assert.ok(["MONITORON", "MONITOROFF", "BRIGHTNESS"].includes(p.action), "only harmless Remote-Control actions");
+	}
+});
+
+// ------------------------------------------------------------------ routes on a real Express app
+async function server (t, { pin = "", ...over } = {}) {
+	let express;
+	try { express = require(path.join(ROOT, "MagicMirror", "node_modules", "express")); } catch { t.skip("run `npm run dev:setup` first"); return null; }
+	const app = express();
+	const { c } = controller(over);
+	routes.register(app, {
+		security: new Security({ secret: SECRET, pin, hostname: "mirror" }),
+		loginLimiter: new RateLimiter(5, 15 * 60e3), commandLimiter: new RateLimiter(over.commandsPerMinute || 60, 60e3),
+		commands: c.commands(), state: () => c.state(), log: quiet
+	});
+	const srv = http.createServer(app);
+	await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+	t.after(() => srv.close());
+	const base = `http://127.0.0.1:${srv.address().port}`;
+	let cookie = "";
+	const call = async (p, { method = "GET", body, headers = {} } = {}) => {
+		const res = await fetch(base + p, { method, body: body === undefined ? undefined : (typeof body === "string" ? body : JSON.stringify(body)), headers: { cookie, ...headers } });
+		const sc = res.headers.get("set-cookie");
+		if (sc) cookie = sc.split(";")[0];
+		const text = await res.text();
+		let json = null; try { json = JSON.parse(text); } catch { /* html */ }
+		return { status: res.status, json, text, headers: res.headers };
+	};
+	const post = (cmd, body, csrf, headers = {}) => call(`/control/api/${cmd}`, { method: "POST", body, headers: { "content-type": "application/json", origin: base, "x-csrf-token": csrf, ...headers } });
+	return { base, call, post, controller: c };
+}
+
+test("routes: page is static, locked down by CSP, and contains no inline script or innerHTML", async (t) => {
+	const s = await server(t); if (!s) return;
+	const page = await s.call("/control");
+	assert.equal(page.status, 200);
+	assert.match(page.headers.get("content-security-policy"), /script-src 'self'/);
+	assert.equal(page.headers.get("x-frame-options"), "DENY");
+	assert.doesNotMatch(page.text, /<script>|\son\w+=/i, "no inline script/handlers");
+	assert.equal((await s.call("/control/app.js")).status, 200);
+	for (const f of ["page/app.js", "MMM-Control.js"]) {
+		assert.doesNotMatch(fs.readFileSync(path.join(CTL, f), "utf8"), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/, f);
+	}
+});
+
+test("routes: full flow without a PIN — state, CSRF, command, live result", async (t) => {
+	const s = await server(t); if (!s) return;
+	const st = await s.call("/control/api/state");
+	assert.equal(st.json.authed, true);
+	assert.match(st.headers.get("set-cookie"), new RegExp(`^${COOKIE}=.*HttpOnly; SameSite=Strict`));
+	const r = await s.post("news", { enabled: true }, st.json.csrf);
+	assert.equal(r.status, 200);
+	assert.equal(r.json.news.enabled, true);
+	assert.equal((await s.post("nope", {}, st.json.csrf)).status, 404);
+	assert.equal((await s.post("__proto__", {}, st.json.csrf)).status, 404);
+	assert.equal((await s.post("constructor", {}, st.json.csrf)).status, 404);
+	const bad = await s.post("stock", { symbol: "$(reboot)" }, st.json.csrf);
+	assert.equal(bad.status, 400);
+	assert.match(bad.json.error, /ticker like/);
+});
+
+test("routes: cross-site, missing CSRF, wrong content type, oversize body, wrong Host are all refused", async (t) => {
+	const s = await server(t); if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	assert.equal((await s.post("news", { enabled: true }, json.csrf, { origin: "http://evil.example" })).status, 403);
+	assert.equal((await s.post("news", { enabled: true }, "wrong")).status, 403);
+	assert.equal((await s.post("news", { enabled: true }, json.csrf, { "content-type": "text/plain" })).status, 415);
+	assert.equal((await s.post("news", { pad: "x".repeat(5000) }, json.csrf)).status, 413);
+	assert.equal((await s.post("news", "[1,2]", json.csrf)).status, 400);
+	// fetch() won't let a page set Host, but a DNS-rebinding page reaches us *by* a foreign name: simulate with raw http.
+	const status = await new Promise((resolve, reject) => {
+		const u = new URL(s.base);
+		http.get({ hostname: u.hostname, port: u.port, path: "/control/api/state", headers: { host: "rebind.evil.example:8080" } }, (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject);
+	});
+	assert.equal(status, 403);
+	assert.equal(s.controller.state().news.enabled, false, "nothing changed");
+});
+
+test("routes: with a PIN — nothing works until login; wrong PINs lock out after 5", async (t) => {
+	const s = await server(t, { pin: "2468" }); if (!s) return;
+	let st = await s.call("/control/api/state");
+	assert.deepEqual(Object.keys(st.json).sort(), ["authed", "csrf", "ok", "pinRequired"], "no settings leak before login");
+	assert.equal((await s.post("news", { enabled: true }, st.json.csrf)).status, 401);
+	for (let i = 0; i < 5; i++) assert.equal((await s.post("login", { pin: "0000" }, st.json.csrf)).status, 401);
+	assert.equal((await s.post("login", { pin: "2468" }, st.json.csrf)).status, 429, "locked even with the right PIN");
+
+	const s2 = await server(t, { pin: "2468" });
+	st = await s2.call("/control/api/state");
+	const ok = await s2.post("login", { pin: "2468" }, st.json.csrf);
+	assert.equal(ok.status, 200);
+	st = await s2.call("/control/api/state");
+	assert.equal(st.json.authed, true);
+	assert.equal((await s2.post("news", { enabled: true }, ok.json.csrf)).status, 200, "new session's CSRF token works");
+});
+
+test("routes: commands are rate limited per phone", async (t) => {
+	const s = await server(t, { commandsPerMinute: 3 }); if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	for (let i = 0; i < 3; i++) assert.equal((await s.post("news", { enabled: true }, json.csrf)).status, 200);
+	assert.equal((await s.post("news", { enabled: true }, json.csrf)).status, 429);
+});
+
+// ------------------------------------------------------------------ URL + QR
+test("net: picks the Wi-Fi LAN address; falls back to <host>.local; QR encodes the URL", () => {
+	const ifaces = {
+		lo: [{ family: "IPv4", address: "127.0.0.1", internal: true }],
+		docker0: [{ family: "IPv4", address: "172.17.0.1", internal: false }],
+		eth0: [{ family: "IPv4", address: "192.168.1.60", internal: false }],
+		wlan0: [{ family: "IPv6", address: "fe80::1", internal: false }, { family: "IPv4", address: "192.168.1.50", internal: false }]
+	};
+	assert.equal(net.lanAddress(ifaces), "192.168.1.50");
+	assert.equal(net.lanAddress({ eth0: [{ family: "IPv4", address: "8.8.8.8", internal: false }] }), null, "public addresses are never advertised");
+	assert.deepEqual(net.controlUrls({ ifaces, port: 8080, hostname: "mirror" }), { url: "http://192.168.1.50:8080/control", label: "mirror.local:8080/control" });
+	assert.equal(net.controlUrls({ ifaces: {}, hostname: "mirror" }).url, "http://mirror.local:8080/control");
+	assert.equal(net.controlUrls({ publicUrl: "http://10.0.0.9:8080/control" }).url, "http://10.0.0.9:8080/control");
+	const rows = net.qrRows("http://192.168.1.50:8080/control");
+	assert.ok(rows.length >= 21 && rows.every((r) => r.length === rows.length && /^[01]+$/.test(r)));
+});
+
+// ------------------------------------------------------------------ MMM-Stock: ETFs + live ticker change
+test("stock: Nasdaq ETF (real capture) — 'stocks' says Symbol not exists, the module retries as etf", async () => {
+	const calls = [];
+	const fetchImpl = async (url) => {
+		calls.push(url);
+		const body = /assetclass=etf/.test(url) ? fx("nasdaq_info_SPY_etf_2026-12-06.json") : fx("nasdaq_info_SPY_as_stocks_error_2026-12-06.json");
+		return { ok: true, status: 200, json: async () => body };
+	};
+	const q = await src.fetchQuote({ symbol: "SPY", sources: ["nasdaq"] }, { fetchImpl });
+	assert.equal(q.price, 728.14);
+	assert.equal(q.change, -11.04);
+	assert.equal(q.assetClass, "etf");
+	assert.match(q.name, /SPDR S&P 500 ETF/);
+	assert.equal(calls.length, 2);
+	calls.length = 0;
+	await src.fetchQuote({ symbol: "SPY", sources: ["nasdaq"], assetClass: "etf" }, { fetchImpl });
+	assert.equal(calls.length, 1, "known ETF goes straight to the etf class");
+	await assert.rejects(src.fetchQuote({ symbol: "ZZZZQ", sources: ["nasdaq"] }, { fetchImpl: async () => ({ ok: true, json: async () => fx("nasdaq_info_unknown_symbol.json") }) }), /Symbol not exists/);
+});
+
+test("stock store: changing ticker drops the old quote; an in-flight old answer is discarded; cache of another ticker ignored", async () => {
+	const dir = tmp();
+	const cacheFile = path.join(dir, "c.json");
+	const cfg = { symbol: "UNH", name: "UNH", sources: ["nasdaq"], requestTimeout: 1000, intervals: { open: 60e3, pre: 120e3, after: 120e3, closed: 900e3 }, staleFactor: 3, staleMin: 300e3 };
+	let release;
+	const slow = async () => { await new Promise((r) => { release = r; }); return { ok: true, json: async () => fx("nasdaq_info_UNH_premarket_2026-11-30.json") }; };
+	const s = new StockStore(cfg, { fetchImpl: slow, cacheFile, log: quiet });
+	const p = s.refresh(new Date());
+	await new Promise((r) => setImmediate(r));
+	assert.equal(s.setSymbol({ symbol: "SPY", assetClass: "etf" }), true);
+	release(); await p;
+	assert.equal(s.state.quote, null, "UNH's late answer is not shown as SPY");
+	assert.equal(s.view().symbol, "SPY");
+	assert.equal(s.setSymbol({ symbol: "SPY" }), false, "no-op");
+	assert.equal(s.setSymbol({ symbol: "rm -rf" }), false, "invalid ticker ignored");
+	fs.writeFileSync(cacheFile, JSON.stringify({ quote: { symbol: "UNH", price: 1 }, lastSuccess: new Date().toISOString() }));
+	assert.equal(new StockStore({ ...cfg, symbol: "SPY" }, { cacheFile, log: quiet }).state.quote, null);
+	assert.equal(new StockStore(cfg, { cacheFile, log: quiet }).state.quote.price, 1);
+});
+
+// ------------------------------------------------------------------ config wiring
+test("config: MMM-Control present (not in the reflection zone), RemoteGuard still before Remote-Control, teams shared", () => {
+	const names = mmConfig.modules.map((m) => m.module);
+	const ctl = mmConfig.modules.find((m) => m.module === "MMM-Control");
+	assert.equal(ctl.position, "bottom_left");
+	assert.ok(names.indexOf("MMM-RemoteGuard") < names.indexOf("MMM-Remote-Control"));
+	const ts = mmConfig.modules.find((m) => m.module === "MMM-TeamSchedule").config.teams;
+	assert.deepEqual(TEAMS.map((x) => x.key), ["360", "14", "2390", "15"]);
+	assert.equal(ts[0].standings.length, 2, "Man Utd: Premier League + Champions League toggle");
+	assert.match(fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8"), /^\/data\/$/m, "settings + secret never committed");
+});

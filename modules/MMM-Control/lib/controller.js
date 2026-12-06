@@ -1,0 +1,161 @@
+/* What each phone command does. Pure logic with injected I/O (settings file, quote lookup, notifications), so it
+ * is unit-tested without a server. Every input is checked against a fixed list or pattern before it is used. */
+"use strict";
+
+const settingsLib = require("./settings");
+const { userError } = require("./routes");
+const { RateLimiter } = require("./security");
+
+class Controller {
+	/**
+	 * @param {object} o
+	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, qrSeconds, brightnessMin)
+	 * @param {string} o.defaultSymbol the ticker in config.js (used when the phone hasn't picked one)
+	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
+	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
+	 * @param {Function} o.emit        (notification, payload) → mirror front-end
+	 * @param {string} [o.settingsFile]
+	 */
+	constructor ({ config, defaultSymbol, teams = [], fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fetchQuote, emit, settingsFile, now, log });
+		this.settings = settingsLib.load(settingsFile);
+		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
+		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
+		this.detail = null; // {team, choice, until}
+		this.brightness = 100;
+	}
+
+	symbol () { return this.settings.stock.symbol || this.defaultSymbol; }
+
+	team (key) { return this.teams.find((t) => t.key === String(key)); }
+
+	persist () {
+		this.settings = settingsLib.save(this.settings, this.settingsFile);
+		this.emit("CONTROL_SETTINGS", this.publicSettings());
+	}
+
+	/** What modules on the mirror get (and what's saved): settings only, no secrets. */
+	publicSettings () {
+		return structuredClone(this.settings);
+	}
+
+	/** Everything the phone page shows. */
+	state () {
+		const s = this.settings;
+		const open = this.detail && this.detail.until > this.now() ? this.detail : null;
+		return {
+			stock: { symbol: this.symbol(), name: s.stock.symbol ? s.stock.name : null, favorites: s.stock.favorites, isDefault: !s.stock.symbol, defaultSymbol: this.defaultSymbol },
+			news: { enabled: s.news.enabled },
+			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
+			detail: open ? { team: open.team } : null,
+			brightness: this.brightness
+		};
+	}
+
+	choice (t) {
+		const c = this.settings.standings[t.key];
+		return Number.isInteger(c) && c < t.standings.length ? c : 0;
+	}
+
+	commands () {
+		return {
+			stock: (b) => this.setStock(b),
+			favorite: (b) => this.favorite(b),
+			news: (b) => this.setNews(b),
+			team: (b) => this.teamAction(b),
+			standings: (b) => this.setStandings(b),
+			screen: (b) => this.screen(b)
+		};
+	}
+
+	async setStock ({ symbol }) {
+		const sym = settingsLib.normalizeSymbol(symbol);
+		if (!sym) throw userError("Use a ticker like AAPL, SPY or BRK.B.");
+		if (!this.lookups.hit("quote")) throw userError("Too many lookups. Wait a minute.", 429);
+		let q;
+		try {
+			q = await this.fetchQuote({ symbol: sym });
+		} catch (e) {
+			this.log.warn(`[MMM-Control] quote check for ${sym} failed: ${e.message}`);
+			throw userError(`No quote found for ${sym}. Check the symbol.`);
+		}
+		this.settings.stock = { ...this.settings.stock, symbol: sym, name: q.name || null, assetClass: q.assetClass || null };
+		this.persist();
+		return { message: `Mirror now shows ${sym}${q.name ? ` (${q.name})` : ""}.` };
+	}
+
+	favorite ({ symbol, on }) {
+		const sym = settingsLib.normalizeSymbol(symbol);
+		if (!sym || typeof on !== "boolean") throw userError("Bad favorite.");
+		const favs = this.settings.stock.favorites.filter((f) => f !== sym);
+		if (on) {
+			if (sym !== this.symbol()) throw userError("Only the ticker on the mirror can be starred."); // already quote-checked
+			if (favs.length >= settingsLib.MAX_FAVORITES) throw userError(`Favorites are full (${settingsLib.MAX_FAVORITES}). Remove one first.`);
+			favs.push(sym);
+		}
+		this.settings.stock.favorites = favs;
+		this.persist();
+		return {};
+	}
+
+	setNews ({ enabled }) {
+		if (typeof enabled !== "boolean") throw userError("Bad value.");
+		this.settings.news.enabled = enabled;
+		this.persist();
+		return { message: enabled ? "News on." : "News off." };
+	}
+
+	teamAction ({ action, team }) {
+		if (action === "close") {
+			this.detail = null;
+			this.emit("CONTROL_ACTION", { kind: "team", action: "close" });
+			return {};
+		}
+		const t = this.team(team);
+		if (action !== "open" || !t) throw userError("Unknown team.");
+		const choice = this.choice(t);
+		this.detail = { team: t.key, choice, until: this.now() + this.config.panelSeconds * 1000 };
+		this.emit("CONTROL_ACTION", { kind: "team", action: "open", team: t.key, standings: choice, seconds: this.config.panelSeconds });
+		return { message: `${t.name} on the mirror for ${this.config.panelSeconds} s.` };
+	}
+
+	setStandings ({ team, choice }) {
+		const t = this.team(team);
+		if (!t || !Number.isInteger(choice) || choice < 0 || choice >= t.standings.length) throw userError("Unknown table.");
+		this.settings.standings[t.key] = choice;
+		this.persist();
+		if (this.detail && this.detail.team === t.key && this.detail.until > this.now()) { // switch the open panel live
+			this.detail.choice = choice;
+			this.emit("CONTROL_ACTION", { kind: "team", action: "open", team: t.key, standings: choice, keepTimer: true, seconds: Math.ceil((this.detail.until - this.now()) / 1000) });
+		}
+		return {};
+	}
+
+	screen ({ action, value }) {
+		switch (action) {
+			case "monitor_on": this.emit("CONTROL_ACTION", { kind: "remote", action: "MONITORON" }); return { message: "Screen on." };
+			case "monitor_off": this.emit("CONTROL_ACTION", { kind: "remote", action: "MONITOROFF" }); return { message: "Screen off." };
+			case "brightness": {
+				if (!Number.isInteger(value) || value < this.config.brightnessMin || value > 100) throw userError("Bad brightness.");
+				this.brightness = value;
+				this.emit("CONTROL_ACTION", { kind: "remote", action: "BRIGHTNESS", value });
+				return {};
+			}
+			case "qr":
+				this.emit("CONTROL_ACTION", { kind: "qr", seconds: this.config.qrSeconds });
+				return { message: `QR code on the mirror for ${this.config.qrSeconds} s.` };
+			default: throw userError("Unknown screen action.");
+		}
+	}
+}
+
+/** Teams for the phone, from the sports config: key = ESPN id, standings = the tables the detail panel can show. */
+function teamsFrom (teams) {
+	return (teams || []).filter((t) => t && /^[0-9]{1,8}$/.test(String(t.id))).map((t) => ({
+		key: String(t.id),
+		name: String(t.name || t.id),
+		standings: Array.isArray(t.standings) && t.standings.length ? t.standings.map((s) => ({ label: String(s.label || s.league) })) : [{ label: "Standings" }]
+	}));
+}
+
+module.exports = { Controller, teamsFrom };

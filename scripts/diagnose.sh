@@ -33,6 +33,8 @@ probe "ESPN-soc" "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams
 probe "ESPN-fbb" "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/2027/segments/0/leagues/153490?view=mTeam"
 probe "NOAA" "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=8722979&date=today&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json&application=smart_mirror"
 probe "Nasdaq" "https://api.nasdaq.com/api/quote/UNH/info?assetclass=stocks"
+probe "Phone pg" "http://localhost:8080/control/api/state"
+[ -f "$REPO_DIR/data/settings.json" ] && echo "phone-page settings: $(tr -d '\n ' < "$REPO_DIR/data/settings.json" | cut -c1-200)"
 
 h "why each module is stale (last success / last error, from the module caches)"
 node - "$REPO_DIR" << 'JS' 2> /dev/null || echo "(node unavailable)"

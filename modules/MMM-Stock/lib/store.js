@@ -20,6 +20,22 @@ class StockStore {
 		if (this.cacheFile) {
 			try { this.state = { ...this.state, ...JSON.parse(fs.readFileSync(this.cacheFile, "utf8")), lastError: null }; } catch { /* no cache yet */ }
 		}
+		this.dropIfOtherSymbol();
+	}
+
+	/** A cached quote for a different ticker (the symbol was changed) must never be shown under the new one. */
+	dropIfOtherSymbol () {
+		const q = this.state.quote;
+		if (q && q.symbol !== this.config.symbol) this.state = { quote: null, lastSuccess: null, lastAttempt: null, lastError: null };
+	}
+
+	/** Switch ticker live (from the phone page). Returns true if it changed. */
+	setSymbol ({ symbol, name, assetClass }) {
+		if (!/^[A-Z]{1,5}(\.[A-Z]{1,2})?$/.test(String(symbol)) || symbol === this.config.symbol) return false;
+		this.config = { ...this.config, symbol, name: name || symbol, assetClass: assetClass || undefined };
+		this.dropIfOtherSymbol();
+		this.save();
+		return true;
 	}
 
 	save () {
@@ -43,7 +59,10 @@ class StockStore {
 		const s = this.state;
 		s.lastAttempt = now.toISOString();
 		try {
-			s.quote = await fetchQuote(this.config, { fetchImpl: this.fetchImpl, finnhubKey: this.finnhubKey, now });
+			const symbol = this.config.symbol;
+			const q = await fetchQuote(this.config, { fetchImpl: this.fetchImpl, finnhubKey: this.finnhubKey, now });
+			if (symbol !== this.config.symbol) return; // ticker changed while this request was in flight
+			s.quote = q;
 			s.lastSuccess = now.toISOString();
 			s.lastError = null;
 		} catch (e) {

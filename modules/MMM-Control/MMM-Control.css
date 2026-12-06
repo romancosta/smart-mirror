@@ -1,0 +1,5 @@
+/* QR code: the one filled block on the mirror, and only for a minute or two. */
+.control-qr { text-align: left; }
+.control-qr svg { display: block; }
+.control-qr-title { font-size: 26px; margin-top: 10px; letter-spacing: 0.06em; }
+.control-qr-url { font-size: 20px; }

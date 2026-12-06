@@ -1,0 +1,73 @@
+/* Phone-page settings: a small JSON file (gitignored) that only ever holds validated values.
+ * It is data, never code: nothing here can change config.js, CSS or anything that runs. Unknown or invalid
+ * fields are dropped on every load and save, so a hand-edited or corrupted file can't smuggle anything in. */
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+
+// <repo>/data/settings.json (this file is <repo>/modules/MMM-Control/lib/settings.js; MagicMirror links the module in).
+const DATA_DIR = path.resolve(__dirname, "..", "..", "..", "data");
+const DEFAULT_FILE = path.join(DATA_DIR, "settings.json");
+
+const SYMBOL_RE = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/; // UNH, AAPL, SPY, BRK.B
+const TEAM_KEY_RE = /^[0-9]{1,8}$/; // ESPN team id
+const MAX_FAVORITES = 6;
+const MAX_NAME = 80;
+
+/** "brk-b " → "BRK.B"; anything else that isn't a plausible US ticker → null. */
+function normalizeSymbol (s) {
+	if (typeof s !== "string") return null;
+	const t = s.trim().toUpperCase().replace(/-/g, ".");
+	return SYMBOL_RE.test(t) ? t : null;
+}
+
+function defaults () {
+	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false }, standings: {} };
+}
+
+const cleanText = (s) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, MAX_NAME) : null) || null;
+
+/** Always returns a complete, valid settings object built only from fields that pass validation. */
+function sanitize (raw) {
+	const out = defaults();
+	const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+	const st = r.stock && typeof r.stock === "object" ? r.stock : {};
+	const sym = normalizeSymbol(st.symbol);
+	if (sym) {
+		out.stock.symbol = sym;
+		out.stock.name = cleanText(st.name);
+		out.stock.assetClass = st.assetClass === "etf" || st.assetClass === "stocks" ? st.assetClass : null;
+	}
+	if (Array.isArray(st.favorites)) {
+		out.stock.favorites = [...new Set(st.favorites.map(normalizeSymbol).filter(Boolean))].slice(0, MAX_FAVORITES);
+	}
+	if (r.news && typeof r.news === "object") out.news.enabled = r.news.enabled === true;
+	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
+		for (const [k, v] of Object.entries(r.standings)) {
+			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;
+		}
+	}
+	return out;
+}
+
+function load (file = DEFAULT_FILE) {
+	try {
+		return sanitize(JSON.parse(fs.readFileSync(file, "utf8")));
+	} catch {
+		return defaults();
+	}
+}
+
+/** Atomic write (temp file + rename), owner-only permissions. Returns what was actually saved. */
+function save (settings, file = DEFAULT_FILE) {
+	const clean = sanitize(settings);
+	fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+	const tmp = `${file}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+	fs.writeFileSync(tmp, `${JSON.stringify(clean, null, 2)}\n`, { mode: 0o600 });
+	fs.renameSync(tmp, file);
+	return clean;
+}
+
+module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, normalizeSymbol, defaults, sanitize, load, save };

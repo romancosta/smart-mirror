@@ -1,0 +1,32 @@
+{
+ "data": {
+  "symbol": "SPY",
+  "companyName": "State Street SPDR S&P 500 ETF Trust",
+  "stockType": null,
+  "exchange": "PSE",
+  "isNasdaqListed": false,
+  "primaryData": {
+   "lastSalePrice": "$728.14",
+   "netChange": "-11.04",
+   "percentageChange": "-1.49%",
+   "deltaIndicator": "down",
+   "lastTradeTimestamp": "Dec 4, 2026",
+   "isRealTime": false,
+   "bidPrice": "N/A",
+   "askPrice": "N/A",
+   "bidSize": "N/A",
+   "askSize": "N/A",
+   "volume": "54,081,271.528702",
+   "currency": null
+  },
+  "secondaryData": null,
+  "marketStatus": "Closed",
+  "assetClass": "ETF"
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ }
+}

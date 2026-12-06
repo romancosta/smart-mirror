@@ -15,3 +15,6 @@ screenshots/*.tmp.png
 *.sha256
 __pycache__/
 *.pyc
+
+# Phone-page settings and its cookie-signing secret (MMM-Control)
+/data/
