@@ -1,0 +1,1 @@
+{ "name": "mmm-teamdetail", "version": "1.0.0", "private": true, "description": "Team detail panel (standings, last/next 5, headlines), opened from the phone page", "main": "MMM-TeamDetail.js", "license": "MIT" }

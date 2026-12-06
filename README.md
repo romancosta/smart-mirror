@@ -7,6 +7,7 @@ Pure black, white/grey text, clear centre for your reflection. Top-left: clock +
 |---|---|---|
 | Clock, current weather, 5-day forecast (33019) | NWS via MagicMirror's built-in `weathergov` provider | none |
 | Sports: Man Utd (all competitions), Heat, Canes, Dolphins | ESPN public API (`modules/MMM-TeamSchedule`) | none |
+| Team detail panel (from the phone): standings, last/next 5, headlines | ESPN public API (`modules/MMM-TeamDetail`) | none |
 | UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
 | Fantasy basketball: both scores, projected week finals, win probability | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
@@ -119,6 +120,8 @@ Soccer clubs print `league: "all"`, which includes the league, domestic cups and
 **Other tunables**, all in `config.js`: refresh intervals (`updateInterval`, `liveUpdateInterval`, `intervals`), the "stale" threshold (`staleAfter`), clock format, module positions, tide units and datum, weather options. The `SITE` block at the top holds latitude, longitude and time zone.
 
 **Fantasy league / team / schedule.** In `config.js`, the `MMM-Fantasy` block holds `leagueId`, `teamId`, the poll `windows` (ET; default weekdays 7 PM to 1 AM, weekends noon to 1 AM) and `updateInterval` (10 min). Outside the windows it keeps showing the last result and refreshes every 2 hours. The league ID is the number in your ESPN league URL; your team ID is in `https://fantasy.espn.com/basketball/team?leagueId=<id>&teamId=<id>`. To pick up a newer version of your model, change `FBGM_COMMIT` in `versions.env`, then run `~/smart-mirror/update.sh`.
+
+**Team detail panel:** how long it stays up is `panelSeconds` in the `MMM-Control` block; rows, game count, headline count/rotation are in the `MMM-TeamDetail` block. Each team's `standings` list (in `TEAMS`) sets which table(s) it shows; two or more give a toggle on the phone page.
 
 **Optional Finnhub key** (a third stock-price fallback; you almost certainly don't need it):
 

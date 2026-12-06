@@ -30,6 +30,7 @@ probe () { printf '%-9s %s\n' "$1" "$(curl -s -o /dev/null -m 20 -w '%{http_code
 probe "NWS" "https://api.weather.gov/points/26.007,-80.1219"
 probe "ESPN-sprt" "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/14/schedule"
 probe "ESPN-soc" "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/360/schedule"
+probe "ESPN-tbl" "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
 probe "ESPN-fbb" "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/2027/segments/0/leagues/153490?view=mTeam"
 probe "NOAA" "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=8722979&date=today&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json&application=smart_mirror"
 probe "Nasdaq" "https://api.nasdaq.com/api/quote/UNH/info?assetclass=stocks"
@@ -40,7 +41,7 @@ h "why each module is stale (last success / last error, from the module caches)"
 node - "$REPO_DIR" << 'JS' 2> /dev/null || echo "(node unavailable)"
 const fs = require("fs"), path = require("path");
 const repo = process.argv[2];
-for (const mod of ["MMM-TeamSchedule", "MMM-Stock", "MMM-Tides", "MMM-Fantasy"]) {
+for (const mod of ["MMM-TeamSchedule", "MMM-TeamDetail", "MMM-Stock", "MMM-Tides", "MMM-Fantasy"]) {
 	const dir = path.join(repo, "modules", mod, "cache");
 	let files = []; try { files = fs.readdirSync(dir); } catch { console.log(`${mod}: no cache yet (never completed a fetch)`); continue; }
 	for (const f of files) {

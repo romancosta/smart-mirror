@@ -140,6 +140,21 @@ const config = {
 			}
 		},
 		{
+			// Team detail panel, opened from the phone page: standings, last/next 5, rotating headlines (ESPN).
+			// Invisible until opened; while open it replaces the sports rows + fantasy block, then closes itself
+			// after MMM-Control's panelSeconds.
+			module: "MMM-TeamDetail",
+			position: "bottom_bar",
+			config: {
+				teams: TEAMS,
+				timeZone: SITE.timezone,
+				standingsRows: 7,
+				fixtureCount: 5,
+				newsCount: 6,
+				newsRotateSeconds: 8
+			}
+		},
+		{
 			// Last result + next game. ESPN ids verified in PHASE_0_NOTES.md. Teams: TEAMS at the top of this file.
 			module: "MMM-TeamSchedule",
 			position: "bottom_bar",
