@@ -1,0 +1,1 @@
+{ "name": "mmm-centernews", "version": "1.0.0", "private": true, "description": "Biggest stories from center-rated outlets, ranked by how many outlets cover them (toggled from the phone page)", "main": "MMM-CenterNews.js", "license": "MIT" }

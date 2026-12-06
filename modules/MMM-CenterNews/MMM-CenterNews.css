@@ -1,0 +1,8 @@
+/* Headlines in the upper middle: greyscale text, narrow column, so the reflection still reads around it. */
+.cnews { max-width: 860px; margin: 0 auto; text-align: left; }
+.cnews-title { font-size: 18px; letter-spacing: 0.14em; border-bottom: 1px solid #2a2a2a; margin-bottom: 10px; }
+.cnews-item { margin: 0 0 12px; }
+.cnews-headline { font-size: 26px; line-height: 1.25; color: var(--color-text-bright); }
+.cnews-item.sports .cnews-headline { color: var(--color-text); }
+.cnews-meta { font-size: 17px; letter-spacing: 0.04em; }
+.cnews-msg { font-size: 22px; }

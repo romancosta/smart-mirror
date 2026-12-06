@@ -5,7 +5,7 @@ Module.register("MMM-TeamDetail", {
 	defaults: {
 		teams: [], // same list as MMM-TeamSchedule (TEAMS in config.js), each with `standings` tables
 		timeZone: "America/New_York",
-		hideWhileOpen: ["MMM-TeamSchedule", "MMM-Fantasy"], // modules that step aside while the panel is up
+		hideWhileOpen: ["MMM-TeamSchedule", "MMM-Fantasy", "MMM-CenterNews"], // modules that step aside while the panel is up (keeps the middle clear)
 		standingsRows: 7, // table rows shown, centred on your team
 		fixtureCount: 5, // last N results and next N games
 		newsCount: 6, // headlines in the carousel

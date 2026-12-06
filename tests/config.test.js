@@ -20,6 +20,7 @@ test("no module sits in the reflection zone and positions are valid", () => {
 	for (const m of config.modules) {
 		if (!m.position) continue;
 		assert.ok(VALID.has(m.position), `${m.module}: invalid position ${m.position}`);
+		if (m.module === "MMM-CenterNews") { assert.equal(m.position, "upper_third"); continue; } // the one allowed exception (off by default)
 		assert.ok(!MIDDLE.has(m.position), `${m.module} is in the reflection zone (${m.position})`);
 	}
 });

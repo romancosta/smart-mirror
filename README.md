@@ -8,6 +8,7 @@ Pure black, white/grey text, clear centre for your reflection. Top-left: clock +
 | Clock, current weather, 5-day forecast (33019) | NWS via MagicMirror's built-in `weathergov` provider | none |
 | Sports: Man Utd (all competitions), Heat, Canes, Dolphins | ESPN public API (`modules/MMM-TeamSchedule`) | none |
 | Team detail panel (from the phone): standings, last/next 5, headlines | ESPN public API (`modules/MMM-TeamDetail`) | none |
+| Top stories (off by default; phone toggle), ranked by how many center-rated outlets cover them | BBC, WSJ, CS Monitor, UPI, NewsNation, The Hill, CBS Miami, NBC 6, CBS/Yahoo Sports (RSS; `modules/MMM-CenterNews`) | none |
 | UNH price / change / market status | Nasdaq → Yahoo → Finnhub (`modules/MMM-Stock`) | none (Finnhub optional) |
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
 | Fantasy basketball: both scores, projected week finals, win probability | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
@@ -122,6 +123,8 @@ Soccer clubs print `league: "all"`, which includes the league, domestic cups and
 **Fantasy league / team / schedule.** In `config.js`, the `MMM-Fantasy` block holds `leagueId`, `teamId`, the poll `windows` (ET; default weekdays 7 PM to 1 AM, weekends noon to 1 AM) and `updateInterval` (10 min). Outside the windows it keeps showing the last result and refreshes every 2 hours. The league ID is the number in your ESPN league URL; your team ID is in `https://fantasy.espn.com/basketball/team?leagueId=<id>&teamId=<id>`. To pick up a newer version of your model, change `FBGM_COMMIT` in `versions.env`, then run `~/smart-mirror/update.sh`.
 
 **Team detail panel:** how long it stays up is `panelSeconds` in the `MMM-Control` block; rows, game count, headline count/rotation are in the `MMM-TeamDetail` block. Each team's `standings` list (in `TEAMS`) sets which table(s) it shows; two or more give a toggle on the phone page.
+
+**News sources:** the `feeds` list in the `MMM-CenterNews` block (order = whose headline is preferred), plus `count`, `maxSports`, `localSlots`, `maxAgeHours`. See `PHASE_10_NOTES.md` for why each outlet was picked.
 
 **Optional Finnhub key** (a third stock-price fallback; you almost certainly don't need it):
 
@@ -382,7 +385,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_4_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_10_NOTES.md`.
 
 ## Not built yet (future phases)
 

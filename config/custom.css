@@ -13,8 +13,12 @@
 
 html, body { background: #000 !important; cursor: none !important; }
 
-/* Nothing in the reflection zone: hard-hide the middle regions even if a module is misconfigured. */
-.region.upper.third, .region.middle.center, .region.lower.third { display: none !important; }
+/* Nothing in the reflection zone: hard-hide the middle regions even if a module is misconfigured.
+ * Single exception: the news widget (MMM-CenterNews) in the upper third, which is off unless switched on from the phone. */
+.region.middle.center, .region.lower.third { display: none !important; }
+.region.upper.third .module:not(.MMM-CenterNews) { display: none !important; }
+/* Hang the news from the 33% line (MM centres regions on it, which would overlap the weather column). */
+.region.upper.third { transform: none; top: 33%; }
 
 /* Kill any colored accents (weather icons/precip are colored in some themes). */
 .module * { background-color: transparent !important; }

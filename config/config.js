@@ -140,6 +140,38 @@ const config = {
 			}
 		},
 		{
+			// Top stories, OFF by default: switch on/off from the phone page. The one module allowed in the middle.
+			// Center-rated outlets (AllSides ratings; see PHASE_10_NOTES.md), ranked by how many of them cover a story.
+			// News (world, national, local) always comes before sports. rankOnly = counted, never shown.
+			module: "MMM-CenterNews",
+			position: "upper_third",
+			config: {
+				count: 6,
+				maxSports: 2,
+				localSlots: 1, // keep room for the top South Florida story
+				maxAgeHours: 24,
+				updateInterval: 15 * 60 * 1000, // only while switched on
+				timeZone: SITE.timezone,
+				// Order = preference for whose headline is shown when several outlets cover a story.
+				feeds: [
+					{ name: "BBC", url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
+					{ name: "BBC", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+					{ name: "WSJ", url: "https://feeds.content.dowjones.io/public/rss/RSSUSnews" },
+					{ name: "WSJ", url: "https://feeds.content.dowjones.io/public/rss/RSSWorldNews" },
+					{ name: "CS Monitor", url: "https://rss.csmonitor.com/feeds/usa" },
+					{ name: "CS Monitor", url: "https://rss.csmonitor.com/feeds/world" },
+					{ name: "UPI", url: "https://rss.upi.com/news/top_news.rss" },
+					{ name: "NewsNation", url: "https://www.newsnationnow.com/feed/" },
+					{ name: "The Hill", url: "https://thehill.com/homenews/feed/" },
+					{ name: "CBS Miami", url: "https://www.cbsnews.com/miami/latest/rss/main", local: true, onlyCategories: ["Local News"] },
+					{ name: "NBC 6", url: "https://www.nbcmiami.com/news/local/feed/", local: true },
+					{ name: "CBS Sports", url: "https://www.cbssports.com/rss/headlines/", sports: true },
+					{ name: "Yahoo Sports", url: "https://sports.yahoo.com/rss/", sports: true },
+					{ name: "AllSides", url: "https://www.allsides.com/rss/news", rankOnly: true } // left/center/right roundups
+				]
+			}
+		},
+		{
 			// Team detail panel, opened from the phone page: standings, last/next 5, rotating headlines (ESPN).
 			// Invisible until opened; while open it replaces the sports rows + fantasy block, then closes itself
 			// after MMM-Control's panelSeconds.

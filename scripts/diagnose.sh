@@ -34,6 +34,8 @@ probe "ESPN-tbl" "https://site.api.espn.com/apis/v2/sports/basketball/nba/standi
 probe "ESPN-fbb" "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/2027/segments/0/leagues/153490?view=mTeam"
 probe "NOAA" "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=8722979&date=today&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json&application=smart_mirror"
 probe "Nasdaq" "https://api.nasdaq.com/api/quote/UNH/info?assetclass=stocks"
+probe "News-BBC" "https://feeds.bbci.co.uk/news/world/rss.xml"
+probe "News-NBC6" "https://www.nbcmiami.com/news/local/feed/"
 probe "Phone pg" "http://localhost:8080/control/api/state"
 [ -f "$REPO_DIR/data/settings.json" ] && echo "phone-page settings: $(tr -d '\n ' < "$REPO_DIR/data/settings.json" | cut -c1-200)"
 
@@ -41,7 +43,7 @@ h "why each module is stale (last success / last error, from the module caches)"
 node - "$REPO_DIR" << 'JS' 2> /dev/null || echo "(node unavailable)"
 const fs = require("fs"), path = require("path");
 const repo = process.argv[2];
-for (const mod of ["MMM-TeamSchedule", "MMM-TeamDetail", "MMM-Stock", "MMM-Tides", "MMM-Fantasy"]) {
+for (const mod of ["MMM-TeamSchedule", "MMM-TeamDetail", "MMM-Stock", "MMM-Tides", "MMM-Fantasy", "MMM-CenterNews"]) {
 	const dir = path.join(repo, "modules", mod, "cache");
 	let files = []; try { files = fs.readdirSync(dir); } catch { console.log(`${mod}: no cache yet (never completed a fetch)`); continue; }
 	for (const f of files) {
