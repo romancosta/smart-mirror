@@ -3,7 +3,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { parseFeed } = require("./rss");
+const { parseFeed, parseEspnNews } = require("./rss");
 const { prepare } = require("./feeds");
 const { cluster, pick, wordsRe } = require("./rank");
 
@@ -24,7 +24,8 @@ class NewsStore {
 		for (const t of config.hideTopics || []) {
 			try { this.topics.push({ name: t.name, re: new RegExp(t.pattern, "iu"), unlessSources: t.unlessSources, newsOnly: t.newsOnly === true }); } catch (e) { this.log.warn(`[MMM-CenterNews] hideTopics "${t.name}" ignored: ${e.message}`); }
 		}
-		this.sportsRe = wordsRe(config.sportsInterests);
+		this.teamRe = wordsRe(config.followedTeams);
+		this.sportsRe = wordsRe([...(config.followedTeams || []), ...(config.sportsInterests || [])]);
 		this.hideRe = null;
 	}
 
@@ -55,7 +56,8 @@ class NewsStore {
 		const results = await Promise.allSettled(this.config.feeds.map(async (f) => {
 			const res = await this.fetchImpl(f.url, { headers: { "User-Agent": this.config.userAgent, Accept: "application/rss+xml, application/xml, text/xml, */*" }, signal: AbortSignal.timeout(this.config.requestTimeout) });
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
-			const items = parseFeed((await res.text()).slice(0, MAX_BYTES), { timeZone: this.config.timeZone });
+			const text = (await res.text()).slice(0, MAX_BYTES);
+			const items = f.format === "espn" ? parseEspnNews(JSON.parse(text)) : parseFeed(text, { timeZone: this.config.timeZone });
 			if (!items.length) throw new Error("no items");
 			return items;
 		}));
@@ -92,13 +94,13 @@ class NewsStore {
 			const items = st.items.map((x) => ({ ...x, date: x.date ? new Date(x.date) : null }));
 			all.push(...prepare(items, f, { now, maxAgeHours: f.maxAgeHours || c.maxAgeHours }));
 		}
-		const stories = pick(cluster(all), { now, count: c.count, maxSports: c.maxSports, localSlots: c.localSlots, maxLocal: c.maxLocal, preference: c.feeds.filter((f) => !f.rankOnly).map((f) => f.name), hideRe: this.hideRe, topics: this.topics, sportsRe: this.sportsRe });
+		const stories = pick(cluster(all, { teamRe: this.teamRe }), { now, count: c.count, maxSports: c.maxSports, localSlots: c.localSlots, maxLocal: c.maxLocal, preference: c.feeds.filter((f) => !f.rankOnly).map((f) => f.name), hideRe: this.hideRe, topics: this.topics, sportsRe: this.sportsRe, teamRe: this.teamRe, teamMinSources: c.teamMinSources, teamSlots: c.teamSlots });
 		const loaded = Boolean(this.state.lastAttempt);
 		return {
 			loaded,
 			stale: loaded && (!newest || now - newest > c.staleAfter || ok < c.feeds.length / 2),
 			message: !stories.length ? (loaded ? "No headlines right now" : "Loading headlines…") : null,
-			stories: stories.map((s) => ({ headline: s.headline, source: s.source, sources: s.sources, sports: s.sports, local: s.local }))
+			stories: stories.map((s) => ({ headline: s.headline, source: s.source, sources: s.sources, sports: s.sports, local: s.local, team: s.team }))
 		};
 	}
 }

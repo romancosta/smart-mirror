@@ -51,6 +51,7 @@ module.exports = NodeHelper.create({
 			config: this.cfg,
 			defaultSymbol: (stock && stock.config && stock.config.symbol) || "UNH",
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
+			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
 			fetchQuote: ({ symbol }) => fetchQuote({ symbol, sources: this.cfg.stockSources, requestTimeout: this.cfg.requestTimeout }, { finnhubKey: env.FINNHUB_API_KEY || "" }),
 			emit: (n, p) => this.sendSocketNotification(n, p),
 			log: Log

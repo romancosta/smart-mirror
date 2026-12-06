@@ -126,6 +126,10 @@ Soccer clubs print `league: "all"`, which includes the league, domestic cups and
 
 **News sources:** the `feeds` list in the `MMM-CenterNews` block (order = whose headline is preferred), plus `count`, `maxSports`, `localSlots`, `maxAgeHours`. See `PHASE_10_NOTES.md` for why each outlet was picked.
 
+**Fantasy matchup panel:** on the phone page, Teams → "Fantasy matchup" shows today's games for both sides (status, points) for `panelSeconds`. The records next to the names come from ESPN. See `PHASE_12_NOTES.md`.
+
+**Your teams in the news:** `followedTeams` in the `MMM-CenterNews` block. A story about them that 2+ outlets cover leads the sports section.
+
 **News filters:** on the phone page, "Hide stories mentioning" takes any word or name. Story types to skip (`hideTopics`: election chatter, routine crime/accidents) and the sports you follow (`sportsInterests`) are in the same `MMM-CenterNews` block. See `PHASE_11_NOTES.md`.
 
 **Optional Finnhub key** (a third stock-price fallback; you almost certainly don't need it):
@@ -387,7 +391,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_11_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_12_NOTES.md`.
 
 ## Not built yet (future phases)
 

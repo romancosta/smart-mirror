@@ -41,6 +41,8 @@ Module.register("MMM-Control", {
 			this.sendNotification("REMOTE_ACTION", a.value === undefined ? { action: a.action } : { action: a.action, value: a.value });
 		} else if (a.kind === "team") {
 			this.sendNotification(a.action === "open" ? "TEAM_DETAIL_OPEN" : "TEAM_DETAIL_CLOSE", a);
+		} else if (a.kind === "fantasy") {
+			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
 		} else if (a.kind === "qr" && this.qr) {
 			this.show(600, () => {}, { lockString: "control-qr" });
 			clearTimeout(this.qrTimer);

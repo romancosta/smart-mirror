@@ -17,6 +17,49 @@ import os
 import sys
 
 
+def record(lg, tid):
+    """Season record from ESPN's mTeam view: {"wins": 6, "losses": 0, "ties": 0}."""
+    r = (lg.teams.get(tid) or {}).get("record", {}).get("overall", {})
+    return {k: int(r.get(k) or 0) for k in ("wins", "losses", "ties")}
+
+
+def today_games(lg, tid):
+    """(points today, [players with an NBA game today]) for one fantasy team. IR players are left out.
+    Points come from ESPN's box score for today's scoring period (statSourceId 0 = actual); None = not started."""
+    from fbgm.config import BENCH, IR
+    from fbgm import espn
+    sp = lg.date_sp.get(lg.today)
+    pts = {}
+    for m in lg.matchup_rows():
+        for side in ("home", "away"):
+            s = m.get(side) or {}
+            if s.get("teamId") != tid:
+                continue
+            for e in (s.get("rosterForCurrentScoringPeriod") or {}).get("entries", []):
+                for st in e.get("playerPoolEntry", {}).get("player", {}).get("stats", []):
+                    if st.get("scoringPeriodId") == sp and st.get("statSourceId") == 0:
+                        pts[e["playerId"]] = st.get("appliedTotal")
+    home = {}  # pro team id -> plays at home today (pro schedule is already cached by fbgm)
+    for t in espn.pro_schedule():
+        for g in (t.get("proGamesByScoringPeriod") or {}).get(str(sp), []):
+            home[t["id"]] = g.get("homeProTeamId") == t["id"]
+    games = []
+    for pl in lg.roster(tid):
+        start = lg.game_start(pl, lg.today)
+        if start is None or pl.lineup_slot == IR:
+            continue
+        opp = lg.opponent.get((pl.pro_team, lg.today))
+        games.append({
+            "name": pl.name, "proTeamId": pl.pro_team, "oppProTeamId": opp,
+            "team": lg.pro_abbrev.get(pl.pro_team, ""), "opp": lg.pro_abbrev.get(opp, ""),
+            "home": home.get(pl.pro_team), "start": start.isoformat(),
+            "bench": pl.lineup_slot == BENCH, "injury": pl.injury, "pts": pts.get(pl.id),
+        })
+    games.sort(key=lambda g: (g["bench"], g["start"], g["name"]))
+    today_pts = lg.points_so_far(tid).get(sp)
+    return (round(today_pts, 1) if today_pts is not None else None), games
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--fbgm-dir", required=True)
@@ -71,6 +114,13 @@ def main(argv=None):
             "margin": round(sides["me"]["projTotal"] - sides["opp"]["projTotal"], 1),
             "winProb": round(lg.win_probability(me, opp), 3) if a.win_prob else None,
         }
+        # Extras for the mirror's matchup panel. Optional: if fbgm's internals change, the score above still works.
+        try:
+            for key, tid in (("me", me), ("opp", opp)):
+                out[key]["record"] = record(lg, tid)
+                out[key]["todayPoints"], out[key]["games"] = today_games(lg, tid)
+        except Exception as exc:  # noqa: BLE001
+            print(f"matchup panel extras unavailable: {type(exc).__name__}: {exc}", file=sys.stderr)
         print(json.dumps(out))
         return 0
     except Exception as exc:  # noqa: BLE001 - one JSON error line for the node side; trace on stderr

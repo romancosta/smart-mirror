@@ -10,6 +10,7 @@ module.exports = NodeHelper.create({
 	},
 
 	socketNotificationReceived (notification, payload) {
+		if (notification === "FANTASY_DETAIL") return this.detail(payload);
 		if (notification !== "FANTASY_INIT") return;
 		const { identifier, config } = payload;
 		if (this.instances[identifier]) return this.push(identifier);
@@ -28,6 +29,25 @@ module.exports = NodeHelper.create({
 		};
 		tick();
 		setInterval(tick, 30 * 1000); // cheap: decides whether a poll is due, and keeps "stale" current
+	},
+
+	/** Matchup panel opened/closed on the mirror: fresh scores if the last run is old, live game status every minute. */
+	detail ({ identifier, open, config }) {
+		const store = this.instances[identifier];
+		if (!store) return;
+		clearInterval(this.boardTimers && this.boardTimers[identifier]);
+		this.boardTimers = this.boardTimers || {};
+		if (!open) return;
+		const tick = async () => {
+			await store.refreshBoard(new Date());
+			this.push(identifier);
+		};
+		const s = store.state;
+		if (!store.running && (!s.lastSuccess || Date.now() - new Date(s.lastSuccess) > config.detailRefreshAfter)) {
+			store.refresh(new Date()).then(() => tick()).catch((e) => Log.error(`[MMM-Fantasy] ${e.stack || e}`));
+		}
+		tick();
+		this.boardTimers[identifier] = setInterval(tick, config.boardInterval);
 	},
 
 	push (identifier) {

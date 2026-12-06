@@ -1,0 +1,504 @@
+{
+ "articles": [
+  {
+   "type": "HeadlineNews",
+   "headline": "Pochettino blames rushed warm-up after protests for Yoro injury, calls for PL review",
+   "published": "2026-12-06T15:49:49Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50702448/man-united-leny-yoro-injury-pochettino-protests"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Man United co-chair Avram Glazer 'doesn't blame' fans for frustration",
+   "published": "2026-12-06T15:43:29Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50701641/man-united-glazers-avram-glazer-protests-ratcliffe"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Wayne Rooney finds out about Manchester United on I'm A Celebrity",
+   "published": "2026-12-06T01:20:04Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50697413/wayne-rooney-manchester-united-im-celebrity"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Man United claim much-needed win after fan protests",
+   "published": "2026-12-06T00:43:27Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50697379/man-united-claim-much-needed-win-fan-protests"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Will Man United face punishment from the Premier League after fan protest?",
+   "published": "2026-12-05T23:11:59Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50696623/will-man-united-face-punishment-premier-league-fan-protest"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Pochettino: I want to be the bridge between Man United and the fans",
+   "published": "2026-12-05T22:23:05Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50696088/want-bridge-man-united-fans"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Pochettino seeks 'bridge' with Man United fans after day of protests, 1st win",
+   "published": "2026-12-05T22:15:19Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50694959/man-united-fan-protests-mauricio-pochettino-coventry"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Man United stormed past Coventry, but one win won't stop fan protests",
+   "published": "2026-12-05T20:22:57Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50693899/man-united-coventry-premier-league-fan-protests-carrington"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "1 arrest, 2 police officers injured after Man United fans block team bus",
+   "published": "2026-12-05T20:17:08Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50691496/man-united-carrington-protest-coventry-premier-league"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Burley has sympathy for protesting Manchester United fans",
+   "published": "2026-12-05T20:01:52Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50694331/burley-sympathy-protesting-manchester-united-fans"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Nicol: Man Utd proved what they're capable of in Coventry win",
+   "published": "2026-12-05T19:07:28Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50693947/man-utd-proved-capable-coventry-win"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "How Man United fans delayed game vs. Coventry and why they are protesting",
+   "published": "2026-12-05T18:57:28Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50692410/man-united-fan-protests-glazers-coventry-premier-league"
+    }
+   }
+  },
+  {
+   "type": "Recap",
+   "headline": "Man United record much-needed win over Coventry after day of fan protests",
+   "published": "2026-12-05T20:45:42Z",
+   "links": {
+    "web": {
+     "href": "http://www.espn.com/soccer/report/_/gameId/401879210"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Premier League recap: Man United earn crucial win after fan protests",
+   "published": "2026-12-05T18:38:45Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50677506/premier-league-live-updates-chelsea-liverpool-manchester-united"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Mauricio Pochettino asks Man United protestor for unity as talk posted online",
+   "published": "2026-12-05T17:19:16Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50692902/mauricio-pochettino-man-united"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Bruno Fernandes apologises to Coventry after kickoff delayed in Man United game",
+   "published": "2026-12-05T16:34:53Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50692643/bruno-fernandes-man-united-coventry"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Nicol: Fan protests will only hurt Manchester United",
+   "published": "2026-12-05T14:55:23Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50692095/fan-protests-only-hurt-manchester-united"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Transfer rumors, news: Leverkusen's Tillman linked with Premier League move",
+   "published": "2026-12-04T21:50:33Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50682709/transfer-rumors-news-premier-league-united-city-arsenal-paz"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Mauricio Pochettino warns Bruno Fernandes to watch his 'manners' with referees",
+   "published": "2026-12-04T15:46:05Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50684750/bruno-fernandes-man-united-mauricio-pochettino"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Pochettino says he doesn't have 'magic touch' to turn Man United around",
+   "published": "2026-12-04T14:51:32Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50684410/pochettino-no-magic-touch-turn-manchester-united-around"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Man United transfer targets assessed: Who could help avoid Premier League relegation?",
+   "published": "2026-12-04T12:10:57Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50673819/manchester-united-premier-league-relegation-transfers-january"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Meet Wimborne Town: The seventh-tier club dreaming of Man United in the FA Cup",
+   "published": "2026-12-04T08:57:52Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50675444/wimborne-town-fa-cup-bradford-man-united"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Premier League distance data: Does running equal winning?",
+   "published": "2026-12-04T08:34:38Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50669348/premier-league-distance-data-sprinting-running-teams-ranked"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Mauricio Pochettino: Man United players getting 'microdoses' of preseason training",
+   "published": "2026-12-03T13:44:00Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50674792/mauricio-pochettino-man-united-premier-league-relegation"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Carlos Tevez reveals Real Madrid agreement, says Sir Alex Ferguson 'lied to my face'",
+   "published": "2026-12-03T12:03:01Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50674158/carlos-tevez-alex-ferguson-manchester-united-real-madrid"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Mauricio Pochettino accepts 'reality' as poor start continues at Man United",
+   "published": "2026-12-03T11:58:36Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50674092/mauricio-pochettino-manchester-united-premier-league"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "'Baffling' for Pochettino to bench Mbeumo, Cunha at Man United - Gary Neville",
+   "published": "2026-12-03T10:04:43Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50673681/gary-neville-mauricio-pochettino-bryan-mbeumo-matheus-cunha-man-united"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Luke Shaw: Man United players must 'look at themselves in the mirror'",
+   "published": "2026-12-03T00:22:21Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50669078/luke-shaw-man-united-newcastle-players"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Manchester United are in free fall, and Mauricio Pochettino has no answers",
+   "published": "2026-12-03T00:14:33Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50668931/manchester-united-pochettino-crisis-premier-league"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Liverpool, Chelsea win late; Man United lose again: Premier League reaction",
+   "published": "2026-12-03T08:51:11Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50666720/premier-league-reaction-results-man-united-lose"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Burley: Man United are in a relegation battle after defeat vs. Newcastle",
+   "published": "2026-12-02T23:13:54Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50668402/man-united-relegation-battle-defeat-vs-newcastle"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Pochettino targets signings after making worst Man United start in 105 years",
+   "published": "2026-12-03T04:44:37Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50668339/mauricio-pochettino-man-united-transfers-january-newcastle"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Transfer rumors, news: Man United eye move for Lazio's Oliver Provstgaard",
+   "published": "2026-12-02T23:03:05Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50661558/transfer-rumors-news-bayern-munich-liverpool-rio-ngumoha"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Newcastle 2-1 Man United: Pochettino's side slump to third straight Premier League defeat - as it happened",
+   "published": "2026-12-02T22:53:44Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50665634/newcastle-man-united-live-premier-league-updates"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Premier League recap: Man United lose to Newcastle, winless in 11 league matches",
+   "published": "2026-12-02T23:02:17Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50614643/premier-league-live-updates-newcastle-united-manchester-united"
+    }
+   }
+  },
+  {
+   "type": "Recap",
+   "headline": "Pochettino makes worst Man United start in 105 years after loss at Newcastle",
+   "published": "2026-12-02T22:49:21Z",
+   "links": {
+    "web": {
+     "href": "http://www.espn.com/soccer/report/_/gameId/401879217"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Leny Yoro red card against Liverpool was correct - Key Match Incidents panel",
+   "published": "2026-12-02T11:45:29Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50663028/leny-yoro-man-united-red-card-liverpool-kmi-refereeing"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Man United loanee Chido Obi dropped by rock-bottom team for shunning 'rules'",
+   "published": "2026-12-02T17:43:04Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50662672/chido-obu-man-united-willem-ii"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Squad market value: Manchester United are Europe's most underperforming team",
+   "published": "2026-12-02T09:30:00Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50661820/transfer-squad-market-value-manchester-united-worst-europe"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "January transfer window preview: What do Europe's big clubs need?",
+   "published": "2026-12-02T09:12:07Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50643074/transfer-window-january-man-united-arsenal-barcelona"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Relegation scraps are every player's nightmare -- and Man United are living it",
+   "published": "2026-12-02T14:13:28Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50656787/manchester-united-relegation-premier-league"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Watching Brentford's Ouattara at Old Trafford, did Mbeumo regret his United move?",
+   "published": "2026-12-02T18:17:53Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/espn/story/_/id/50661110/dango-ouattara-bryan-mbeumo-brentford-manchester-united"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Transfer rumors, news: Manchester United eye move for Mahamadou Nagida",
+   "published": "2026-12-01T23:58:21Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50651521/transfer-rumors-news-liverpool-man-united-milan-fernandes-van-dijk"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Moreno & Nicol see no evidence of Manchester United recovering",
+   "published": "2026-12-01T22:44:19Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50657509/moreno-nicol-see-no-evidence-manchester-united-recovering"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Arsenal to face disrupted Brentford, Callum Wilson out after Man United brace",
+   "published": "2026-12-01T15:21:37Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50654126/callum-wilson-brentford-arsenal-injury"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Luke Littler: I'd swap world titles for Man United Premier League survival",
+   "published": "2026-12-01T14:25:17Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/darts/story/_/id/50653824/luke-littler-man-united-premier-league"
+    }
+   }
+  },
+  {
+   "type": "Media",
+   "headline": "Ogden: Wilcox's departure a step in the right direction for Man United",
+   "published": "2026-12-01T14:19:23Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50653819/wilcox-departure-step-right-direction-man-united"
+    }
+   }
+  },
+  {
+   "type": "Story",
+   "headline": "Premier League 2026-27 kits: Ranking every jersey released",
+   "published": "2026-12-01T14:10:45Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/49163915/premier-league-202627-kits-ranking-every-jersey-released-arsenal-chelsea-liverpool-man-city-man-united-tottenham"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Jason Wilcox leaves Man United director of football role",
+   "published": "2026-12-01T16:45:37Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50653029/jason-wilcox-man-united-director-football"
+    }
+   }
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Espanyol's Roberto Fern\u00e1ndez among Man United options in January - sources",
+   "published": "2026-12-01T11:53:56Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50652653/man-united-roberto-fernandez-january-transfer-window"
+    }
+   }
+  }
+ ]
+}

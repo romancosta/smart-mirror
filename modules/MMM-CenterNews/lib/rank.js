@@ -19,7 +19,7 @@ function stem (w) {
 }
 
 function tokens (title) {
-	const norm = title.toLowerCase().replace(/[’'`]s\b/g, "").replace(/[’'`]/g, "").replace(/(\w)-(\w)/g, "$1$2").replace(/u\.s\./g, "usa");
+	const norm = title.toLowerCase().replace(/[’'`]s\b/g, "").replace(/[’'`]/g, "").replace(/(\w)-(\w)/g, "$1$2").replace(/u\.s\./g, "usa").replace(/\bman(?:chester)?\s+(?:utd|united)\b/g, "manunited");
 	const out = new Set();
 	for (const w of norm.split(/[^a-z0-9]+/)) {
 		if (!w || STOP.has(w)) continue;
@@ -31,12 +31,15 @@ function tokens (title) {
 
 /**
  * @param {object[]} items  [{title, link, date, source, sports, local, rankOnly}]
- * @param {object} [opts]   {threshold=0.5, minShared=2, commonFraction=0.08}
+ * @param {object} [opts]   {threshold=0.5, minShared=2, minRare=2, commonFraction=0.06, teamRe, teamThreshold=0.3}
+ *   Two sports headlines that both name a followed team (teamRe) join at the looser teamThreshold: a team's big day
+ *   ("fans block the bus", "kick-off delayed by protest", "win after fan protests") is told in very different words.
  * @returns {object[]} clusters [{items, sources: Set}]
  */
 function cluster (items, opts = {}) {
-	const { threshold = 0.5, minShared = 2, minRare = 2, commonFraction = 0.06 } = opts;
+	const { threshold = 0.5, minShared = 2, minRare = 2, commonFraction = 0.06, teamRe = null, teamThreshold = 0.3 } = opts;
 	const toks = items.map((i) => tokens(i.title));
+	const teamHit = items.map((i) => Boolean(teamRe && i.sports && teamRe.test(i.title)));
 	const df = new Map();
 	for (const t of toks) for (const w of t) df.set(w, (df.get(w) || 0) + 1);
 	const n = items.length || 1;
@@ -53,7 +56,7 @@ function cluster (items, opts = {}) {
 			const rare = shared.filter((w) => !common(w));
 			if (shared.length < minShared || rare.length < minRare) continue;
 			const sim = weight(shared) / Math.min(W[i], W[j]);
-			if (sim >= threshold) parent[find(j)] = find(i);
+			if (sim >= (teamHit[i] && teamHit[j] ? teamThreshold : threshold)) parent[find(j)] = find(i);
 		}
 	}
 	const groups = new Map();
@@ -97,7 +100,9 @@ function filtered (c, sports, { hideRe, topics = [], sportsRe }) {
  * the top South Florida story if none made the list on its own.
  * @param {object[]} clusters  from cluster()
  * @param {object} o           {now, count=6, maxSports=2, localSlots=1, maxLocal=2, preference: source names, best first,
- *                             hideRe, topics: [{re, unlessSources}], sportsRe}  (see filtered())
+ *                             hideRe, topics: [{re, unlessSources}], sportsRe}  (see filtered()),
+ *                             teamRe, teamMinSources=2, teamSlots=1: up to teamSlots sports stories about your teams,
+ *                             covered by teamMinSources+ outlets, lead the sports section (a big Man Utd story beats a bowl schedule)
  */
 function pick (clusters, o) {
 	const { now = new Date(), count = 6, maxSports = 2, localSlots = 1, maxLocal = 2, preference = [] } = o;
@@ -121,13 +126,15 @@ function pick (clusters, o) {
 			sources: c.sources.size,
 			sourceNames: [...c.sources],
 			sports: sportsVotes * 2 > c.items.length,
+			team: Boolean(o.teamRe && sportsVotes * 2 > c.items.length && c.items.some((i) => o.teamRe.test(i.title)) && c.sources.size >= (o.teamMinSources || 2)),
 			local: c.items.every((i) => i.local),
 			newest: new Date(newest).toISOString(),
 			score: c.sources.size + 1 / (1 + ageH / 6) // coverage dominates; freshness breaks ties
 		};
 	}).filter(Boolean).sort((a, b) => b.score - a.score);
 
-	const sports = stories.filter((s) => s.sports).slice(0, maxSports);
+	const lead = stories.filter((s) => s.sports && s.team).slice(0, o.teamSlots ?? 1); // your team's big story first
+	const sports = [...lead, ...stories.filter((s) => s.sports && !lead.includes(s))].slice(0, maxSports);
 	const newsCount = Math.max(0, count - sports.length);
 	const news = [];
 	for (const s of stories) {

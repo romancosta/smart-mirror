@@ -16,12 +16,12 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbol, teams = [], fantasy = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fantasy, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
-		this.detail = null; // {team, choice, until}
+		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
 	}
 
@@ -47,7 +47,8 @@ class Controller {
 			stock: { symbol: this.symbol(), name: s.stock.symbol ? s.stock.name : null, favorites: s.stock.favorites, isDefault: !s.stock.symbol, defaultSymbol: this.defaultSymbol },
 			news: { enabled: s.news.enabled, hide: s.news.hide },
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
-			detail: open ? { team: open.team } : null,
+			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
+			fantasy: this.fantasy,
 			brightness: this.brightness
 		};
 	}
@@ -63,6 +64,7 @@ class Controller {
 			favorite: (b) => this.favorite(b),
 			news: (b) => this.setNews(b),
 			team: (b) => this.teamAction(b),
+			fantasy: (b) => this.fantasyAction(b),
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b)
 		};
@@ -120,9 +122,23 @@ class Controller {
 		return { message: enabled ? "News on." : "News off." };
 	}
 
+	/** Fantasy matchup panel (MMM-Fantasy): same band and timer as the team panel; opening one closes the other. */
+	fantasyAction ({ action }) {
+		if (!this.fantasy) throw userError("Fantasy isn't set up on this mirror.", 404);
+		if (action === "close") {
+			if (this.detail && this.detail.fantasy) this.detail = null;
+			this.emit("CONTROL_ACTION", { kind: "fantasy", action: "close" });
+			return {};
+		}
+		if (action !== "open") throw userError("Bad value.");
+		this.detail = { fantasy: true, until: this.now() + this.config.panelSeconds * 1000 };
+		this.emit("CONTROL_ACTION", { kind: "fantasy", action: "open", seconds: this.config.panelSeconds });
+		return { message: `Fantasy matchup on the mirror for ${this.config.panelSeconds} s.` };
+	}
+
 	teamAction ({ action, team }) {
 		if (action === "close") {
-			this.detail = null;
+			if (this.detail && !this.detail.fantasy) this.detail = null;
 			this.emit("CONTROL_ACTION", { kind: "team", action: "close" });
 			return {};
 		}

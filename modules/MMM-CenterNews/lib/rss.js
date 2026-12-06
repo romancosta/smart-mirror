@@ -75,4 +75,19 @@ function parseFeed (xml, { timeZone } = {}) {
 	}).filter((i) => i.title);
 }
 
-module.exports = { parseFeed, parseDate, decode };
+/** ESPN's JSON news API (site.api.espn.com/.../news): same item shape as parseFeed. Video ("Media") items skipped. */
+function parseEspnNews (json) {
+	const arts = json && Array.isArray(json.articles) ? json.articles : [];
+	return arts.slice(0, MAX_ITEMS).filter((a) => a && a.type !== "Media" && typeof a.headline === "string").map((a) => {
+		const link = a.links && a.links.web && typeof a.links.web.href === "string" ? a.links.web.href : "";
+		const t = Date.parse(a.published);
+		return {
+			title: decode(a.headline).slice(0, 300),
+			link: /^https?:\/\//i.test(link) ? link.slice(0, 500) : "",
+			date: Number.isFinite(t) ? new Date(t) : null,
+			categories: []
+		};
+	}).filter((i) => i.title);
+}
+
+module.exports = { parseFeed, parseEspnNews, parseDate, decode };

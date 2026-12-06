@@ -14,7 +14,10 @@ Module.register("MMM-CenterNews", {
 		timeZone: "America/New_York",
 		showSourceCount: true,
 		hideTopics: [], // [{name, pattern (regex string), unlessSources?, newsOnly?}] — set in config.js
-		sportsInterests: [], // sports stories must mention one of these; empty = any sports story
+		sportsInterests: [], // sports stories must mention one of these (or a followed team); empty = any sports story
+		followedTeams: [], // sports stories about these, covered by teamMinSources+ outlets, lead the sports section
+		teamMinSources: 2,
+		teamSlots: 1, // how many of the sports slots a followed-team story can take ahead of the rest
 		userAgent: "MagicMirror-CenterNews/1.0 (home mirror; RSS reader)"
 	},
 

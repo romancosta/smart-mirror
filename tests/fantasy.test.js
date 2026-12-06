@@ -11,7 +11,8 @@ const ROOT = path.join(__dirname, "..");
 const lib = path.join(ROOT, "modules", "MMM-Fantasy", "lib");
 const sched = require(path.join(lib, "schedule"));
 const { runMatchup } = require(path.join(lib, "runner"));
-const { FantasyStore, score, pct } = require(path.join(lib, "store"));
+const { FantasyStore, score, pct, record, shortName } = require(path.join(lib, "store"));
+const { parseScoreboard, scoreboardUrl } = require(path.join(lib, "scoreboard"));
 const mmConfig = require(path.join(ROOT, "config", "config.js"));
 const FX = path.join(__dirname, "fixtures", "fantasy");
 const STUB = path.join(FX, "stub-matchup.js");
@@ -147,6 +148,78 @@ test("view: leading, projected win, win%", async () => {
 	fs.rmSync(fx);
 });
 
+// ------------------------------------------------------------------ matchup panel
+const today = JSON.parse(fs.readFileSync(path.join(FX, "matchup_week7_today_2026-12-06.json"), "utf8"));
+const preBoard = JSON.parse(fs.readFileSync(path.join(FX, "nba_scoreboard_2026-12-06_pre.json"), "utf8"));
+
+test("records: 6-0 next to the name; ties only when there are any; short player names", async () => {
+	assert.equal(record({ wins: 6, losses: 0, ties: 0 }), "6-0");
+	assert.equal(record({ wins: 3, losses: 2, ties: 1 }), "3-2-1");
+	assert.equal(record(undefined), null);
+	assert.equal(shortName("Shai Gilgeous-Alexander"), "S. Gilgeous-Alexander");
+	assert.equal(shortName("Nenê"), "Nenê");
+	const s = new FantasyStore({ ...CFG }, { log: quiet });
+	s.state = { data: today, lastSuccess: "2026-12-06T20:19:00Z", lastAttempt: "2026-12-06T20:19:00Z", lastError: null };
+	const v = s.view(T("2026-12-06T20:20:00Z"));
+	assert.equal(v.me.name, "Hollywood Beach Ballers");
+	assert.equal(v.me.record, "6-0");
+	assert.equal(v.opp.record, "3-3");
+	s.state.data = real; // older capture without records: no record shown, nothing breaks
+	assert.equal(s.view(T("2026-11-30T20:00:00Z")).me.record, null);
+	assert.match(s.view(T("2026-11-30T20:00:00Z")).panel.message, /aren't available/);
+});
+
+test("scoreboard: real ESPN capture → status per team id; live and final states", () => {
+	assert.equal(scoreboardUrl("2026-12-06"), "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206");
+	const b = parseScoreboard(preBoard);
+	assert.equal(Object.keys(b).length, 14);
+	assert.deepEqual(b["10"], { state: "pre", detail: "12/6 - 3:30 PM EST" });
+	assert.deepEqual(parseScoreboard({ events: [{ competitions: [{ status: { type: { state: "post", shortDetail: "Final/OT" } }, competitors: [{ team: { id: "14" } }] }] }] })["14"], { state: "post", detail: "Final" });
+	assert.deepEqual(parseScoreboard(null), {});
+	assert.deepEqual(parseScoreboard({ events: [{ competitions: [{}] }] }), {});
+});
+
+test("panel: today's games for both sides, start times before tip-off, live status and points after", async () => {
+	const s = new FantasyStore({ ...CFG }, { log: quiet, fetchImpl: async () => ({ ok: true, json: async () => preBoard }) });
+	s.state = { data: today, lastSuccess: "2026-12-06T20:19:00Z", lastAttempt: "2026-12-06T20:19:00Z", lastError: null };
+	await s.refreshBoard(T("2026-12-06T20:20:00Z"));
+	let p = s.view(T("2026-12-06T20:20:00Z")).panel;
+	assert.equal(p.day, "TODAY");
+	assert.equal(p.me.name, "Hollywood Beach Ballers");
+	assert.equal(p.me.record, "6-0");
+	assert.equal(p.me.today, "0");
+	assert.deepEqual(p.me.rows[0], { name: "A. Sengun", matchup: "vs PHX", status: "3:30 PM", live: false, pts: "", bench: false, injury: null });
+	assert.ok(p.me.rows.some((r) => r.matchup.startsWith("@ ")), "away games marked @");
+	assert.ok(p.opp.rows.length > 0);
+	const benchAt = p.me.rows.findIndex((r) => r.bench);
+	assert.ok(benchAt < 0 || p.me.rows.slice(benchAt).every((r) => r.bench), "bench players after starters");
+
+	// Mid-game: HOU live, MIL final; Sengun has 41 points.
+	const live = structuredClone(today);
+	live.me.games[0].pts = 41;
+	live.me.todayPoints = 41;
+	s.state.data = live;
+	s.fetchImpl = async () => ({ ok: true, json: async () => ({ events: [
+		{ competitions: [{ status: { type: { state: "in", shortDetail: "3rd 4:12" } }, competitors: [{ team: { id: "10" } }, { team: { id: "21" } }] }] },
+		{ competitions: [{ status: { type: { state: "post", shortDetail: "Final" } }, competitors: [{ team: { id: "15" } }, { team: { id: "26" } }] }] }
+	] }) });
+	await s.refreshBoard(T("2026-12-06T22:00:00Z"));
+	p = s.view(T("2026-12-06T22:00:00Z")).panel;
+	assert.deepEqual([p.me.rows[0].status, p.me.rows[0].live, p.me.rows[0].pts], ["3rd 4:12", true, "41"]);
+	assert.equal(p.me.today, "41");
+	const mil = p.me.rows.find((r) => r.matchup === "@ UTAH");
+	assert.deepEqual([mil.status, mil.pts], ["Final", "–"], "started but no points in the last run yet");
+
+	// Scoreboard down: keeps the last board; with none, falls back to start times / "Started".
+	s.fetchImpl = async () => { throw new Error("offline"); };
+	await s.refreshBoard(T("2026-12-06T22:01:00Z"));
+	assert.equal(s.view(T("2026-12-06T22:01:00Z")).panel.me.rows[0].status, "3rd 4:12");
+	s.board = null;
+	assert.equal(s.view(T("2026-12-06T22:01:00Z")).panel.me.rows[0].status, "Started");
+	// Next morning, before the new day's run: labelled with the data's day, not "TODAY".
+	assert.equal(s.view(T("2026-12-07T14:00:00Z")).panel.day, "SUN, DEC 6");
+});
+
 test("polling cadence: 10 min inside windows, 2 h outside, final poll in the tail, failure retry 5 min", async () => {
 	const st = storeFor();
 	assert.equal(st.needsRefresh(MON_7PM), true, "never fetched");
@@ -209,7 +282,13 @@ test("first-ever failure shows a retry message, never blank; disk cache survives
 	await new FantasyStore(CFG, { env: process.env, cacheFile, log: quiet }).refresh(MON_7PM);
 	const reborn = new FantasyStore(CFG, { env: { ...process.env, STUB_MODE: "crash" }, cacheFile, log: quiet });
 	assert.equal(reborn.view(T("2026-12-01T00:05:00Z")).me.score, "0");
-	assert.equal(reborn.needsRefresh(T("2026-12-01T00:05:00Z")), false, "cache is fresh enough; no immediate refetch");
+	assert.equal(reborn.needsRefresh(T("2026-12-01T00:05:00Z")), true, "a cache from before records existed is refetched once");
+	assert.equal(reborn.needsRefresh(T("2026-12-01T00:05:00Z")), false, "…only once");
+	const withRecords = { ...process.env, STUB_FIXTURE: path.join(FX, "matchup_week7_today_2026-12-06.json") };
+	await new FantasyStore(CFG, { env: withRecords, cacheFile, log: quiet }).refresh(MON_7PM);
+	const again = new FantasyStore(CFG, { env: { ...process.env, STUB_MODE: "crash" }, cacheFile, log: quiet });
+	assert.equal(again.view(T("2026-12-01T00:05:00Z")).me.record, "6-0");
+	assert.equal(again.needsRefresh(T("2026-12-01T00:05:00Z")), false, "cache is fresh enough; no immediate refetch");
 	fs.rmSync(d, { recursive: true });
 });
 
@@ -225,6 +304,22 @@ test("wrapper: JSON shape, config overrides reach the model, projection math", (
 	assert.deepEqual(d.opp, { id: 9, name: "Rivals", actual: 450.5, projRest: 450, projTotal: 900.5 });
 	assert.deepEqual([d.ok, d.week, d.margin, d.winProb, d.weekDays.length], [true, 7, 99.5, null, 7]);
 	assert.equal(JSON.parse(py(["--win-prob"]).stdout).winProb, 0.679);
+});
+
+test("wrapper: matchup panel extras (records, today's games, box-score points); missing internals don't break the score", () => {
+	const d = JSON.parse(py([], { FAKE_MODE: "panel" }).stdout);
+	assert.deepEqual(d.me.record, { wins: 6, losses: 0, ties: 0 });
+	assert.deepEqual(d.opp.record, { wins: 3, losses: 2, ties: 1 });
+	assert.equal(d.me.todayPoints, 41);
+	assert.deepEqual(d.me.games.map((g) => [g.name, g.team, g.opp, g.home, g.bench, g.pts]), [
+		["Alperen Sengun", "HOU", "PHX", true, false, 41], // actual points (statSourceId 0), not the projection
+		["Kel'el Ware", "MIL", "UTAH", false, true, null] // bench, not started
+	], "IR player and player with no game today are left out; starters first");
+	assert.deepEqual(d.opp.games, []);
+	const plain = py(); // fbgm without those internals: score still comes out, just no extras
+	assert.equal(plain.status, 0);
+	assert.equal(JSON.parse(plain.stdout).me.record, undefined);
+	assert.match(plain.stderr, /panel extras unavailable/);
 });
 
 test("wrapper: failure modes return JSON errors with exit 1", () => {

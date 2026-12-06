@@ -194,6 +194,30 @@ test("controller: favorites — only the (validated) current ticker can be starr
 	assert.throws(() => c.favorite({ symbol: "NVDA", on: "yes" }), /Bad favorite/);
 });
 
+test("controller: fantasy matchup panel opens/closes; one panel at a time; absent when fantasy isn't configured", () => {
+	let t = 1000;
+	const { c, emitted } = controller({ now: () => t, fantasy: true });
+	assert.equal(c.state().fantasy, true);
+	c.fantasyAction({ action: "open" });
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "fantasy", action: "open", seconds: 60 }]);
+	assert.deepEqual(c.state().detail, { fantasy: true });
+	c.teamAction({ action: "close" });
+	assert.deepEqual(c.state().detail, { fantasy: true }, "closing the team panel leaves the fantasy one");
+	c.teamAction({ action: "open", team: "14" });
+	assert.deepEqual(c.state().detail, { team: "14" }, "opening a team replaces it");
+	c.fantasyAction({ action: "open" });
+	c.fantasyAction({ action: "close" });
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "fantasy", action: "close" }]);
+	assert.equal(c.state().detail, null);
+	c.fantasyAction({ action: "open" });
+	t += 61 * 1000;
+	assert.equal(c.state().detail, null, "expires with the panel timer");
+	assert.throws(() => c.fantasyAction({ action: "explode" }));
+	const none = controller().c;
+	assert.equal(none.state().fantasy, false);
+	assert.throws(() => none.fantasyAction({ action: "open" }), /isn't set up/);
+});
+
 test("controller: news toggle, team open/close, standings switch, screen actions", () => {
 	let t = 1000;
 	const { c, emitted } = controller({ now: () => t });

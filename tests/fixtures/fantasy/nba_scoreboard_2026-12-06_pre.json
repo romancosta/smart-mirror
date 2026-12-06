@@ -1,0 +1,235 @@
+{
+ "events": [
+  {
+   "date": "2026-12-06T20:30Z",
+   "shortName": "PHX @ HOU",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 3:30 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "10",
+        "abbreviation": "HOU"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "21",
+        "abbreviation": "PHX"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06T22:00Z",
+   "shortName": "MIL @ UTAH",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 5:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "26",
+        "abbreviation": "UTAH"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "15",
+        "abbreviation": "MIL"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06T23:00Z",
+   "shortName": "ORL @ CLE",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 6:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "abbreviation": "CLE"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "19",
+        "abbreviation": "ORL"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06T23:00Z",
+   "shortName": "WSH @ NY",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 6:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "18",
+        "abbreviation": "NY"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "27",
+        "abbreviation": "WSH"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07T00:00Z",
+   "shortName": "LAC @ MIN",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 7:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "12",
+        "abbreviation": "LAC"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07T00:00Z",
+   "shortName": "LAL @ OKC",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 7:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "25",
+        "abbreviation": "OKC"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "13",
+        "abbreviation": "LAL"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07T02:00Z",
+   "shortName": "SAC @ DEN",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "state": "pre",
+       "shortDetail": "12/6 - 9:00 PM EST",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "23",
+        "abbreviation": "SAC"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

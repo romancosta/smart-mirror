@@ -102,6 +102,8 @@ function render () {
 		teams.appendChild(row);
 	}
 
+	$("fantasy-row").hidden = !state.fantasy;
+	$("fantasy-open").className = state.detail && state.detail.fantasy ? "on" : "";
 	$("news").checked = state.news.enabled;
 	const hide = $("hide-list");
 	hide.replaceChildren();
@@ -136,7 +138,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		const s = state.stock;
 		run("favorite", { symbol: s.symbol, on: !s.favorites.includes(s.symbol) }, $("star"));
 	});
-	$("team-close").addEventListener("click", (e) => run("team", { action: "close" }, e.currentTarget));
+	$("team-close").addEventListener("click", async (e) => {
+		const b = e.currentTarget;
+		await run("team", { action: "close" }, b);
+		if (state && state.fantasy) await run("fantasy", { action: "close" }, b);
+	});
+	$("fantasy-open").addEventListener("click", (e) => run("fantasy", { action: "open" }, e.currentTarget));
 	$("news").addEventListener("change", (e) => run("news", { enabled: e.currentTarget.checked }));
 	$("hide-form").addEventListener("submit", (e) => {
 		e.preventDefault();

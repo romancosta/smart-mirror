@@ -16,7 +16,7 @@ const mmConfig = require(path.join(ROOT, "config", "config.js"));
 
 const NOW = new Date("2026-12-06T19:00:00Z");
 const FX = path.join(__dirname, "fixtures", "news");
-const xml = (n) => fs.readFileSync(path.join(FX, `${n}_2026-12-06.xml`), "utf8");
+const xml = (n) => { const f = path.join(FX, `${n}_2026-12-06.xml`); return fs.readFileSync(fs.existsSync(f) ? f : f.replace(/\.xml$/, ".json"), "utf8"); };
 const quiet = { warn () {}, error () {}, log () {} };
 const newsCfg = mmConfig.modules.find((m) => m.module === "MMM-CenterNews");
 const FEEDS = newsCfg.config.feeds;
@@ -26,12 +26,18 @@ const FILE_FOR = {
 	"https://rss.csmonitor.com/feeds/usa": "csm", "https://rss.csmonitor.com/feeds/world": "csm-world", "https://rss.upi.com/news/top_news.rss": "upi",
 	"https://www.newsnationnow.com/feed/": "newsnation", "https://thehill.com/homenews/feed/": "thehill", "https://www.cbsnews.com/miami/latest/rss/main": "cbsmiami",
 	"https://www.nbcmiami.com/news/local/feed/": "nbc6", "https://www.cbssports.com/rss/headlines/": "cbssports", "https://sports.yahoo.com/rss/": "yahoosports",
-	"https://www.allsides.com/rss/news": "allsides"
+	"https://www.allsides.com/rss/news": "allsides",
+	"https://feeds.bbci.co.uk/sport/football/teams/manchester-united/rss.xml": "bbcsport-mufc",
+	"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?team=360&limit=50": "espn-mufc",
+	"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?team=14&limit=50": "espn-heat",
+	"https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?team=15&limit=50": "espn-dolphins",
+	"https://site.api.espn.com/apis/site/v2/sports/football/college-football/news?team=2390&limit=50": "espn-canes"
 };
+const parse = (f) => (f.format === "espn" ? rss.parseEspnNews(JSON.parse(xml(FILE_FOR[f.url]))) : rss.parseFeed(xml(FILE_FOR[f.url])));
 
 function allItems () {
 	const out = [];
-	for (const f of FEEDS) out.push(...prepare(rss.parseFeed(xml(FILE_FOR[f.url])), f, { now: NOW, maxAgeHours: 24 }));
+	for (const f of FEEDS) out.push(...prepare(parse(f), f, { now: NOW, maxAgeHours: 24 }));
 	return out;
 }
 const preference = FEEDS.filter((f) => !f.rankOnly).map((f) => f.name);
@@ -45,7 +51,7 @@ test("rss: real feeds parse (CDATA, entities, categories, links, dates)", () => 
 	assert.ok(cbs.some((i) => i.categories.includes("Local News")));
 	const csm = rss.parseFeed(xml("csm"));
 	assert.ok(csm.some((i) => /’/.test(i.title)), "curly quotes decoded");
-	for (const f of Object.values(FILE_FOR)) assert.ok(rss.parseFeed(xml(f)).length > 5, f);
+	for (const f of FEEDS) assert.ok(parse(f).length > 5, FILE_FOR[f.url]);
 });
 
 test("rss: zone-less dates (NBC 6) are Eastern wall time; zoned dates exact", () => {
@@ -160,6 +166,36 @@ test("filters (real feeds): election chatter, routine crime, hidden words, off-i
 	assert.ok(!has(rank.pick(rank.cluster(allItems()), { ...o, hideRe: store.hideRe }), /Pakistan/), "phone-page word hides the whole story");
 	const bad = new NewsStore({ ...newsCfg.config, hideTopics: [{ name: "broken", pattern: "(" }] }, { log: quiet });
 	assert.equal(bad.topics.length, 0, "a bad pattern is skipped, not fatal");
+});
+
+test("your teams: the Man Utd fan protest leads sports the evening it happened, the follow-up the next day; one slot", () => {
+	const store = new NewsStore({ ...newsCfg.config }, { log: quiet });
+	const rankAt = (now) => {
+		const items = [];
+		for (const f of FEEDS) items.push(...prepare(parse(f), f, { now, maxAgeHours: 24 }));
+		return rank.pick(rank.cluster(items, { teamRe: store.teamRe }), { now, count: 6, maxSports: 2, localSlots: 1, maxLocal: 2, preference, topics: store.topics, sportsRe: store.sportsRe, teamRe: store.teamRe });
+	};
+	const dayOf = rankAt(new Date("2026-12-06T02:00:00Z")); // Sat 9 PM ET
+	const lead = dayOf.find((s) => s.sports);
+	assert.ok(lead.team && lead.sources >= 2, JSON.stringify(lead));
+	assert.match(lead.headline, /protest|blockade|fans/i);
+	const next = rankAt(NOW); // Sun 2 PM ET
+	const sports = next.filter((s) => s.sports);
+	assert.ok(sports[0].team && /Man Utd|Man United|Manchester United/.test(sports[0].headline), sports[0].headline);
+	assert.equal(sports.filter((s) => s.team).length, 1, "one team slot: the CFP story still makes it");
+	assert.ok(sports.some((s) => /College Football Playoff|CFP/.test(s.headline)));
+	assert.deepEqual(rank.tokens("Man Utd fans protest"), rank.tokens("Manchester United fans protest"));
+});
+
+test("ESPN news JSON: headlines only, video skipped, non-http links dropped", () => {
+	const items = rss.parseEspnNews({ articles: [
+		{ type: "Story", headline: "Glazer &amp; fans <b>talk</b>", published: "2026-12-06T15:43:00Z", links: { web: { href: "https://espn.com/x" } } },
+		{ type: "Media", headline: "Video: highlights", published: "2026-12-06T15:00:00Z" },
+		{ type: "Story", headline: "Bad link", links: { web: { href: "javascript:alert(1)" } } }
+	] });
+	assert.deepEqual(items.map((i) => [i.title, i.link]), [["Glazer & fans talk", "https://espn.com/x"], ["Bad link", ""]]);
+	assert.equal(items[0].date.toISOString(), "2026-12-06T15:43:00.000Z");
+	assert.deepEqual(rss.parseEspnNews(null), []);
 });
 
 test("wordsRe: whole words, any case, possessives; regex characters are literal", () => {
