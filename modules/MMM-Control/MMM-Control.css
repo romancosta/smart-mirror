@@ -1,5 +1,4 @@
-/* QR code: the one filled block on the mirror, and only for a minute or two. */
-.control-qr { text-align: left; }
-.control-qr svg { display: block; }
-.control-qr-title { font-size: 26px; margin-top: 10px; letter-spacing: 0.06em; }
-.control-qr-url { font-size: 20px; }
+/* Small QR code to the phone page, top centre (nudged right, between the clock and the weather). Greyscale only. */
+.control-qr { display: inline-block; text-align: center; }
+.control-qr svg { display: block; margin: 0 auto; }
+.control-qr-url { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }

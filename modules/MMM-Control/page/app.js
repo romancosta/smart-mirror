@@ -115,6 +115,7 @@ function render () {
 		hide.appendChild(b);
 	}
 	$("brightness").value = String(state.brightness);
+	$("qr").checked = state.qr !== false;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -154,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	for (const b of document.querySelectorAll("[data-screen]")) {
 		b.addEventListener("click", () => run("screen", { action: b.dataset.screen }, b));
 	}
+	$("qr").addEventListener("change", (e) => run("screen", { action: "qr", value: e.currentTarget.checked }));
 	$("brightness").addEventListener("change", (e) => run("screen", { action: "brightness", value: Number(e.currentTarget.value) }));
 	load().catch((e) => status(e.message, true));
 });

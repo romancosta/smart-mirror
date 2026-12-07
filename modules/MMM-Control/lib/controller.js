@@ -9,7 +9,7 @@ const { RateLimiter } = require("./security");
 class Controller {
 	/**
 	 * @param {object} o
-	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, qrSeconds, brightnessMin)
+	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, brightnessMin)
 	 * @param {string} o.defaultSymbol the ticker in config.js (used when the phone hasn't picked one)
 	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
 	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
@@ -23,6 +23,7 @@ class Controller {
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
 		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
+		this.qrVisible = true; // memory only: every MagicMirror start shows the QR code again
 	}
 
 	symbol () { return this.settings.stock.symbol || this.defaultSymbol; }
@@ -49,7 +50,8 @@ class Controller {
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
 			fantasy: this.fantasy,
-			brightness: this.brightness
+			brightness: this.brightness,
+			qr: this.qrVisible
 		};
 	}
 
@@ -172,9 +174,12 @@ class Controller {
 				this.emit("CONTROL_ACTION", { kind: "remote", action: "BRIGHTNESS", value });
 				return {};
 			}
-			case "qr":
-				this.emit("CONTROL_ACTION", { kind: "qr", seconds: this.config.qrSeconds });
-				return { message: `QR code on the mirror for ${this.config.qrSeconds} s.` };
+			case "qr": {
+				if (typeof value !== "boolean") throw userError("Bad value.");
+				this.qrVisible = value;
+				this.emit("CONTROL_ACTION", { kind: "qr", visible: value });
+				return { message: value ? "QR code shown." : "QR code hidden until the mirror restarts (or you turn it back on)." };
+			}
 			default: throw userError("Unknown screen action.");
 		}
 	}

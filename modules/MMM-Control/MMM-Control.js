@@ -1,15 +1,15 @@
-/* MMM-Control — mirror side of the phone page. Invisible except for a QR code shown briefly after boot or on
- * request. Relays the phone's commands to other modules as notifications (no restarts). */
+/* MMM-Control — mirror side of the phone page. Shows a small QR code to it (top centre), which the phone can hide
+ * until the next restart. Relays the phone's commands to other modules as notifications (no restarts). */
 Module.register("MMM-Control", {
 	defaults: {
-		qrSize: 240, // px
+		qrSize: 130, // px
+		qrOffset: 70, // px right of centre (top_center sits between the clock and the weather)
 		qrInvert: true // true = white code on black (matches the mirror); false = black on a white square, if a phone won't scan it
 	},
 
 	start () {
 		this.qr = null;
 		this.settings = null;
-		this.qrTimer = null;
 		this.sendSocketNotification("CONTROL_INIT", {});
 	},
 
@@ -19,7 +19,6 @@ Module.register("MMM-Control", {
 
 	notificationReceived (notification) {
 		if (notification === "DOM_OBJECTS_CREATED") {
-			this.hide(0, () => {}, { lockString: "control-qr" });
 			if (this.settings) this.sendNotification("CONTROL_SETTINGS", this.settings); // late listeners
 		}
 	},
@@ -43,16 +42,16 @@ Module.register("MMM-Control", {
 			this.sendNotification(a.action === "open" ? "TEAM_DETAIL_OPEN" : "TEAM_DETAIL_CLOSE", a);
 		} else if (a.kind === "fantasy") {
 			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
-		} else if (a.kind === "qr" && this.qr) {
-			this.show(600, () => {}, { lockString: "control-qr" });
-			clearTimeout(this.qrTimer);
-			this.qrTimer = setTimeout(() => this.hide(1200, () => {}, { lockString: "control-qr" }), (a.seconds || 60) * 1000);
+		} else if (a.kind === "qr") {
+			if (a.visible === false) this.hide(600, () => {}, { lockString: "control-qr" });
+			else this.show(600, () => {}, { lockString: "control-qr" });
 		}
 	},
 
 	getDom () {
 		const w = document.createElement("div");
 		w.className = "control-qr";
+		w.style.transform = `translateX(${Number(this.config.qrOffset) || 0}px)`;
 		if (!this.qr) return w;
 		const rows = this.qr.rows;
 		const n = rows.length;
@@ -78,9 +77,8 @@ Module.register("MMM-Control", {
 		p.setAttribute("fill", fg);
 		svg.appendChild(p);
 		w.appendChild(svg);
-		const t1 = document.createElement("div"); t1.className = "control-qr-title bright"; t1.textContent = "Mirror remote";
-		const t2 = document.createElement("div"); t2.className = "control-qr-url dimmed"; t2.textContent = this.qr.label;
-		w.appendChild(t1); w.appendChild(t2);
+		const t = document.createElement("div"); t.className = "control-qr-url dimmed"; t.textContent = "mirror remote";
+		w.appendChild(t);
 		return w;
 	}
 });

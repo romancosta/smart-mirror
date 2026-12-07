@@ -24,7 +24,7 @@ const FX = path.join(__dirname, "fixtures", "stock");
 const fx = (n) => JSON.parse(fs.readFileSync(path.join(FX, n), "utf8"));
 const SECRET = Buffer.alloc(32, 7);
 const TEAMS = teamsFrom(mmConfig.modules.find((m) => m.module === "MMM-TeamSchedule").config.teams);
-const CFG = { panelSeconds: 60, qrSeconds: 120, brightnessMin: 10, quoteChecksPerMinute: 10 };
+const CFG = { panelSeconds: 60, brightnessMin: 10, quoteChecksPerMinute: 10 };
 
 // ------------------------------------------------------------------ settings file
 test("settings: tickers are normalised and validated", () => {
@@ -256,8 +256,12 @@ test("controller: news toggle, team open/close, standings switch, screen actions
 	c.screen({ action: "brightness", value: 70 });
 	assert.deepEqual(emitted.at(-1)[1], { kind: "remote", action: "BRIGHTNESS", value: 70 });
 	for (const v of [5, 101, "50", 50.5]) assert.throws(() => c.screen({ action: "brightness", value: v }));
-	c.screen({ action: "qr" });
-	assert.deepEqual(emitted.at(-1)[1], { kind: "qr", seconds: 120 });
+	assert.equal(c.state().qr, true, "QR on by default");
+	c.screen({ action: "qr", value: false });
+	assert.deepEqual(emitted.at(-1)[1], { kind: "qr", visible: false });
+	assert.equal(c.state().qr, false);
+	assert.throws(() => c.screen({ action: "qr" }), /Bad value/);
+	assert.equal(controller().c.state().qr, true, "a restart (new controller) shows it again; nothing saved");
 	assert.throws(() => c.screen({ action: "SHUTDOWN" }));
 	for (const [, p] of emitted.filter(([n]) => n === "CONTROL_ACTION" && true)) {
 		if (p.kind === "remote") assert.ok(["MONITORON", "MONITOROFF", "BRIGHTNESS"].includes(p.action), "only harmless Remote-Control actions");
@@ -423,7 +427,8 @@ test("stock store: changing ticker drops the old quote; an in-flight old answer 
 test("config: MMM-Control present (not in the reflection zone), RemoteGuard still before Remote-Control, teams shared", () => {
 	const names = mmConfig.modules.map((m) => m.module);
 	const ctl = mmConfig.modules.find((m) => m.module === "MMM-Control");
-	assert.equal(ctl.position, "bottom_left");
+	assert.equal(ctl.position, "top_center", "small QR between the clock and the weather");
+	for (const k of ["qrSeconds", "bootQrSeconds", "bootWindowMinutes"]) assert.ok(!(k in ctl.config), `no timed QR (${k})`);
 	assert.ok(names.indexOf("MMM-RemoteGuard") < names.indexOf("MMM-Remote-Control"));
 	const ts = mmConfig.modules.find((m) => m.module === "MMM-TeamSchedule").config.teams;
 	assert.deepEqual(TEAMS.map((x) => x.key), ["360", "14", "2390", "15"]);

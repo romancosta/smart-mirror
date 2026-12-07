@@ -235,14 +235,13 @@ const config = {
 		{
 			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
 			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
-			// Shows a QR code (bottom-left) for bootQrSeconds after boot and qrSeconds when asked; invisible otherwise.
+			// Small QR code to it at the top centre, always on; the phone page can hide it until MagicMirror restarts.
 			module: "MMM-Control",
-			position: "bottom_left",
+			position: "top_center",
 			config: {
-				panelSeconds: 60, // team detail panel closes itself after this long
-				qrSeconds: 120,
-				bootQrSeconds: 90,
-				qrSize: 240,
+				panelSeconds: 60, // team / fantasy panels close themselves after this long
+				qrSize: 130, // px
+				qrOffset: 70, // px to the right of centre (between the clock and the weather)
 				qrInvert: true // white-on-black QR; set false if a phone won't scan it
 			}
 		},

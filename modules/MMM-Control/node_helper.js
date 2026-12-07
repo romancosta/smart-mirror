@@ -1,6 +1,5 @@
 /* Server side of the phone page: registers /control on MagicMirror's own web server (behind its LAN-only
  * ipWhitelist), keeps the validated settings file, and relays commands to the mirror as notifications. */
-const os = require("node:os");
 const path = require("node:path");
 const NodeHelper = require("node_helper");
 const Log = require("logger");
@@ -15,9 +14,6 @@ const { fetchQuote } = require("../MMM-Stock/lib/sources");
 // Tunables; override any of them in config.js → MMM-Control → config.
 const DEFAULTS = {
 	panelSeconds: 60, // team detail panel closes itself after this long
-	qrSeconds: 120, // "Show QR" from the phone
-	bootQrSeconds: 90, // QR shown this long after the Pi boots…
-	bootWindowMinutes: 10, // …if MagicMirror starts within this many minutes of boot (not after every restart)
 	publicUrl: "", // QR target override, e.g. "http://192.168.1.50:8080/control"; empty = the Pi's LAN IP
 	allowedHosts: [], // extra host names the page may be opened by (mirror.local, <hostname>.local, IPs always work)
 	stockSources: ["nasdaq", "yahoo", "finnhub"],
@@ -68,7 +64,6 @@ module.exports = NodeHelper.create({
 
 		const port = (global.config && global.config.port) || 8080;
 		this.urls = net.controlUrls({ publicUrl: this.cfg.publicUrl, port });
-		this.bootQrPending = os.uptime() < this.cfg.bootWindowMinutes * 60;
 		Log.log(`[MMM-Control] phone page at ${this.urls.url} (${this.urls.label}); PIN ${pin ? "on" : "off"}`);
 	},
 
@@ -80,9 +75,6 @@ module.exports = NodeHelper.create({
 		try {
 			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
 		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
-		if (this.bootQrPending) {
-			this.bootQrPending = false;
-			this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", seconds: this.cfg.bootQrSeconds });
-		}
+		this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", visible: this.controller.qrVisible }); // a reloaded page keeps the phone's choice
 	}
 });
