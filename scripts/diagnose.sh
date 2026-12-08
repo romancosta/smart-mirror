@@ -57,6 +57,15 @@ JS
 h "recent module log lines (errors/warnings)"
 if have pm2; then pm2 logs magicmirror --lines 400 --nostream 2> /dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E "MMM-|weathergov|ERROR|WARN" | grep -v "Module helper loaded\|Connecting socket" | tail -25; fi
 
+h "audio (mirror speakers on the 3.5 mm jack, card Headphones)"
+if have aplay; then aplay -l 2> /dev/null | grep '^card' || echo "no sound cards found"; else echo "aplay not found (sudo apt-get install -y alsa-utils)"; fi
+if have amixer; then echo "Headphones PCM (mapped -M): $(amixer -c Headphones -M sget PCM 2> /dev/null | grep -o '\[[0-9]*%\].*' | head -1 || true)"; fi
+id -nG | tr ' ' '\n' | grep -qx audio && echo "user $(id -un) in audio group: yes" || echo "user $(id -un) in audio group: NO (run ~/smart-mirror/scripts/setup-audio.sh, then log in again)"
+CFG_TXT=/boot/firmware/config.txt; [ -f "$CFG_TXT" ] || CFG_TXT=/boot/config.txt
+grep -qx 'dtparam=audio=on' "$CFG_TXT" 2> /dev/null && echo "dtparam=audio=on: yes" || echo "dtparam=audio=on: NO (3.5 mm jack off; run ~/smart-mirror/scripts/setup-audio.sh and reboot)"
+grep -q 'CARD=Headphones' /etc/asound.conf 2> /dev/null && echo "ALSA default: Headphones (/etc/asound.conf)" || echo "ALSA default: not set to Headphones (/etc/asound.conf missing or different)"
+echo "volume saved in .env: $(sed -n "s/^MIRROR_VOLUME=//p" "$REPO_DIR/.env" 2> /dev/null | tr -d "'" || true)"
+
 h "Pi health"
 have vcgencmd && { vcgencmd get_throttled; vcgencmd measure_temp; }
 df -h / | tail -1; free -m | sed -n 2p

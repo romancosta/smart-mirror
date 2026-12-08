@@ -63,6 +63,29 @@ cmdline_set () {
 	printf '%s\n' "$out" | ${SUDO:-} tee "$file" > /dev/null
 }
 
+# config_txt_set FILE KEY=VALUE — ensure a firmware setting in config.txt (e.g. dtparam=audio=on). An existing line for
+# the same key with another value (dtparam=audio=off) is replaced in place; otherwise the setting is appended under
+# [all] (adding that header if the file ends in a conditional section like [pi4]). Idempotent. Set SUDO=sudo for /boot.
+config_txt_set () {
+	local file="$1" setting="$2" key last tmp
+	key="${setting%=*}="
+	if grep -q "^${key}" "$file" && grep "^${key}" "$file" | grep -qvxF "$setting"; then
+		tmp="$(mktemp)"
+		awk -v k="$key" -v s="$setting" 'index($0, k) == 1 { print s; next } { print }' "$file" > "$tmp"
+	elif grep -qxF "$setting" "$file"; then
+		return 0
+	else
+		tmp="$(mktemp)"
+		cp "$file" "$tmp"
+		[ -s "$tmp" ] && [ -n "$(tail -c1 "$tmp")" ] && echo >> "$tmp"
+		last="$(grep -E '^\[' "$file" | tail -1 || true)"
+		[ -z "$last" ] || [ "$last" = "[all]" ] || echo "[all]" >> "$tmp"
+		echo "$setting" >> "$tmp"
+	fi
+	${SUDO:-} cp "$tmp" "$file"
+	rm -f "$tmp"
+}
+
 # env_get FILE KEY / env_set FILE KEY VALUE — simple KEY=VALUE store (the repo's gitignored .env), mode 600.
 env_get () {
 	[ -f "$1" ] || return 0

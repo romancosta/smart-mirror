@@ -66,6 +66,7 @@ The install takes about 10 to 15 minutes. It is safe to re-run if anything is in
 - install MagicMirror and the modules, with this repo's `config/` linked in;
 - set console autologin → labwc → MagicMirror, with the rotation applied;
 - set the Wi-Fi country to US, turn Wi-Fi power saving off, and set up a password-protected **setup hotspot** so you can join a new Wi-Fi network from your phone, with no keyboard (see "Moving / changing Wi-Fi");
+- turn on sound through the mirror's speakers (3.5 mm jack, volume 55%; see "Sound");
 - turn off console screen blanking and, if you accept the default, force HDMI0 to 1920×1080@60 (this is the usual cure for "no signal" on LVDS boards);
 - register MagicMirror with pm2 so it starts on every boot.
 
@@ -152,6 +153,25 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 - Turn it off: `sudo systemctl disable --now mirror-heat-guard.timer`
 
 `install.sh` and `update.sh` install it (`scripts/install-heat-guard.sh`).
+
+## Sound
+
+The mirror's speakers (its original amp board) are wired to the Pi 4's **3.5 mm headphone jack**, not HDMI. In ALSA that's card `Headphones` (bcm2835), device **`plughw:CARD=Headphones,DEV=0`**. Left and right were checked on the Pi on 2026-12-08.
+
+`install.sh` sets it up through `scripts/setup-audio.sh`, which is safe to run on its own and to re-run. It:
+- installs `alsa-utils` and adds you to the `audio` group;
+- makes sure `dtparam=audio=on` is in `/boot/firmware/config.txt` (this turns the jack on; a reboot is needed if it was off; the original is kept as `config.txt.mirror-backup`);
+- writes `/etc/asound.conf` so `Headphones` is the default sound device for MagicMirror and anything else. It picks the card by **name**, because card numbers change when HDMI audio comes and goes;
+- sets the volume and saves it with `alsactl store`, so it survives a power cut (on its own, the system only saves the volume on a clean shutdown).
+
+```bash
+~/smart-mirror/scripts/test-audio.sh        # says "Front Left" (left speaker) then "Front Right" (right); 15 s max
+~/smart-mirror/scripts/set-volume.sh 55     # 0-100; sets it, saves it across power cuts, remembers it in .env
+```
+
+**Volume gotcha:** always use amixer's mapped scale (`-M`), which matches what you hear. `set-volume.sh` does this for you. The Pi's raw percentage is linear in decibels, so raw 40% is about -60 dB, which is nearly silent. Mapped 55% (about -11.6 dB) is the comfortable level found on this mirror. By hand, that's `amixer -c Headphones -M sset PCM 55% unmute && sudo alsactl store`. The level for a fresh install is `MIRROR_VOLUME` in `.env` (default 55).
+
+No sound? Look at the "audio" section of `~/smart-mirror/scripts/diagnose.sh`. It shows the cards, the level and mute state, the `audio` group, `dtparam=audio=on` and the default device.
 
 ## 6. Moving / changing Wi-Fi
 
@@ -377,7 +397,8 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 |---|---|
 | Your config | `~/smart-mirror/config/config.js` (linked into MagicMirror) |
 | Look and feel (colours, fonts) | `~/smart-mirror/config/custom.css` |
-| Settings that aren't in git | `~/smart-mirror/.env` (rotation, optional Finnhub key, optional `CONTROL_PIN`) |
+| Settings that aren't in git | `~/smart-mirror/.env` (rotation, speaker volume, optional Finnhub key, optional `CONTROL_PIN`) |
+| Sound device / saved volume | `/etc/asound.conf` (default = card `Headphones`), `/var/lib/alsa/asound.state` (`alsactl store`) |
 | What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
@@ -391,8 +412,8 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_12_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_14_NOTES.md`.
 
 ## Not built yet (future phases)
 
-Audio through the mirror's speakers · the "Steven" voice assistant / microphone · presence-based wake · screen on/off schedule (a smart plug works for now).
+The "Steven" voice assistant / microphone · presence-based wake · screen on/off schedule (a smart plug works for now).

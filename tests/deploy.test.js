@@ -160,9 +160,24 @@ test("install.sh --dry-run --yes completes, prints the plan, and changes nothing
 	for (const must of ["hostnamectl set-hostname", "apt-get install", "labwc", "wlr-randr", "wlopm", "pm2@", "setup-magicmirror.sh", "pm2 startOrRestart", "Install complete"]) {
 		assert.ok(res.stdout.includes(must), `plan mentions ${must}`);
 	}
+	// Audio (tested on the Pi 2026-12-08): jack on, default by NAME, MAPPED volume, saved across power loss.
+	for (const must of [" alsa-utils ", "sudo usermod -aG audio", "ensure dtparam=audio=on", "/etc/asound.conf: ALSA default = card Headphones (by name)",
+		"sudo amixer -q -c Headphones -M sset PCM 55% unmute", "sudo alsactl store", "MIRROR_VOLUME=55"]) {
+		assert.ok(res.stdout.includes(must), `plan mentions ${must}`);
+	}
 	assert.deepEqual(fs.readdirSync(home), [], "dry-run wrote nothing to HOME");
 	assert.equal(fs.existsSync(path.join(ROOT, ".env")), before, "dry-run didn't create .env");
 	fs.rmSync(home, { recursive: true });
+});
+
+test("install.sh: MIRROR_VOLUME is configurable and validated (0-100)", () => {
+	const run = (v) => spawnSync("bash", [path.join(ROOT, "install.sh"), "--dry-run", "--yes"], { encoding: "utf8", env: { ...process.env, HOME: tmp(), MIRROR_VOLUME: v } });
+	assert.match(run("70").stdout, /amixer -q -c Headphones -M sset PCM 70% unmute/);
+	for (const bad of ["101", "-1", "loud", "5.5"]) {
+		const r = run(bad);
+		assert.notEqual(r.status, 0, bad);
+		assert.match(r.stderr, /MIRROR_VOLUME must be a whole number from 0 to 100/);
+	}
 });
 
 test("install.sh validates rotation and rejects unknown options", () => {
@@ -290,6 +305,84 @@ test("install-heat-guard: copies script + units, idempotent (nothing to do on a 
 	const again = inst();
 	assert.equal(again.status, 0); assert.doesNotMatch(again.stdout, /installed/);
 	fs.rmSync(d, { recursive: true });
+});
+
+// ------------------------------------------------------------------ audio
+test("config_txt_set: dtparam=audio=on appended under [all], replaces =off in place, idempotent", () => {
+	const d = tmp(); const f = path.join(d, "config.txt");
+	const set = () => assert.equal(withCommon(`config_txt_set "${f}" dtparam=audio=on`).status, 0);
+	fs.writeFileSync(f, "# comment\ndtoverlay=vc4-kms-v3d\n[cm4]\notg_mode=1\n");
+	set();
+	assert.equal(fs.readFileSync(f, "utf8"), "# comment\ndtoverlay=vc4-kms-v3d\n[cm4]\notg_mode=1\n[all]\ndtparam=audio=on\n", "not inside [cm4]");
+	set();
+	assert.equal(fs.readFileSync(f, "utf8").match(/dtparam=audio=on/g).length, 1, "idempotent");
+	fs.writeFileSync(f, "dtparam=i2c_arm=on\ndtparam=audio=off\n[all]\ngpu_mem=64");
+	set();
+	assert.equal(fs.readFileSync(f, "utf8"), "dtparam=i2c_arm=on\ndtparam=audio=on\n[all]\ngpu_mem=64\n", "off → on in place, other dtparams untouched");
+	fs.writeFileSync(f, "[all]\ndtparam=audio=on\n");
+	set();
+	assert.equal(fs.readFileSync(f, "utf8"), "[all]\ndtparam=audio=on\n");
+	fs.rmSync(d, { recursive: true });
+});
+
+test("asound.conf: the jack is the ALSA default by card NAME; a foreign file is backed up once", () => {
+	const d = tmp(); const f = path.join(d, "asound.conf");
+	fs.writeFileSync(f, "pcm.!default { type hw card 1 }\n");
+	const write = () => assert.equal(sh(`set -euo pipefail; source "${ROOT}/scripts/lib/common.sh"; source "${ROOT}/scripts/lib/audio.sh"; SUDO= write_asound_conf "${f}"`).status, 0);
+	write();
+	const conf = fs.readFileSync(f, "utf8");
+	assert.match(conf, /slave\.pcm "hw:CARD=Headphones,DEV=0"/);
+	assert.match(conf, /ctl\.!default \{\s*type hw\s*card Headphones\s*\}/);
+	assert.doesNotMatch(conf, /card [0-9]/, "never by number");
+	assert.equal(fs.readFileSync(`${f}.mirror-backup`, "utf8"), "pcm.!default { type hw card 1 }\n");
+	write();
+	assert.equal(fs.readFileSync(`${f}.mirror-backup`, "utf8"), "pcm.!default { type hw card 1 }\n", "our own file is never backed up over the original");
+	fs.rmSync(d, { recursive: true });
+});
+
+/** A copy of the repo's audio scripts with stubbed amixer / alsactl / sudo / speaker-test that log their arguments. */
+function audioRig () {
+	const d = tmp();
+	fs.mkdirSync(path.join(d, "scripts", "lib"), { recursive: true });
+	for (const f of ["scripts/set-volume.sh", "scripts/test-audio.sh", "scripts/lib/common.sh", "scripts/lib/audio.sh"]) fs.copyFileSync(path.join(ROOT, f), path.join(d, f));
+	const bin = path.join(d, "bin"); fs.mkdirSync(bin);
+	const stub = (name, body = "") => fs.writeFileSync(path.join(bin, name), `#!/usr/bin/env bash\necho "${name} $*" >> "${d}/calls.log"\n${body}\n`, { mode: 0o755 });
+	stub("amixer", "echo '  Mono: Playback -1160 [55%] [-11.60dB] [on]'");
+	stub("alsactl"); stub("speaker-test");
+	fs.writeFileSync(path.join(bin, "sudo"), "#!/usr/bin/env bash\nexec \"$@\"\n", { mode: 0o755 });
+	const run = (script, args = [], env = {}) => spawnSync("bash", [path.join(d, "scripts", script), ...args], { encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ...env } });
+	const calls = () => (fs.existsSync(path.join(d, "calls.log")) ? fs.readFileSync(path.join(d, "calls.log"), "utf8") : "");
+	return { d, run, calls };
+}
+
+test("set-volume: 0-100 only; sets the MAPPED level, unmutes, stores it, remembers it in .env", () => {
+	const r = audioRig();
+	for (const bad of ["101", "-5", "abc", "5.5", "50%", "1000"]) {
+		const res = r.run("set-volume.sh", [bad]);
+		assert.notEqual(res.status, 0, bad);
+		assert.match(res.stderr, /whole number from 0 to 100/);
+	}
+	assert.equal(r.calls(), "", "nothing touched for invalid input");
+	const ok = r.run("set-volume.sh", ["070"]);
+	assert.equal(ok.status, 0, ok.stderr);
+	assert.match(r.calls(), /^amixer -q -c Headphones -M sset PCM 70% unmute$/m);
+	assert.match(r.calls(), /^alsactl store$/m);
+	assert.match(fs.readFileSync(path.join(r.d, ".env"), "utf8"), /^MIRROR_VOLUME='70'$/m);
+	for (const edge of ["0", "100"]) assert.equal(r.run("set-volume.sh", [edge]).status, 0, edge);
+	const asked = r.run("set-volume.sh", [], { VOLUME: "" }); // no number, not a terminal → the saved level
+	assert.equal(asked.status, 0);
+	assert.match(r.calls().trim().split("\n").filter((l) => l.includes("sset")).at(-1), /PCM 100% unmute/);
+	fs.rmSync(r.d, { recursive: true });
+});
+
+test("test-audio: one 2-channel voice pass on plughw:CARD=Headphones,DEV=0, capped at 15 s", () => {
+	const r = audioRig();
+	const res = r.run("test-audio.sh");
+	assert.equal(res.status, 0, res.stderr);
+	assert.match(r.calls(), /^speaker-test -D plughw:CARD=Headphones,DEV=0 -c 2 -t wav -l 1$/m);
+	assert.match(res.stdout, /Front Left/);
+	assert.match(fs.readFileSync(path.join(ROOT, "scripts", "test-audio.sh"), "utf8"), /timeout 15 speaker-test/);
+	fs.rmSync(r.d, { recursive: true });
 });
 
 // ------------------------------------------------------------------ config-edit helpers

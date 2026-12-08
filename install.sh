@@ -4,11 +4,14 @@
 #   ~/smart-mirror/install.sh --yes      accept every default / env override, no questions
 #   ~/smart-mirror/install.sh --dry-run  show what it would do without changing anything (works on any Linux)
 # Env overrides: MIRROR_HOSTNAME  MIRROR_ROTATION(0|90|180|270)  FORCE_HDMI(yes|no)  FINNHUB_API_KEY  WIFI_COUNTRY(US)  WIFI_HOTSPOT(yes|no)
+#                MIRROR_VOLUME(0-100, speaker volume on the mapped scale; default 55, or the value saved in .env)
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "$REPO_DIR/scripts/lib/common.sh"
+# shellcheck source=scripts/lib/audio.sh
+source "$REPO_DIR/scripts/lib/audio.sh" # AUDIO_DEFAULT_VOLUME, volume_valid
 # shellcheck source=versions.env
 source "$REPO_DIR/versions.env"
 
@@ -17,7 +20,7 @@ for a in "$@"; do
 	case "$a" in
 		--yes|-y) ASSUME_YES=1 ;;
 		--dry-run) DRY_RUN=1 ;;
-		-h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		-h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 		*) die "unknown option: $a" ;;
 	esac
 done
@@ -65,6 +68,9 @@ ask FORCE_HDMI "Force HDMI-A-1 (HDMI0) to 1920x1080@60? (yes/no)" "yes"
 WIFI_COUNTRY="${WIFI_COUNTRY:-US}"; WIFI_HOTSPOT="${WIFI_HOTSPOT:-}"
 echo "Wi-Fi: the country is set to $WIFI_COUNTRY and power saving is turned off. A setup hotspot lets you join a new network from your phone (no keyboard); it exists only when there is no Ethernet and no Wi-Fi connection."
 ask WIFI_HOTSPOT "Install the Wi-Fi setup hotspot? (yes/no)" "yes"
+MIRROR_VOLUME="${MIRROR_VOLUME:-$(env_get "$ENV_FILE" MIRROR_VOLUME)}"; MIRROR_VOLUME="${MIRROR_VOLUME:-$AUDIO_DEFAULT_VOLUME}"
+volume_valid "$MIRROR_VOLUME" || die "MIRROR_VOLUME must be a whole number from 0 to 100 (got '$MIRROR_VOLUME')"
+MIRROR_VOLUME="$((10#$MIRROR_VOLUME))"
 FINNHUB_API_KEY="${FINNHUB_API_KEY:-$(env_get "$ENV_FILE" FINNHUB_API_KEY)}"
 if [ -z "$FINNHUB_API_KEY" ]; then
 	echo "Optional: a free Finnhub key is only a 3rd-tier stock fallback. Get one at https://finnhub.io/register (dashboard -> API key)."
@@ -84,7 +90,7 @@ fi
 # ---------------------------------------------------------------- 3. system packages
 log "Installing system packages"
 run sudo apt-get update -y
-PKGS=(git curl ca-certificates python3 unattended-upgrades avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto
+PKGS=(git curl ca-certificates python3 unattended-upgrades avahi-daemon labwc wlr-randr wlopm fonts-dejavu-core fonts-roboto alsa-utils
 	libnss3 libxss1 libgbm1 libxkbcommon0 libdrm2 libxtst6 libnotify4 libsecret-1-0 xdg-utils)
 if [ "$DRY_RUN" = "1" ]; then
 	PKGS+=(libgtk-3-0t64 libasound2t64 libatk-bridge2.0-0t64 libcups2t64)
@@ -102,6 +108,11 @@ if [ "$DRY_RUN" = "1" ]; then echo "[dry-run] enable unattended security upgrade
 	printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' | sudo tee /etc/apt/apt.conf.d/20auto-upgrades > /dev/null
 fi
 run sudo usermod -aG video,render,input "$USER_NAME"
+
+# ---------------------------------------------------------------- 3b. audio: mirror speakers on the 3.5 mm jack
+log "Audio: speakers on the 3.5 mm jack, volume ${MIRROR_VOLUME}%"
+export MIRROR_VOLUME
+"$REPO_DIR/scripts/setup-audio.sh"
 
 # ---------------------------------------------------------------- 4. Node.js 22 + pm2
 node_ok () {
@@ -135,10 +146,11 @@ log "Installing the overheat guard (checks every 5 min, powers off at 85°C)"
 # ---------------------------------------------------------------- 6. settings (.env, gitignored)
 log "Saving settings to $ENV_FILE"
 if [ "$DRY_RUN" = "1" ]; then
-	echo "[dry-run] write MIRROR_ROTATION=$MIRROR_ROTATION${FINNHUB_API_KEY:+ and FINNHUB_API_KEY=<hidden>} to $ENV_FILE"
+	echo "[dry-run] write MIRROR_ROTATION=$MIRROR_ROTATION MIRROR_VOLUME=$MIRROR_VOLUME${FINNHUB_API_KEY:+ and FINNHUB_API_KEY=<hidden>} to $ENV_FILE"
 else
 	touch "$ENV_FILE"; chmod 600 "$ENV_FILE"
 	env_set "$ENV_FILE" MIRROR_ROTATION "$MIRROR_ROTATION"
+	env_set "$ENV_FILE" MIRROR_VOLUME "$MIRROR_VOLUME"
 	[ -n "$FINNHUB_API_KEY" ] && env_set "$ENV_FILE" FINNHUB_API_KEY "$FINNHUB_API_KEY"
 fi
 
@@ -205,10 +217,11 @@ export WIFI_COUNTRY WIFI_HOTSPOT
 cat <<INSTALL_DONE
 
 $(printf '\033[1;32mInstall complete.\033[0m')
-  Rotation: ${MIRROR_ROTATION}   Hostname: ${MIRROR_HOSTNAME}   Repo: ${REPO_DIR}
+  Rotation: ${MIRROR_ROTATION}   Hostname: ${MIRROR_HOSTNAME}   Volume: ${MIRROR_VOLUME}%   Repo: ${REPO_DIR}
   Reboot to start everything:   sudo reboot
   After boot (about 1 minute) the mirror appears. Phone control: http://${MIRROR_HOSTNAME}.local:8080/remote.html
   Logs: pm2 logs magicmirror      Update later: ~/smart-mirror/update.sh
+  Sound: ~/smart-mirror/scripts/test-audio.sh (voice test)   ~/smart-mirror/scripts/set-volume.sh <0-100>
   Wi-Fi: ~/smart-mirror/scripts/wifi-status.sh (signal check). No known network? Join "mirror-setup-NNN" from your phone.
 INSTALL_DONE
 if [ "$DRY_RUN" != "1" ] && [ "$ASSUME_YES" != "1" ] && [ -t 0 ]; then
