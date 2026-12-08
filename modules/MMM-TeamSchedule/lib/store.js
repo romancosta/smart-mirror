@@ -86,6 +86,26 @@ class TeamStore {
 		});
 	}
 
+	/**
+	 * Snapshots for sound cues (MMM-Sounds): teams refreshed successfully at `now`, with games that are live,
+	 * starting within 2 h or finished within 8 h. Stale data never reaches the detector.
+	 */
+	soundFeed (now = new Date()) {
+		const iso = now.toISOString();
+		const t = now.getTime();
+		return this.config.teams.flatMap((team) => {
+			const s = this.state[teamKey(team)];
+			if (!s || s.lastSuccess !== iso) return [];
+			const games = (s.events || []).filter((e) => {
+				const start = new Date(e.date).getTime();
+				if (e.state === "in") return true;
+				if (e.state === "pre") return start - t <= 2 * 3600e3 && t - start <= 6 * 3600e3;
+				return e.state === "post" && t - start <= 8 * 3600e3;
+			}).map((e) => ({ id: e.id, state: e.state, period: e.period, clock: e.clock, statusName: e.statusName, usScore: e.usScore, themScore: e.themScore }));
+			return games.length ? [{ team: { id: String(team.id), name: team.name, sport: team.sport }, games }] : [];
+		});
+	}
+
 	/** Poll faster while any team is playing or about to. */
 	nextDelay (now = new Date()) {
 		const live = Object.values(this.state).some((s) => isGameTime(s.events || [], now, this.config.liveWindow));

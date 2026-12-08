@@ -10,7 +10,8 @@ section { border-top: 1px solid var(--line); padding: 16px 0; }
 .dim { color: var(--dim); margin: 2px 0 10px; font-size: 14px; }
 .big { font-size: 26px; font-weight: 600; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.row > input { flex: 1; min-width: 0; }
+.row > input, .row > select { flex: 1; min-width: 0; }
+select { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #0d0d0d; color: var(--fg); }
 .list { display: grid; gap: 8px; margin-bottom: 10px; }
 .team { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .seg { grid-column: 1 / -1; display: flex; gap: 6px; }

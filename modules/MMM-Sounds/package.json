@@ -1,0 +1,7 @@
+{
+  "name": "mmm-sounds",
+  "version": "1.0.0",
+  "description": "Sound cues for the smart mirror (no dependencies; plays with aplay)",
+  "private": true,
+  "license": "MIT"
+}

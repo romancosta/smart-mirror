@@ -18,3 +18,5 @@ __pycache__/
 
 # Phone-page settings and its cookie-signing secret (MMM-Control)
 /data/
+# User-provided (possibly licensed) sound clips stay on the Pi only
+modules/MMM-Sounds/sounds/custom/

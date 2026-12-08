@@ -39,7 +39,9 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true }, standings: { 360: 1 } });
+	assert.deepEqual(settings.sanitize({ sounds: { enabled: false } }).sounds, { enabled: false });
+	assert.deepEqual(settings.sanitize({ sounds: { enabled: "no", play: "/etc/passwd" } }).sounds, { enabled: true });
 	assert.deepEqual(settings.sanitize("garbage"), settings.defaults());
 });
 

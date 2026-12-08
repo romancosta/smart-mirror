@@ -173,6 +173,27 @@ The mirror's speakers (its original amp board) are wired to the Pi 4's **3.5 mm 
 
 No sound? Look at the "audio" section of `~/smart-mirror/scripts/diagnose.sh`. It shows the cards, the level and mute state, the `audio` group, `dtparam=audio=on` and the default device.
 
+### Sound cues (MMM-Sounds)
+
+Short, quiet sounds when something happens. Played with `aplay` on the speakers above; nothing on screen.
+
+| When | Sound |
+|---|---|
+| Fantasy: you take the lead / lose it | swoosh up / swoosh down |
+| Heat: tip-off, end of each quarter, 2:00 left in the 4th | soft ding, two falling notes, three ticks |
+| Heat: lead changes hands in the last 2 min of the 4th (or OT) | swoosh up / down |
+| Man Utd goal | bright two-note rise |
+| Dolphins / Canes score | soft horn |
+| Any opponent score (Man Utd, Dolphins, Canes) | low thud |
+| Any of your teams wins | three-note chime (a loss is silent) |
+
+- **On/off and test:** phone page → Sounds. The switch is saved; Test plays any sound right away.
+- **Quiet hours:** 11 PM–9 AM by default (`quietHours` in `config/config.js` → MMM-Sounds). Test plays still work.
+- **No pile-ups:** at least 4 s between sounds, at most 3 waiting, one sound per game per update (the most important), and nothing for what already happened when the mirror (re)starts.
+- **How fast:** games are checked every minute while live; fantasy every 5 min inside its windows.
+- **Your own sounds:** drop `modules/MMM-Sounds/sounds/custom/<event>.wav` on the Pi (e.g. `goal-us.wav`, `final-loss.wav`) and restart. That folder is gitignored, so licensed clips never reach the public repo. Event names are in the phone page's Test list.
+- The built-in sounds are generated from math by `scripts/dev/make-sounds.sh` (ffmpeg), so they're free to redistribute.
+
 ## 6. Moving / changing Wi-Fi
 
 Ethernet and Wi-Fi both work. If both are connected, Ethernet is used (NetworkManager gives it the higher priority).
@@ -399,8 +420,9 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 | Look and feel (colours, fonts) | `~/smart-mirror/config/custom.css` |
 | Settings that aren't in git | `~/smart-mirror/.env` (rotation, speaker volume, optional Finnhub key, optional `CONTROL_PIN`) |
 | Sound device / saved volume | `/etc/asound.conf` (default = card `Headphones`), `/var/lib/alsa/asound.state` (`alsactl store`) |
-| What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, table choice; delete it to reset) |
+| What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, sounds on/off, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
+| Your own sound clips | `~/smart-mirror/modules/MMM-Sounds/sounds/custom/<event>.wav` (gitignored) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
 
 ## Development and tests (any machine with Node 22)
@@ -412,7 +434,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_14_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_15_NOTES.md`.
 
 ## Not built yet (future phases)
 

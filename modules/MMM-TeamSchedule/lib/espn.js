@@ -43,6 +43,14 @@ function scoreOf (c) {
 	return String(c.score);
 }
 
+/** ESPN status → seconds left in the period: numeric `clock`, else "1:59" / "45.2" from displayClock; null if unknown. */
+function clockSeconds (status) {
+	if (!status) return null;
+	if (Number.isFinite(status.clock)) return status.clock;
+	const m = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(String(status.displayClock || "").trim());
+	return m ? Number(m[1] || 0) * 60 + Number(m[2]) : null;
+}
+
 /**
  * Flatten one ESPN event into what the display needs, from the perspective of teamId.
  * @returns {object|null}
@@ -63,6 +71,8 @@ function normalizeEvent (raw, teamId) {
 		completed: Boolean(st.completed),
 		statusName: st.name || "",
 		statusDetail: st.shortDetail || st.detail || "",
+		period: Number.isFinite(Number(comp.status && comp.status.period)) ? Number(comp.status.period) : null, // live sounds (MMM-Sounds)
+		clock: clockSeconds(comp.status), // seconds left in the period, or null
 		homeAway: us.homeAway,
 		neutral: Boolean(comp.neutralSite),
 		usScore: scoreOf(us),
@@ -143,4 +153,4 @@ async function fetchTeamEvents (team, { fetchImpl = globalThis.fetch, base, now 
 	return { events, seasonYear, probedNextSeason };
 }
 
-module.exports = { DEFAULT_BASE, LEAGUE_SEASON_TYPES, buildUrls, normalizeEvent, mergeEvents, seasonYearOf, fetchTeamEvents };
+module.exports = { DEFAULT_BASE, LEAGUE_SEASON_TYPES, buildUrls, normalizeEvent, mergeEvents, seasonYearOf, fetchTeamEvents, clockSeconds };

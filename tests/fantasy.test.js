@@ -367,7 +367,7 @@ test("layout: UNH under the clock (top-left); tides directly under the forecast 
 
 test("fantasy config: league/team ids, windows, interval live in config.js (no hard-coding in the module)", () => {
 	const f = mods.find((m) => m.module === "MMM-Fantasy").config;
-	assert.deepEqual([f.leagueId, f.teamId, f.updateInterval], [153490, 31, 600000]);
+	assert.deepEqual([f.leagueId, f.teamId, f.updateInterval], [153490, 31, 300000]);
 	assert.equal(f.winProb, true, "win probability is on (it replaced the projected-margin line)");
 	assert.deepEqual(f.windows, [
 		{ days: [1, 2, 3, 4, 5], start: "19:00", end: "01:00" },

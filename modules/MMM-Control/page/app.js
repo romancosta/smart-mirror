@@ -105,6 +105,13 @@ function render () {
 	$("fantasy-row").hidden = !state.fantasy;
 	$("fantasy-open").className = state.detail && state.detail.fantasy ? "on" : "";
 	$("news").checked = state.news.enabled;
+	$("sounds-section").hidden = !state.sounds.events.length;
+	$("sounds").checked = state.sounds.enabled;
+	$("sounds-quiet").textContent = state.sounds.quiet || "";
+	const sel = $("sound-event");
+	if (sel.options.length !== state.sounds.events.length) {
+		sel.replaceChildren(...state.sounds.events.map((e) => { const o = el("option", e); o.value = e; return o; }));
+	}
 	const hide = $("hide-list");
 	hide.replaceChildren();
 	for (const w of state.news.hide) {
@@ -155,6 +162,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	for (const b of document.querySelectorAll("[data-screen]")) {
 		b.addEventListener("click", () => run("screen", { action: b.dataset.screen }, b));
 	}
+	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
+	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("qr").addEventListener("change", (e) => run("screen", { action: "qr", value: e.currentTarget.checked }));
 	$("brightness").addEventListener("change", (e) => run("screen", { action: "brightness", value: Number(e.currentTarget.value) }));
 	load().catch((e) => status(e.message, true));

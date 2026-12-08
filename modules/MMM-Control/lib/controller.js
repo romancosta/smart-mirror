@@ -16,8 +16,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fantasy = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fantasy, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -50,6 +50,7 @@ class Controller {
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
 			fantasy: this.fantasy,
+			sounds: { enabled: s.sounds.enabled, events: this.soundEvents, quiet: this.soundQuiet },
 			brightness: this.brightness,
 			qr: this.qrVisible
 		};
@@ -67,6 +68,7 @@ class Controller {
 			news: (b) => this.setNews(b),
 			team: (b) => this.teamAction(b),
 			fantasy: (b) => this.fantasyAction(b),
+			sounds: (b) => this.sounds(b),
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b)
 		};
@@ -122,6 +124,21 @@ class Controller {
 		this.settings.news.enabled = enabled;
 		this.persist();
 		return { message: enabled ? "News on." : "News off." };
+	}
+
+	/** {enabled} switches sound cues on/off (saved); {test: event} plays that event's sound now, even in quiet hours. */
+	async sounds ({ enabled, test }) {
+		if (!this.soundEvents.length) throw userError("Sounds aren't set up on this mirror.", 404);
+		if (test !== undefined) {
+			if (enabled !== undefined || !this.soundEvents.includes(test)) throw userError("Unknown sound.");
+			const r = this.testSound ? await this.testSound(test) : "unavailable";
+			const msg = { queued: `Playing ${test}.`, silent: `${test} has no sound (set in config.js).`, full: "Busy; try again in a few seconds." }[r];
+			return { message: msg || "The sound player isn't running." };
+		}
+		if (typeof enabled !== "boolean") throw userError("Bad value.");
+		this.settings.sounds.enabled = enabled;
+		this.persist();
+		return { message: enabled ? "Sounds on." : "Sounds off." };
 	}
 
 	/** Fantasy matchup panel (MMM-Fantasy): same band and timer as the team panel; opening one closes the other. */

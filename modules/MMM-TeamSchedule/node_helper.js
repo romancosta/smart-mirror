@@ -3,6 +3,7 @@ const path = require("node:path");
 const NodeHelper = require("node_helper");
 const Log = require("logger");
 const { TeamStore } = require("./lib/store");
+const soundsBus = require("../MMM-Sounds/lib/bus");
 
 module.exports = NodeHelper.create({
 	start () {
@@ -31,7 +32,9 @@ module.exports = NodeHelper.create({
 	async poll (identifier) {
 		const inst = this.instances[identifier];
 		try {
-			await inst.store.refreshAll(new Date());
+			const now = new Date();
+			await inst.store.refreshAll(now);
+			for (const snap of inst.store.soundFeed(now)) soundsBus.emit("games", snap); // sound cues (no-op without MMM-Sounds)
 		} catch (e) {
 			Log.error(`[MMM-TeamSchedule] unexpected error: ${e.stack || e}`);
 		}

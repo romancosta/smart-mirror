@@ -10,6 +10,17 @@ const routes = require("./lib/routes");
 const net = require("./lib/net");
 const { loadEnv } = require("./lib/env");
 const { fetchQuote } = require("../MMM-Stock/lib/sources");
+const soundsBus = require("../MMM-Sounds/lib/bus");
+const soundsLib = require("../MMM-Sounds/lib/detect");
+const soundDefaults = require("../MMM-Sounds/lib/defaults");
+
+/** "Silent 23:00–09:00" for the phone page, from MMM-Sounds' config (or its defaults). */
+function quietText (mod) {
+	if (!mod) return null;
+	const cfg = mod.config || {};
+	const q = cfg.quietHours === undefined ? soundDefaults.quietHours : cfg.quietHours;
+	return q && q.start && q.end ? `Silent ${q.start}–${q.end}; test plays always work.` : "No quiet hours.";
+}
 
 // Tunables; override any of them in config.js → MMM-Control → config.
 const DEFAULTS = {
@@ -48,8 +59,17 @@ module.exports = NodeHelper.create({
 			defaultSymbol: (stock && stock.config && stock.config.symbol) || "UNH",
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
 			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
+			soundEvents: moduleConfig("MMM-Sounds") ? soundsLib.EVENTS : [],
+			soundQuiet: quietText(moduleConfig("MMM-Sounds")),
+			testSound: (event) => new Promise((resolve) => { // answered by MMM-Sounds' helper over the in-process bus
+				const t = setTimeout(() => resolve("unavailable"), 1000);
+				soundsBus.emit("test", event, (r) => { clearTimeout(t); resolve(r); });
+			}),
 			fetchQuote: ({ symbol }) => fetchQuote({ symbol, sources: this.cfg.stockSources, requestTimeout: this.cfg.requestTimeout }, { finnhubKey: env.FINNHUB_API_KEY || "" }),
-			emit: (n, p) => this.sendSocketNotification(n, p),
+			emit: (n, p) => {
+				this.sendSocketNotification(n, p);
+				if (n === "CONTROL_SETTINGS") soundsBus.emit("settings", p); // sound on/off reaches MMM-Sounds directly
+			},
 			log: Log
 		});
 

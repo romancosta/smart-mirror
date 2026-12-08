@@ -210,13 +210,13 @@ const config = {
 				timeZone: SITE.timezone,
 				teams: TEAMS,
 				updateInterval: 15 * 60 * 1000, // 15 min normally
-				liveUpdateInterval: 2 * 60 * 1000, // 2 min while a game is on / about to start
+				liveUpdateInterval: 60 * 1000, // 1 min while a game is on / about to start (also how fast sound cues react)
 				staleAfter: 60 * 60 * 1000 // show "stale" if no successful refresh for 1 h
 			}
 		},
 		{
 			// This week's fantasy matchup. Runs your fantasy-basketball-gm model (pinned in versions.env) on the Pi itself.
-			// Polls every 10 min inside the windows below (ET); outside them the last result stays up.
+			// Polls every 5 min inside the windows below (ET); outside them the last result stays up.
 			// leagueId/teamId come from the ESPN league URL; the league is public so no login is needed.
 			module: "MMM-Fantasy",
 			position: "bottom_bar",
@@ -228,8 +228,22 @@ const config = {
 					{ days: [1, 2, 3, 4, 5], start: "19:00", end: "01:00" }, // weekday evenings
 					{ days: [0, 6], start: "12:00", end: "01:00" } // weekends from noon
 				],
-				updateInterval: 10 * 60 * 1000,
+				updateInterval: 5 * 60 * 1000,
 				winProb: true // show win probability (the model's simulation, ~0.2 s per poll); false = projected margin instead
+			}
+		},
+		{
+			// Sound cues on the mirror speakers (no on-screen UI). Switch on/off and test each sound from the phone page.
+			// Basketball ("key-moments"): tipoff, end of each quarter, 2 min left in the 4th, lead changes in the last 2 min.
+			// Soccer / football ("scores"): every score either way. Any team: a chime when a game ends in a win.
+			// Fantasy: a swoosh when the lead changes hands. Own sounds: modules/MMM-Sounds/sounds/custom/<event>.wav.
+			module: "MMM-Sounds",
+			config: {
+				quietHours: { start: "23:00", end: "09:00" }, // nothing plays in this window (test plays still do)
+				timeZone: SITE.timezone,
+				minGapSeconds: 4, // at least this long between two sounds
+				profiles: { basketball: "key-moments", soccer: "scores", football: "scores" },
+				sounds: { "final-loss": null } // event → file in sounds/ (null = silent); see lib/defaults.js for the rest
 			}
 		},
 		{

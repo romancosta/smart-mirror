@@ -3,6 +3,7 @@ const NodeHelper = require("node_helper");
 const Log = require("logger");
 const { FantasyStore } = require("./lib/store");
 const { loadEnv } = require("./lib/env");
+const soundsBus = require("../MMM-Sounds/lib/bus");
 
 module.exports = NodeHelper.create({
 	start () {
@@ -52,6 +53,15 @@ module.exports = NodeHelper.create({
 
 	push (identifier) {
 		const store = this.instances[identifier];
-		if (store) this.sendSocketNotification("FANTASY_DATA", { identifier, view: store.view(new Date()) });
+		if (!store) return;
+		this.sendSocketNotification("FANTASY_DATA", { identifier, view: store.view(new Date()) });
+		// Sound cues: each new successful run (never the cached one from before a restart) goes to MMM-Sounds.
+		const s = store.state;
+		this.lastSound = this.lastSound || {};
+		if (this.lastSound[identifier] === undefined) this.lastSound[identifier] = s.lastSuccess;
+		if (s.data && s.lastSuccess && s.lastSuccess !== this.lastSound[identifier]) {
+			this.lastSound[identifier] = s.lastSuccess;
+			soundsBus.emit("fantasy", { week: s.data.week, me: s.data.me.actual, opp: s.data.opp.actual });
+		}
 	}
 });
