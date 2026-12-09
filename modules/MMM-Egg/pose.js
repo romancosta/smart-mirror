@@ -1,21 +1,67 @@
-/* MMM-Egg: the stick figure's timeline and skeleton. Pure math, shared by the browser (getScripts) and the tests.
- * Figure units: 100 tall, feet at (0, 0), y up is negative (SVG). Angles are degrees from straight down,
- * positive toward +x (the walking direction in side view, the viewer's right in front view). */
+/* MMM-Egg: the character's timeline and drawing. Pure math, shared by the browser (getScripts) and the tests.
+ * Character "H": plain round head, bean body, stick limbs with mitten hands; the gesture hand is fist #5
+ * (knuckles, thumb, tapered middle finger). Figure units: 100 tall, feet at (0, 0), y up is negative (SVG).
+ * Limb angles are degrees from straight down, positive toward +x (walking direction in side view, the viewer's
+ * right in front view). skeleton() returns an ordered list of SVG primitives (back to front) for the renderer. */
 (function (root) {
 	"use strict";
 
-	const DIM = { headR: 9, headY: -89, neckY: -80, shoulderY: -74, hipY: -45, upperArm: 18, foreArm: 17, thigh: 23, shin: 22 };
+	const DIM = { headR: 10.5, headY: -88, bodyTop: -75, bodyH: 33, bodyW: 14, shoulderY: -71, hipY: -45, upperArm: 17, foreArm: 16, sideW: 11, thigh: 23, shin: 22, legW: 3.6, armW: 3, mittenR: 2.8 };
 	const rad = (d) => d * Math.PI / 180;
-	const limb = (x, y, a1, l1, a2, l2) => {
-		const x1 = x + l1 * Math.sin(rad(a1)); const y1 = y + l1 * Math.cos(rad(a1));
-		return [[x, y], [+x1.toFixed(2), +y1.toFixed(2)], [+(x1 + l2 * Math.sin(rad(a2))).toFixed(2), +(y1 + l2 * Math.cos(rad(a2))).toFixed(2)]];
-	};
+	const r2 = (n) => +n.toFixed(2);
 	const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 	const lerp = (a, b, u) => a + (b - a) * u;
+	const lerpPt = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+	const limb = (x, y, a1, l1, a2, l2) => {
+		const x1 = x + l1 * Math.sin(rad(a1)); const y1 = y + l1 * Math.cos(rad(a1));
+		return [[r2(x), r2(y)], [r2(x1), r2(y1)], [r2(x1 + l2 * Math.sin(rad(a2))), r2(y1 + l2 * Math.cos(rad(a2)))]];
+	};
+	/** Rotate (x, y) by `deg` (SVG sense: positive = clockwise) around (cx, cy). */
+	const rot = ([x, y], deg, cx, cy) => {
+		const c = Math.cos(rad(deg)); const s = Math.sin(rad(deg));
+		return [r2(cx + (x - cx) * c - (y - cy) * s), r2(cy + (x - cx) * s + (y - cy) * c)];
+	};
+
+	// ---- primitives: {id, tag, a: attributes}; every id always carries the same attribute keys
+	const WHITE = "#fff"; const BLACK = "#000";
+	const pts = (a) => a.map((p) => `${r2(p[0])},${r2(p[1])}`).join(" ");
+	const line = (id, p, w) => ({ id, tag: "polyline", a: { points: pts(p), fill: "none", stroke: WHITE, "stroke-width": w } });
+	const circle = (id, x, y, r) => ({ id, tag: "circle", a: { cx: r2(x), cy: r2(y), r: r2(r), fill: WHITE } });
+	const ellipse = (id, x, y, rx, ry) => ({ id, tag: "ellipse", a: { cx: r2(x), cy: r2(y), rx: r2(rx), ry: r2(ry), fill: WHITE } });
+	const rect = (id, x, y, w, h, rx, transform = "") => ({ id, tag: "rect", a: { x: r2(x), y: r2(y), width: r2(w), height: r2(h), rx: r2(rx), fill: WHITE, transform } });
+	const path = (id, d) => ({ id, tag: "path", a: { d, fill: WHITE } });
+	/** A black copy behind a shape, a little bigger: separates something in front from the white body behind it. */
+	const halo = (p, w) => ({ id: `halo-${p.id}`, tag: p.tag, a: { ...p.a, fill: p.a.fill === "none" ? "none" : BLACK, stroke: BLACK, "stroke-width": (Number(p.a["stroke-width"]) || 0) + w } });
+
+	/**
+	 * Fist #5 as one smooth shape (back of the hand to the viewer): folded index / ring / pinky knuckles, thumb bulge
+	 * on the inner side, tapered middle finger rising 9 above the knuckles. Wrist at (x, y), scale s.
+	 */
+	function fist (x, y, s) {
+		const P = (dx, dy) => `${r2(x + dx * s)} ${r2(y + dy * s)}`;
+		const top = -19;
+		return [path("fist", [
+			`M ${P(-6, -2.6)}`,
+			`Q ${P(-7.4, -5)} ${P(-6, -8.2)}`, // thumb
+			`Q ${P(-6, -11.2)} ${P(-3.7, -11.1)} Q ${P(-2.4, -11)} ${P(-2.3, -9.6)}`, // index knuckle
+			`L ${P(-1.9, top + 1.9)} Q ${P(-1.9, top)} ${P(0, top)} Q ${P(1.9, top)} ${P(1.9, top + 1.9)} L ${P(2.3, -9.6)}`, // middle finger
+			`Q ${P(2.4, -10.9)} ${P(3.5, -10.9)} Q ${P(4.4, -10.9)} ${P(4.6, -10.2)}`, // ring
+			`Q ${P(5, -10.6)} ${P(5.6, -10.3)} Q ${P(6.1, -10)} ${P(6, -8.8)}`, // pinky
+			`L ${P(6, -2.6)} Q ${P(6, 0.5)} ${P(3, 0.5)} L ${P(-3, 0.5)} Q ${P(-6, 0.5)} ${P(-6, -2.6)} Z`
+		].join(" "))];
+	}
+
+	/** Tapered segment a→b (widths wa→wb) as a filled outline: the forearm coming toward the viewer. */
+	function taper (id, a, b, wa, wb) {
+		const dx = b[0] - a[0]; const dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; const nx = -dy / L; const ny = dx / L;
+		const q = [[a[0] + nx * wa / 2, a[1] + ny * wa / 2], [b[0] + nx * wb / 2, b[1] + ny * wb / 2], [b[0] - nx * wb / 2, b[1] - ny * wb / 2], [a[0] - nx * wa / 2, a[1] - ny * wa / 2]];
+		const ra = r2(wa / 2); // rounded elbow end; the wrist end is under the fist
+		const d = `M ${r2(q[3][0])} ${r2(q[3][1])} A ${ra} ${ra} 0 0 1 ${r2(q[0][0])} ${r2(q[0][1])} L ${q.slice(1).map((p) => `${r2(p[0])} ${r2(p[1])}`).join(" L ")} Z`;
+		return path(id, d);
+	}
 
 	/**
 	 * Where the act is at `t` seconds.
-	 * @param {number} t
 	 * @param {object} c {screenW, figW, speed (px/s), stride (px per step cycle), pause, turn, raise, hold, lower}
 	 * @returns {{x, view: "side"|"front", phase, amp, raise, scaleX, done}}
 	 */
@@ -23,7 +69,7 @@
 		const center = c.screenW / 2;
 		const startX = -c.figW; const endX = c.screenW + c.figW;
 		const walkIn = (center - startX) / c.speed; const walkOut = (endX - center) / c.speed;
-		const ramp = Math.min(0.35, walkIn / 4); // legs ease to a stop / start
+		const ramp = Math.min(0.5, walkIn / 4); // the stroll eases to a stop / back into motion
 		const steps = [["in", walkIn], ["pause", c.pause], ["turn1", c.turn], ["raise", c.raise], ["hold", c.hold], ["lower", c.lower], ["turn2", c.turn], ["out", walkOut]];
 		let t0 = 0;
 		for (const [name, d] of steps) {
@@ -56,56 +102,85 @@
 		}
 	}
 
-	/** Total running time in seconds (for the news hide/show and a safety timeout). */
+	/** Total running time in seconds. */
 	function duration (c) {
-		const center = c.screenW / 2;
-		return (center + c.figW) / c.speed + c.pause + 2 * c.turn + c.raise + c.hold + c.lower + (c.screenW / 2 + c.figW) / c.speed;
+		return (c.screenW / 2 + c.figW) / c.speed + c.pause + 2 * c.turn + c.raise + c.hold + c.lower + (c.screenW / 2 + c.figW) / c.speed;
 	}
 
-	/** Outline of a fist (knuckle bumps, thumb folded across) with the middle finger `fingerUp` units tall, wrist at (x, y). */
-	function handPath (x, y, fingerUp) {
-		const P = (dx, dy) => `${+(x + dx).toFixed(2)} ${+(y + dy).toFixed(2)}`;
-		const top = -fingerUp;
-		return `M ${P(-7, 0)} L ${P(-7, -9)} Q ${P(-7, -12)} ${P(-4.5, -12)} Q ${P(-2, -12)} ${P(-2, -10)} ` +
-			`L ${P(-2, top + 2)} Q ${P(-2, top)} ${P(0, top)} Q ${P(2, top)} ${P(2, top + 2)} ` +
-			`L ${P(2, -10)} Q ${P(2, -12)} ${P(4.5, -12)} Q ${P(7, -12)} ${P(7, -9)} L ${P(7, 0)} Z ` +
-			`M ${P(-7, -5)} L ${P(1, -5)}`;
+	/** Side view, walking right: a slow, loose stroll — leaning back a little, arms hanging and swinging late. */
+	function side (f) {
+		const D = DIM; const a = f.amp; const p = f.phase;
+		const s = Math.sin(p) * a;
+		const bob = -2.2 * a * Math.abs(Math.cos(p)); // lazy bounce, twice per stride
+		const lean = -4 * a; // lean back (top toward -x)
+		const hip = [0, D.hipY + bob];
+		const up = (pt) => rot([pt[0], pt[1] + bob], lean, 0, hip[1]);
+		const knee = (ph) => 30 * a * Math.max(0, Math.cos(ph));
+		const legNear = limb(hip[0], hip[1], 22 * s, D.thigh, 22 * s - knee(p), D.shin);
+		const legFar = limb(hip[0], hip[1], -22 * s, D.thigh, -22 * s - knee(p + Math.PI), D.shin);
+		const sh = up([-1, D.shoulderY]);
+		// Arms: small swing opposite the legs, hanging slightly behind, forearm lagging (floppy, not marching).
+		const arm = (sign, lag) => {
+			const upper = -6 * a - 19 * sign * s;
+			const fore = upper + 9 * a + 15 * a * Math.sin(p * sign - lag);
+			return limb(sh[0], sh[1], upper, D.upperArm, fore, D.foreArm);
+		};
+		const armNear = arm(1, 0.9); const armFar = arm(-1, 0.9 + Math.PI);
+		const head = up([0, D.headY]);
+		return {
+			zoom: 1,
+			prims: [
+				line("legFar", legFar, D.legW), line("armFar", armFar, D.armW), circle("handFar", ...armFar[2], D.mittenR),
+				rect("body", -D.sideW / 2, D.bodyTop + bob, D.sideW, D.bodyH, D.sideW / 2, `rotate(${r2(lean)} 0 ${r2(hip[1])})`),
+				circle("head", head[0], head[1], D.headR),
+				line("legNear", legNear, D.legW), line("armNear", armNear, D.armW), circle("handNear", ...armNear[2], D.mittenR)
+			]
+		};
 	}
 
 	/**
-	 * Joint positions for one frame.
-	 * @returns {{head: [x, y, r], torso: [[x, y], [x, y]], armL, armR, legL, legR: [[x,y],[x,y],[x,y]], hand: null|{d: svg path, o: opacity}}}
+	 * Front view. raise 0 → arms hanging; 1 → the viewer-right arm thrust at the viewer: the arm is seen end-on
+	 * (short, widening toward us), the fist is big and in front of the body (black edge where it overlaps),
+	 * and the whole figure leans in a touch (zoom).
 	 */
-	function skeleton (f) {
-		const D = DIM;
-		const bob = f.view === "side" ? -1.5 * f.amp * Math.abs(Math.cos(f.phase)) : 0;
-		const hipY = D.hipY + bob; const sh = D.shoulderY + bob;
-		const out = { head: [0, D.headY + bob, D.headR], torso: [[0, D.neckY + bob], [0, hipY]], hand: null };
-		if (f.view === "side") {
-			const s = Math.sin(f.phase) * f.amp;
-			const thighA = 26 * s; const thighB = -26 * s;
-			const knee = (p) => 32 * f.amp * Math.max(0, Math.cos(p)); // the forward-swinging leg bends at the knee
-			out.legL = limb(0, hipY, thighA, D.thigh, thighA - knee(f.phase), D.shin);
-			out.legR = limb(0, hipY, thighB, D.thigh, thighB - knee(f.phase + Math.PI), D.shin);
-			out.armL = limb(0, sh, -22 * s, D.upperArm, -22 * s + 18 * f.amp + 4, D.foreArm);
-			out.armR = limb(0, sh, 22 * s, D.upperArm, 22 * s + 18 * f.amp + 4, D.foreArm);
-			return out;
+	function front (f) {
+		const D = DIM; const e = f.raise;
+		const legL = limb(-3, D.hipY, -7, D.thigh, -5, D.shin);
+		const legR = limb(3, D.hipY, 7, D.thigh, 5, D.shin);
+		const shL = [-D.bodyW / 2 + 0.5, D.shoulderY]; const shR = [D.bodyW / 2 - 0.5, D.shoulderY];
+		const armL = limb(shL[0], shL[1], -9, D.upperArm, -4, D.foreArm);
+		const hang = limb(shR[0], shR[1], 9, D.upperArm, 4, D.foreArm);
+		const prims = [
+			line("legL", legL, D.legW), line("legR", legR, D.legW),
+			rect("body", -D.bodyW / 2, D.bodyTop, D.bodyW, D.bodyH, D.bodyW / 2, ""),
+			circle("head", 0, D.headY, D.headR),
+			line("armL", armL, D.armW), circle("handL", ...armL[2], D.mittenR)
+		];
+		if (e <= 0.02) {
+			prims.push(line("armR", hang, D.armW), circle("handR", ...hang[2], D.mittenR));
+			return { zoom: 1, prims };
 		}
-		// Front view: feet apart, the viewer-left arm down, the viewer-right arm comes up with the gesture.
-		out.legL = limb(0, hipY, -10, D.thigh, -8, D.shin);
-		out.legR = limb(0, hipY, 10, D.thigh, 8, D.shin);
-		out.armL = limb(0, sh, -14, D.upperArm, -8, D.foreArm);
-		const r = f.raise;
-		out.armR = limb(0, sh, lerp(14, 115, r), D.upperArm, lerp(8, 180, r), D.foreArm);
-		if (r > 0.55) { // back of the fist toward the viewer, middle finger rising out of it, on the raised forearm
-			const [wx, wy] = out.armR[2];
-			const o = Math.min(1, (r - 0.55) / 0.3);
-			out.hand = { d: handPath(wx, wy, 10 + 13 * o), o };
-		}
-		return out;
+		// Extended: the arm points straight at the viewer, so it shows only as a short cone from the shoulder that
+		// widens toward us and disappears behind the fist; the fist (closer = bigger) ends up wider than the head,
+		// in front of the chest with the finger in front of the chin. Thin black edges keep each layer separate.
+		const wrist = lerpPt(hang[2], [2.5, -42], e);
+		const s = lerp(0.6, 1.9, e);
+		const arm = taper("armToward", shR, wrist, D.armW, lerp(D.armW, 10, e));
+		const hand = fist(wrist[0], wrist[1], s);
+		const o = Math.min(1, e / 0.35);
+		const edge = 1.1;
+		prims.push(halo(arm, edge), arm, ...hand.map((h) => halo(h, edge)));
+		for (const h of hand) { h.a.opacity = r2(o); prims.push(h); }
+		prims[prims.length - 1 - hand.length].a.opacity = r2(o);
+		return { zoom: r2(1 + 0.05 * e), prims };
 	}
 
-	const api = { DIM, frame, duration, skeleton, handPath, ease };
+	/** Everything to draw for one frame: {zoom, prims: [{id, tag, a}] back to front}. */
+	function skeleton (f) {
+		return f.view === "side" ? side(f) : front(f);
+	}
+
+	const api = { DIM, frame, duration, skeleton, fist, ease };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else root.EggPose = api;
 })(this);

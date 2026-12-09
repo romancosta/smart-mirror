@@ -9,8 +9,8 @@ const P = require(path.join(__dirname, "..", "modules", "MMM-Egg", "pose.js"));
 const { Controller } = require(path.join(__dirname, "..", "modules", "MMM-Control", "lib", "controller"));
 const mmConfig = require(path.join(__dirname, "..", "config", "config.js"));
 
-const C = { screenW: 1080, figW: 189, speed: 260, stride: 357, pause: 0.5, turn: 0.45, raise: 0.5, hold: 2.2, lower: 0.45 };
-const walkIn = (540 + 189) / 260;
+const C = { screenW: 1080, figW: 290, speed: 190, stride: 441, pause: 0.5, turn: 0.45, raise: 0.5, hold: 2.2, lower: 0.45 };
+const walkIn = (540 + 290) / 190;
 
 test("egg timeline: walks in from off-screen left, stops dead centre, turns, gestures, turns back, exits right", () => {
 	const f0 = P.frame(0, C);
@@ -30,26 +30,60 @@ test("egg timeline: walks in from off-screen left, stops dead centre, turns, ges
 	const exit = P.frame(back + C.turn + 1, C);
 	assert.ok(exit.x > 540 && exit.view === "side");
 	const end = P.frame(P.duration(C) + 0.01, C);
-	assert.ok(end.done && end.x >= 1080 + 189, "walks fully out of frame on the right");
-	assert.ok(P.duration(C) > 8 && P.duration(C) < 12, `about 10 s (${P.duration(C).toFixed(1)})`);
+	assert.ok(end.done && end.x >= 1080 + 290, "walks fully out of frame on the right");
+	assert.ok(P.duration(C) > 12 && P.duration(C) < 15, `about 13 s (${P.duration(C).toFixed(1)})`);
 });
 
-test("egg pose: walking swings legs and arms; standing is straight; the finger only appears with the arm up", () => {
-	const walk = P.skeleton({ view: "side", phase: Math.PI / 2, amp: 1, raise: 0 });
-	assert.ok(walk.legL[2][0] > 5 && walk.legR[2][0] < -5, "stride: one foot ahead, one behind");
-	assert.ok(walk.armL[2][0] < 0 && walk.armR[2][0] > 0, "arms swing opposite to the legs");
-	const stand = P.skeleton({ view: "side", phase: 1, amp: 0, raise: 0 });
-	assert.equal(stand.legL[2][0], stand.legR[2][0], "legs together when stopped");
-	assert.equal(stand.legL[2][1], 0, "feet on the ground");
-	const front = P.skeleton({ view: "front", phase: 0, amp: 0, raise: 0 });
-	assert.equal(front.hand, null);
-	const bird = P.skeleton({ view: "front", phase: 0, amp: 0, raise: 1 });
-	assert.ok(bird.armR[2][1] < P.DIM.shoulderY, "hand raised above the shoulder");
-	assert.equal(bird.armR[1][0], bird.armR[2][0], "forearm straight up");
-	assert.equal(bird.hand.o, 1);
-	assert.match(bird.hand.d, /^M [-\d.]+ [-\d.]+ L/);
-	const ys = bird.hand.d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 1);
-	assert.ok(Math.min(...ys) <= bird.armR[2][1] - 22, "middle finger well above the fist");
+const byId = (sk) => Object.fromEntries(sk.prims.map((p) => [p.id, p]));
+const ptsOf = (p) => p.a.points.split(" ").map((xy) => xy.split(",").map(Number));
+
+test("egg pose (H): stroll swings legs and loose arms; standing still is straight; plain head, bean body", () => {
+	const walk = byId(P.skeleton({ view: "side", phase: Math.PI / 2, amp: 1, raise: 0 }));
+	const near = ptsOf(walk.legNear); const far = ptsOf(walk.legFar);
+	assert.ok(near[2][0] > 5 && far[2][0] < -5, "stride: one foot ahead, one behind");
+	const aN = ptsOf(walk.armNear); const aF = ptsOf(walk.armFar);
+	assert.ok(aN[2][0] < aF[2][0], "arms swing opposite to the legs");
+	assert.match(walk.body.a.transform, /rotate\(-4 /, "leans back a little while strolling");
+	const stand = byId(P.skeleton({ view: "side", phase: 1, amp: 0, raise: 0 }));
+	assert.deepEqual(ptsOf(stand.legNear)[2], ptsOf(stand.legFar)[2], "legs together when stopped");
+	assert.equal(ptsOf(stand.legNear)[2][1], 0, "feet on the ground");
+	assert.equal(walk.head.tag, "circle");
+	assert.ok(!Object.keys(walk).some((k) => /eye|mouth|brow/.test(k)), "no face");
+	const ids = (sk) => sk.prims.map((p) => p.id);
+	const s = P.skeleton({ view: "side", phase: 2, amp: 1, raise: 0 });
+	assert.ok(ids(s).indexOf("armFar") < ids(s).indexOf("body") && ids(s).indexOf("armNear") > ids(s).indexOf("body"), "far arm behind the body, near arm in front");
+});
+
+test("egg pose (H): the gesture comes at the viewer — bigger fist in front of the body, black edge, figure leans in", () => {
+	const rest = P.skeleton({ view: "front", phase: 0, amp: 0, raise: 0 });
+	assert.ok(!byId(rest).fist && rest.zoom === 1);
+	const sk = P.skeleton({ view: "front", phase: 0, amp: 0, raise: 1 });
+	const p = byId(sk);
+	const order = sk.prims.map((x) => x.id);
+	assert.ok(order.indexOf("fist") > order.indexOf("body") && order.indexOf("fist") > order.indexOf("head"), "fist drawn in front of body and head");
+	assert.ok(order.indexOf("halo-fist") === order.indexOf("fist") - 1 && p["halo-fist"].a.fill === "#000", "thin black edge right behind the fist");
+	const xs = p.fist.a.d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 0);
+	const ys = p.fist.a.d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 1);
+	assert.ok(Math.max(...xs) - Math.min(...xs) > 2 * P.DIM.headR, "closer = bigger: fist wider than the head");
+	assert.ok(Math.min(...ys) < P.DIM.headY + P.DIM.headR, "finger rises in front of the face");
+	assert.ok(Math.max(...xs) < 20 && Math.min(...xs) > -20, "in front of the chest, not held off to the side");
+	assert.equal(sk.zoom, 1.05);
+	const mid = byId(P.skeleton({ view: "front", phase: 0, amp: 0, raise: 0.5 }));
+	const w = (d) => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 0); return Math.max(...n) - Math.min(...n); };
+	assert.ok(w(mid.fist.a.d) < w(p.fist.a.d), "the fist grows as it comes forward");
+	const f9 = P.fist(0, 0, 1)[0].a.d.match(/-?\d+(\.\d+)?/g).map(Number).filter((_, i) => i % 2 === 1);
+	assert.equal(Math.min(...f9), -19, "middle finger rises 9 above the knuckles");
+});
+
+test("egg pose: every primitive id keeps the same attribute keys across frames (the renderer reuses elements)", () => {
+	const seen = {};
+	for (let t = 0; t < P.duration(C); t += 0.05) {
+		for (const p of P.skeleton(P.frame(t, C)).prims) {
+			const keys = Object.keys(p.a).filter((k) => k !== "opacity").sort().join(",");
+			assert.equal(seen[p.id] ?? keys, keys, p.id);
+			seen[p.id] = keys;
+		}
+	}
 });
 
 test("controller: egg sends one quiet mirror action; refused when MMM-Egg isn't configured; state says whether to show it", () => {

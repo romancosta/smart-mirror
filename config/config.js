@@ -250,7 +250,7 @@ const config = {
 			module: "MMM-Egg",
 			config: {
 				heightPx: 420,
-				speed: 260, // px/s
+				speed: 190, // px/s: a slow, nonchalant stroll
 				hold: 2.2, // seconds the gesture is held
 				hide: ["MMM-CenterNews"]
 			}

@@ -24,3 +24,14 @@
 - Dev server with Playwright: tapped the egg on the phone page and captured the mirror at 1.2, 1.6, 3.7, 5.2 and 8.8 s (`screenshots/phase17-egg.png`).
   - News opacity went 1 → 0 during the act → 1 afterwards. The phone showed no message.
   - The first version of the gesture read as "pointing", so the hand was redrawn as a proper fist with the middle finger up.
+
+## Revision: character H, fist #5, gesture toward the viewer
+- **Design** (chosen from `screenshots/egg-designs.png` and `egg-designs-2.png`): H is a plain round head with no face, a bean body, stick limbs and mitten hands. Fist #5 is the back of the hand with folded knuckles, a thumb bulge and a tapered middle finger rising 9 above the knuckles (13 was too long). The fist is now one smooth path, because separate circles looked like popcorn when scaled up.
+- **Walk:** slower (190 px/s, longer stride, about a 2 s cycle) with a 4° lean back and a lazy bounce. Arms hang slightly behind and swing ±19° with a lagging, floppy forearm. The far arm and leg are drawn behind the body and the near ones in front.
+- **Gesture depth:** the arm points at the viewer, so it shows only as a short cone from the shoulder, widening toward us and vanishing behind the fist.
+  - The fist grows from ×0.6 to ×1.9, so it ends up wider than the head, and moves in front of the chest with the finger crossing the chin.
+  - A thin black edge (halo) separates each nearer layer from the body behind it.
+  - The whole figure scales 5% from the feet ("leans in").
+- **Renderer:** `pose.skeleton()` returns ordered primitives `{id, tag, attributes}`. MMM-Egg reuses one element per tag:id and reorders the DOM only when the set changes.
+  - A test walks every frame to check each id keeps the same attributes. It caught an id used for two shapes (a polyline and a path), now fixed.
+- **Preview:** `screenshots/phase17-egg-preview.mp4` (recorded from the dev server); frames in `screenshots/phase17-egg.png`. `npm test`: 241 passing.
