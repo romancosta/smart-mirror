@@ -33,3 +33,6 @@ form#login-form { display: flex; gap: 8px; }
 form#login-form input { flex: 1; text-transform: none; }
 [hidden] { display: none !important; }
 .slider #volume-val { min-width: 3.2em; margin: 0; text-align: right; }
+.egg { display: block; margin: 28px auto 0; padding: 10px 14px; background: transparent; border: none; opacity: 0.45; }
+.egg svg { display: block; fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.egg:active { background: transparent; opacity: 0.8; }

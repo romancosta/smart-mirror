@@ -16,8 +16,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -52,6 +52,7 @@ class Controller {
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
 			fantasy: this.fantasy,
 			sounds: { enabled: s.sounds.enabled, events: this.soundEvents, quiet: this.soundQuiet, volume: this.volumeLevel },
+			egg: this.eggEnabled,
 			brightness: this.brightness,
 			qr: this.qrVisible
 		};
@@ -72,7 +73,8 @@ class Controller {
 			sounds: (b) => this.sounds(b),
 			volume: (b) => this.setVolume(b),
 			standings: (b) => this.setStandings(b),
-			screen: (b) => this.screen(b)
+			screen: (b) => this.screen(b),
+			egg: () => this.egg()
 		};
 	}
 
@@ -209,6 +211,13 @@ class Controller {
 			this.detail.choice = choice;
 			this.emit("CONTROL_ACTION", { kind: "team", action: "open", team: t.key, standings: choice, keepTimer: true, seconds: Math.ceil((this.detail.until - this.now()) / 1000) });
 		}
+		return {};
+	}
+
+	/** The unmarked egg at the bottom of the phone page. */
+	egg () {
+		if (!this.eggEnabled) throw userError("Nothing here.", 404);
+		this.emit("CONTROL_ACTION", { kind: "egg" });
 		return {};
 	}
 

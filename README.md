@@ -154,6 +154,13 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 
 `install.sh` and `update.sh` install it (`scripts/install-heat-guard.sh`).
 
+## Easter egg
+
+The faint, unlabeled egg at the very bottom of the phone page sets it off. A white stick figure walks in from the left across the middle of the mirror. He stops in the centre, turns to face you, flips you the bird, turns back and walks off the right edge.
+- It takes about 10 s. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
+- Taps while it's playing are ignored.
+- Size, speed and how long he holds the gesture: `MMM-Egg` in `config/config.js`. Remove that block to retire the egg; it then disappears from the phone page too.
+
 ## Pi temperature
 
 A small car-style temperature gauge under the stock ticker shows the Pi's CPU temperature.
@@ -443,7 +450,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_16_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_17_NOTES.md`.
 
 ## Not built yet (future phases)
 

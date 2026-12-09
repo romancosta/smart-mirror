@@ -1,0 +1,7 @@
+{
+  "name": "mmm-egg",
+  "version": "1.0.0",
+  "description": "Smart mirror easter egg (phone page → stick figure); no dependencies",
+  "private": true,
+  "license": "MIT"
+}

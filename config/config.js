@@ -245,6 +245,17 @@ const config = {
 			}
 		},
 		{
+			// The phone page's unmarked egg (bottom of the page) sets this off. No screen position: it draws its own
+			// layer in the middle only while it plays (~10 s) and hides the news widget meanwhile.
+			module: "MMM-Egg",
+			config: {
+				heightPx: 420,
+				speed: 260, // px/s
+				hold: 2.2, // seconds the gesture is held
+				hide: ["MMM-CenterNews"]
+			}
+		},
+		{
 			// Sound cues on the mirror speakers (no on-screen UI). Switch on/off and test each sound from the phone page.
 			// Basketball ("key-moments"): tipoff, end of each quarter, 2 min left in the 4th, lead changes in the last 2 min.
 			// Soccer / football ("scores"): every score either way. Any team: a chime when a game ends in a win.

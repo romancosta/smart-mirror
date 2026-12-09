@@ -1,0 +1,4 @@
+/* White strokes on black, nothing filled. Sits above everything only while it plays. */
+.egg-layer { display: none; position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+.egg-fig { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: center; will-change: transform; }
+.egg-fig * { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }

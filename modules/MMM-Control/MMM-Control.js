@@ -42,6 +42,8 @@ Module.register("MMM-Control", {
 			this.sendNotification(a.action === "open" ? "TEAM_DETAIL_OPEN" : "TEAM_DETAIL_CLOSE", a);
 		} else if (a.kind === "fantasy") {
 			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
+		} else if (a.kind === "egg") {
+			this.sendNotification("EASTER_EGG");
 		} else if (a.kind === "qr") {
 			if (a.visible === false) this.hide(600, () => {}, { lockString: "control-qr" });
 			else this.show(600, () => {}, { lockString: "control-qr" });

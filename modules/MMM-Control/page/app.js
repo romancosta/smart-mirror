@@ -106,6 +106,7 @@ function render () {
 	$("fantasy-open").className = state.detail && state.detail.fantasy ? "on" : "";
 	$("news").checked = state.news.enabled;
 	const hasVolume = state.sounds.volume !== null && state.sounds.volume !== undefined;
+	$("egg").hidden = !state.egg;
 	$("sounds-section").hidden = !state.sounds.events.length && !hasVolume;
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
@@ -169,6 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 	$("volume").addEventListener("input", (e) => { $("volume-val").textContent = `${e.currentTarget.value}%`; });
 	$("volume").addEventListener("change", (e) => run("volume", { value: Number(e.currentTarget.value) }));
+	$("egg").addEventListener("click", (e) => run("egg", {}, e.currentTarget));
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("qr").addEventListener("change", (e) => run("screen", { action: "qr", value: e.currentTarget.checked }));

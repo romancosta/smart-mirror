@@ -73,6 +73,7 @@ module.exports = NodeHelper.create({
 				this.sendSocketNotification(n, p);
 				if (n === "CONTROL_SETTINGS") soundsBus.emit("settings", p); // sound on/off reaches MMM-Sounds directly
 			},
+			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
 		});
