@@ -97,10 +97,10 @@ pm2 restart magicmirror         # restart after editing config
 
 All of it lives in `~/smart-mirror/config/config.js`. Open it with `nano ~/smart-mirror/config/config.js` (save with Ctrl+O then Enter, exit with Ctrl+X), then `pm2 restart magicmirror`.
 
-**Stock ticker:** easiest from the phone page (it checks that the symbol returns a quote before saving). Or over SSH (prompts you; this also clears a ticker picked on the phone):
+**Stocks (up to 5):** easiest from the phone page, Info tab: add a ticker (it checks that the symbol returns a quote first), move it up or down, remove it, or tap a favorite. The mirror shows them as a small table with today's mini chart per stock; text gets a step smaller for each stock added. Or over SSH (this also clears the list picked on the phone):
 
 ```bash
-~/smart-mirror/scripts/set-ticker.sh
+~/smart-mirror/scripts/set-ticker.sh MOD AAPL SPY
 ```
 
 **Location** (prompts for a US ZIP; updates weather coordinates and lets you pick the nearest NOAA tide station):

@@ -1,10 +1,17 @@
+/* Greyscale only, strokes only: up = bright, down = grey. Sizes per ticker count are set inline (MMM-Stock.js SIZES). */
 .stock.align-left { text-align: left; }
 .stock.align-right { text-align: right; }
-.stock-head { font-size: 32px; line-height: 1.2; }
-.stock-symbol { font-size: 28px; letter-spacing: 0.08em; margin-right: 18px; }
-.stock-price { font-size: 44px; }
-.stock-change { font-size: 28px; }
-.stock-change.up { color: var(--color-text-bright); }   /* greyscale only: up = bright, down = grey */
+.stock.align-right .stock-table { margin-left: auto; }
+.stock-table { border-collapse: collapse; line-height: 1.2; }
+.stock-table td { border-bottom: 1px solid #222; white-space: nowrap; padding: 0; vertical-align: middle; }
+.stock-symbol { letter-spacing: 0.08em; color: var(--color-text-dimmed); text-align: left; }
+.stock-price, .stock-change { text-align: right; padding-left: 18px !important; }
+.stock-change.up { color: var(--color-text-bright); }
 .stock-change.down { color: var(--color-text); }
-.stock-status { font-size: 18px; letter-spacing: 0.1em; }
-.stock-msg { font-size: 22px; }
+.stock-msg { font-size: 0.7em; padding-left: 18px !important; }
+.stock-spark { display: block; margin-left: 22px; overflow: visible; }
+.stock-spark-base { stroke: #333; stroke-width: 1; stroke-dasharray: 3 5; }
+.stock-spark-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.stock-spark-line.up { stroke: #fff; }
+.stock-spark-line.down { stroke: #8a8a8a; }
+.stock-status { font-size: 18px; letter-spacing: 0.1em; margin-top: 12px; }

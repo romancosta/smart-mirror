@@ -131,4 +131,58 @@ async function fetchQuote (config, { fetchImpl = globalThis.fetch, finnhubKey = 
 	throw new Error(errors.join("; ") || "no sources configured");
 }
 
-module.exports = { mapStatus, parseNasdaq, parseYahoo, parseFinnhub, fetchQuote, SOURCES };
+// ---------------------------------------------------------------- intraday line (mini chart)
+const MAX_POINTS = 80;
+
+/** Keep at most n points, evenly spaced, always including the last (latest) one. */
+function thin (points, n = MAX_POINTS) {
+	if (points.length <= n) return points;
+	const out = [];
+	for (let i = 0; i < n; i++) out.push(points[Math.round((i * (points.length - 1)) / (n - 1))]);
+	return out;
+}
+
+/** Yahoo v8 chart, interval=5m&range=1d: closes (nulls skipped) + previous close. */
+function parseYahooIntraday (json) {
+	const r = json && json.chart && json.chart.result && json.chart.result[0];
+	const closes = r && r.indicators && r.indicators.quote && r.indicators.quote[0] && r.indicators.quote[0].close;
+	if (!Array.isArray(closes)) throw new Error("yahoo: no intraday data");
+	const points = closes.map(num).filter((n) => n !== null && n > 0);
+	const prevClose = num(r.meta && (r.meta.chartPreviousClose ?? r.meta.previousClose));
+	if (points.length < 2) throw new Error("yahoo: too few intraday points");
+	return { points: thin(points), prevClose };
+}
+
+/** Nasdaq /api/quote/<sym>/chart: data.chart = [{x: ms, y: price}], data.previousClose = "$123.45". */
+function parseNasdaqIntraday (json) {
+	const d = json && json.data;
+	if (!d || !Array.isArray(d.chart)) throw new Error("nasdaq: no intraday data");
+	const points = d.chart.map((p) => num(p && p.y)).filter((n) => n !== null && n > 0);
+	if (points.length < 2) throw new Error("nasdaq: too few intraday points");
+	return { points: thin(points), prevClose: num(d.previousClose) };
+}
+
+const INTRADAY = {
+	yahoo: async (symbol, ctx) => {
+		let lastErr;
+		for (const host of ["query1", "query2"]) {
+			try {
+				return parseYahooIntraday(await getJson(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=1d`, ctx.fetchImpl, ctx.timeoutMs));
+			} catch (e) { lastErr = e; }
+		}
+		throw lastErr;
+	},
+	nasdaq: async (symbol, ctx) => parseNasdaqIntraday(await getJson(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/chart?assetclass=${ctx.assetClass === "etf" ? "etf" : "stocks"}`, ctx.fetchImpl, ctx.timeoutMs))
+};
+
+/** Today's price line for the mini chart: Yahoo, then Nasdaq. Throws if neither has it (the row just shows no line). */
+async function fetchIntraday (config, { fetchImpl = globalThis.fetch } = {}) {
+	const ctx = { fetchImpl, timeoutMs: config.requestTimeout || 15000, assetClass: config.assetClass };
+	const errors = [];
+	for (const name of ["yahoo", "nasdaq"]) {
+		try { return await INTRADAY[name](config.symbol, ctx); } catch (e) { errors.push(String(e.message)); }
+	}
+	throw new Error(errors.join("; "));
+}
+
+module.exports = { mapStatus, parseNasdaq, parseYahoo, parseFinnhub, fetchQuote, SOURCES, thin, parseYahooIntraday, parseNasdaqIntraday, fetchIntraday };

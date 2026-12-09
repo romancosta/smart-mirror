@@ -17,16 +17,16 @@ class Controller {
 	/**
 	 * @param {object} o
 	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, brightnessMin)
-	 * @param {string} o.defaultSymbol the ticker in config.js (used when the phone hasn't picked one)
+	 * @param {Array<string|{symbol, assetClass}>} o.defaultSymbols the tickers in config.js (used when the phone hasn't picked any)
 	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
 	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
-		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
+		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
 		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
@@ -35,7 +35,14 @@ class Controller {
 		this.qrVisible = true; // memory only: every MagicMirror start shows the QR code again
 	}
 
-	symbol () { return this.settings.stock.symbol || this.defaultSymbol; }
+	/** What the mirror shows: the phone's list, else config.js's tickers. */
+	list () {
+		return this.settings.stock.list || this.defaultList();
+	}
+
+	defaultList () {
+		return this.defaultSymbols.map((d) => (typeof d === "string" ? { symbol: d, name: null, assetClass: null } : { symbol: d.symbol, name: null, assetClass: d.assetClass || null }));
+	}
 
 	team (key) { return this.teams.find((t) => t.key === String(key)); }
 
@@ -54,7 +61,7 @@ class Controller {
 		const s = this.settings;
 		const open = this.detail && this.detail.until > this.now() ? this.detail : null;
 		return {
-			stock: { symbol: this.symbol(), name: s.stock.symbol ? s.stock.name : null, favorites: s.stock.favorites, isDefault: !s.stock.symbol, defaultSymbol: this.defaultSymbol },
+			stock: { list: this.list().map((x) => ({ symbol: x.symbol, name: x.name })), favorites: s.stock.favorites, max: settingsLib.MAX_STOCKS, isDefault: !s.stock.list },
 			news: { enabled: s.news.enabled, hide: s.news.hide },
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
@@ -75,8 +82,7 @@ class Controller {
 
 	commands () {
 		return {
-			stock: (b) => this.setStock(b),
-			favorite: (b) => this.favorite(b),
+			stocks: (b) => this.stocks(b),
 			news: (b) => this.setNews(b),
 			team: (b) => this.teamAction(b),
 			fantasy: (b) => this.fantasyAction(b),
@@ -89,34 +95,55 @@ class Controller {
 		};
 	}
 
-	async setStock ({ symbol }) {
+	/** {action: "add"|"remove"|"up"|"down", symbol}. Add checks a live quote first; the list order is the mirror's order. */
+	async stocks ({ action, symbol }) {
 		const sym = settingsLib.normalizeSymbol(symbol);
 		if (!sym) throw userError("Use a ticker like AAPL, SPY or BRK.B.");
-		if (!this.lookups.hit("quote")) throw userError("Too many lookups. Wait a minute.", 429);
-		let q;
-		try {
-			q = await this.fetchQuote({ symbol: sym });
-		} catch (e) {
-			this.log.warn(`[MMM-Control] quote check for ${sym} failed: ${e.message}`);
-			throw userError(`No quote found for ${sym}. Check the symbol.`);
+		const list = this.list().map((x) => ({ ...x }));
+		const at = list.findIndex((x) => x.symbol === sym);
+		const max = settingsLib.MAX_STOCKS;
+		let message;
+		if (action === "add") {
+			if (at >= 0) throw userError(`${sym} is already on the mirror.`);
+			if (list.length >= max) throw userError(`The mirror shows up to ${max} stocks. Remove one first.`);
+			if (!this.lookups.hit("quote")) throw userError("Too many lookups. Wait a minute.", 429);
+			let q;
+			try {
+				q = await this.fetchQuote({ symbol: sym });
+			} catch (e) {
+				this.log.warn(`[MMM-Control] quote check for ${sym} failed: ${e.message}`);
+				throw userError(`No quote found for ${sym}. Check the symbol.`);
+			}
+			list.push({ symbol: sym, name: q.name || null, assetClass: q.assetClass || null });
+			this.addFavorite(sym, list);
+			message = `Added ${sym}${q.name ? ` (${q.name})` : ""}.`;
+		} else if (action === "remove") {
+			if (at < 0) throw userError(`${sym} isn't on the mirror.`);
+			if (list.length <= 1) throw userError("Keep at least one stock.");
+			list.splice(at, 1);
+			message = `Removed ${sym}.`;
+		} else if (action === "up" || action === "down") {
+			if (at < 0) throw userError(`${sym} isn't on the mirror.`);
+			const to = at + (action === "up" ? -1 : 1);
+			if (to < 0 || to >= list.length) return {};
+			[list[at], list[to]] = [list[to], list[at]];
+		} else {
+			throw userError("Bad value.");
 		}
-		this.settings.stock = { ...this.settings.stock, symbol: sym, name: q.name || null, assetClass: q.assetClass || null };
+		this.settings.stock.list = list;
 		this.persist();
-		return { message: `Mirror now shows ${sym}${q.name ? ` (${q.name})` : ""}.` };
+		return message ? { message } : {};
 	}
 
-	favorite ({ symbol, on }) {
-		const sym = settingsLib.normalizeSymbol(symbol);
-		if (!sym || typeof on !== "boolean") throw userError("Bad favorite.");
+	/** Every added ticker becomes a quick-pick favorite; when full, the oldest one not on the mirror makes room. */
+	addFavorite (sym, list) {
 		const favs = this.settings.stock.favorites.filter((f) => f !== sym);
-		if (on) {
-			if (sym !== this.symbol()) throw userError("Only the ticker on the mirror can be starred."); // already quote-checked
-			if (favs.length >= settingsLib.MAX_FAVORITES) throw userError(`Favorites are full (${settingsLib.MAX_FAVORITES}). Remove one first.`);
-			favs.push(sym);
+		if (favs.length >= settingsLib.MAX_FAVORITES) {
+			const drop = favs.findIndex((f) => !list.some((x) => x.symbol === f));
+			favs.splice(drop >= 0 ? drop : 0, 1);
 		}
+		favs.push(sym);
 		this.settings.stock.favorites = favs;
-		this.persist();
-		return {};
 	}
 
 	/** {enabled} switches the widget; {hide: [...]} replaces the "hide stories mentioning" list. */

@@ -6,11 +6,14 @@ let csrf = "";
 let state = null;
 let busy = false;
 
+let toastTimer = null;
+/** Shows a message in the toast above the tab bar; info fades after 3.5 s, errors after 6 s. */
 function status (msg, isError = false) {
 	const s = $("status");
+	clearTimeout(toastTimer);
 	s.textContent = msg || "";
-	s.className = isError ? "status err" : "status";
-	if (msg && !isError) setTimeout(() => { if (s.textContent === msg) s.textContent = ""; }, 4000);
+	s.className = `toast${msg ? " show" : ""}${isError ? " err" : ""}`;
+	if (msg) toastTimer = setTimeout(() => { s.classList.remove("show"); }, isError ? 6000 : 3500);
 }
 
 function el (tag, text, cls) {
@@ -50,6 +53,7 @@ async function run (cmd, body, button) {
 	} finally {
 		busy = false;
 		if (button) button.disabled = false;
+		if (state) renderStocks(state.stock); // list-full / first / last buttons stay disabled where they should
 	}
 }
 
@@ -60,25 +64,82 @@ async function load () {
 	csrf = data.csrf;
 	$("login").hidden = data.authed;
 	$("app").hidden = !data.authed;
-	if (data.authed) { state = data; render(); } else { $("pin").focus(); }
+	$("tabbar").hidden = !data.authed;
+	document.body.classList.toggle("locked", !data.authed);
+	if (data.authed) { state = data; render(); $("page-title").textContent = $(`tab-${tab}`).dataset.title; } else { $("page-title").textContent = "Mirror"; $("pin").focus(); }
 }
 
-function render () {
-	const s = state.stock;
-	$("stock-current").textContent = s.symbol;
-	$("stock-name").textContent = s.name || (s.isDefault ? "default from config" : "");
-	const starred = s.favorites.includes(s.symbol);
-	$("star").textContent = starred ? "★" : "☆";
-	$("star").setAttribute("aria-pressed", String(starred));
+const TABS = ["screen", "info", "sound", "fun"];
+let tab = "screen";
 
+/** Hides a tab (and its button) when the mirror has nothing for it, e.g. no sound card. */
+function setTabAvailable (name, on) {
+	const btn = document.querySelector(`#tabbar [data-tab="${name}"]`);
+	btn.hidden = !on;
+	if (!on && tab === name) showTab("screen");
+}
+
+function showTab (name, fromTap = false) {
+	if (!TABS.includes(name)) name = "screen";
+	const btn = document.querySelector(`#tabbar [data-tab="${name}"]`);
+	if (btn.hidden) name = "screen";
+	if (fromTap && name === tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+	tab = name;
+	for (const t of TABS) {
+		$(`tab-${t}`).hidden = t !== name;
+		document.querySelector(`#tabbar [data-tab="${t}"]`).toggleAttribute("aria-current", t === name);
+		if (t === name) document.querySelector(`#tabbar [data-tab="${t}"]`).setAttribute("aria-current", "page");
+	}
+	if (!$("app").hidden) $("page-title").textContent = $(`tab-${name}`).dataset.title;
+	try { localStorage.setItem("mirror-tab", name); } catch { /* private mode */ }
+	history.replaceState(null, "", `#${name}`);
+	window.scrollTo(0, 0);
+}
+
+/** Stocks card: the mirror's list in order (move up/down, remove), an Add box, and favorite chips that toggle. */
+function renderStocks (s) {
+	const shown = s.list.map((x) => x.symbol);
+	const full = shown.length >= s.max;
+	$("stocks-title").textContent = `Stocks · ${shown.length} of ${s.max}`;
+	const list = $("stock-list");
+	list.replaceChildren();
+	s.list.forEach((x, i) => {
+		const row = el("div", undefined, "stock-row");
+		const txt = el("span", undefined, "row-text");
+		txt.appendChild(el("span", x.symbol, "stock-sym"));
+		if (x.name) txt.appendChild(el("span", x.name, "hint"));
+		row.appendChild(txt);
+		const btn = (label, aria, action, disabled, cls) => {
+			const b = el("button", label, `sq${cls ? ` ${cls}` : ""}`);
+			b.type = "button";
+			b.disabled = disabled;
+			b.setAttribute("aria-label", `${aria} ${x.symbol}`);
+			b.addEventListener("click", () => run("stocks", { action, symbol: x.symbol }, b));
+			row.appendChild(b);
+		};
+		btn("▲", "Move up", "up", i === 0);
+		btn("▼", "Move down", "down", i === s.list.length - 1);
+		btn("✕", "Remove", "remove", s.list.length <= 1, "x");
+		list.appendChild(row);
+	});
+	$("symbol").disabled = full;
+	$("stock-add").disabled = full;
+	$("stock-hint").textContent = full ? `${s.max} is the most. Remove one to add another.` : "Top of the list = top of the mirror. Favorites: tap to add or remove.";
 	const favs = $("favorites");
 	favs.replaceChildren();
 	for (const f of s.favorites) {
-		const b = el("button", f, f === s.symbol ? "on" : "");
+		const on = shown.includes(f);
+		const b = el("button", f, on ? "on" : "");
 		b.type = "button";
-		b.addEventListener("click", () => f !== s.symbol && run("stock", { symbol: f }, b));
+		b.setAttribute("aria-pressed", String(on));
+		b.disabled = (!on && full) || (on && shown.length <= 1);
+		b.addEventListener("click", () => run("stocks", { action: on ? "remove" : "add", symbol: f }, b));
 		favs.appendChild(b);
 	}
+}
+
+function render () {
+	renderStocks(state.stock);
 
 	const teams = $("teams");
 	teams.replaceChildren();
@@ -88,7 +149,7 @@ function render () {
 		open.type = "button";
 		open.addEventListener("click", () => run("team", { action: "open", team: t.key }, open));
 		row.appendChild(open);
-		row.appendChild(el("span", t.standings[t.choice] || "", "dim"));
+		if (t.standings.length <= 1) row.appendChild(el("span", t.standings[t.choice] || "", "hint"));
 		if (t.standings.length > 1) {
 			const seg = el("div", undefined, "seg");
 			t.standings.forEach((label, i) => {
@@ -107,7 +168,6 @@ function render () {
 	$("news").checked = state.news.enabled;
 	const hasVolume = state.sounds.volume !== null && state.sounds.volume !== undefined;
 	$("egg").hidden = !state.egg;
-	$("menu-btn").hidden = !(state.animations || []).length;
 	const al = $("anim-list");
 	if (al.childElementCount !== (state.animations || []).length) {
 		al.replaceChildren();
@@ -118,7 +178,8 @@ function render () {
 			al.appendChild(b);
 		}
 	}
-	$("sounds-section").hidden = !state.sounds.events.length && !hasVolume;
+	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume);
+	setTabAvailable("fun", (state.animations || []).length > 0);
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
 	if (hasVolume && document.activeElement !== $("volume")) $("volume").value = String(state.sounds.volume);
@@ -138,8 +199,9 @@ function render () {
 		b.addEventListener("click", () => run("news", { hide: state.news.hide.filter((x) => x !== w) }, b));
 		hide.appendChild(b);
 	}
-	$("brightness").value = String(state.brightness);
-	$("wifi-row").hidden = !(state.wifi && state.wifi.available);
+	if (document.activeElement !== $("brightness")) $("brightness").value = String(state.brightness);
+	$("brightness-val").textContent = `${$("brightness").value}%`;
+	$("wifi-group").hidden = !(state.wifi && state.wifi.available);
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
 }
 
@@ -158,11 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		const v = $("symbol").value.trim();
 		if (!/^[A-Za-z]{1,5}([.-][A-Za-z]{1,2})?$/.test(v)) { status("Use a ticker like AAPL, SPY or BRK.B.", true); return; }
 		status(`Checking ${v.toUpperCase()}…`);
-		run("stock", { symbol: v }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("symbol").value = ""; });
-	});
-	$("star").addEventListener("click", () => {
-		const s = state.stock;
-		run("favorite", { symbol: s.symbol, on: !s.favorites.includes(s.symbol) }, $("star"));
+		run("stocks", { action: "add", symbol: v }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("symbol").value = ""; });
 	});
 	$("team-close").addEventListener("click", async (e) => {
 		const b = e.currentTarget;
@@ -183,23 +241,11 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("volume").addEventListener("input", (e) => { $("volume-val").textContent = `${e.currentTarget.value}%`; });
 	$("volume").addEventListener("change", (e) => run("volume", { value: Number(e.currentTarget.value) }));
 	$("egg").addEventListener("click", (e) => run("egg", {}, e.currentTarget));
-	// Menu sidebar: Menu → Settings → Animations.
-	const pages = { main: "Menu", settings: "Settings", animations: "Animations" };
-	const back = { settings: "main", animations: "settings" };
-	let page = "main";
-	const show = (p) => {
-		page = p;
-		$("menu-title").textContent = pages[p];
-		$("menu-main").hidden = p !== "main"; $("menu-settings-page").hidden = p !== "settings"; $("menu-animations-page").hidden = p !== "animations";
-		$("menu-back").hidden = p === "main";
-	};
-	const open = (on) => { $("menu").hidden = !on; $("scrim").hidden = !on; $("menu-btn").setAttribute("aria-expanded", String(on)); if (on) show("main"); };
-	$("menu-btn").addEventListener("click", () => open(true));
-	$("menu-close").addEventListener("click", () => open(false));
-	$("scrim").addEventListener("click", () => open(false));
-	$("menu-back").addEventListener("click", () => show(back[page] || "main"));
-	$("menu-settings").addEventListener("click", () => show("settings"));
-	$("menu-animations").addEventListener("click", () => show("animations"));
+	for (const b of document.querySelectorAll("#tabbar [data-tab]")) b.addEventListener("click", () => showTab(b.dataset.tab, true));
+	showTab((location.hash || "").slice(1) || localStorage.getItem("mirror-tab") || "screen");
+	// Coming back to the page (phone unlocked, app switched back): pick up changes made elsewhere.
+	document.addEventListener("visibilitychange", () => { if (!document.hidden && state) load().catch(() => {}); });
+	$("brightness").addEventListener("input", (e) => { $("brightness-val").textContent = `${e.currentTarget.value}%`; });
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
