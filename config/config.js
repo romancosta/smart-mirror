@@ -259,7 +259,7 @@ const config = {
 				cartwheelSpeed: 460, // px/s across the screen
 				random: {
 					enabled: true, // false = the cartwheel never plays on its own
-					animations: ["cartwheel"],
+					animations: ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"],
 					maxPerDay: 5,
 					minGapMinutes: 60,
 					extraMinutesMax: 300, // after the gap, a random 1…300 min more (about 4 a day inside the window: mostly 3-5, sometimes 2)

@@ -1,7 +1,9 @@
 /* MMM-Egg — little animations of one stick character across the middle of the mirror. White on black. The news widget
  * is hidden while one plays (lockString, so nothing else can bring it back mid-act) and restored afterwards.
- *   bird      — the phone page's unmarked egg: he strolls in, turns to face you, thrusts a middle finger, strolls out.
- *   cartwheel — plays at random by itself (max a few a day, an hour apart: see `random`; lib/schedule.js). */
+ *   bird — the phone page's unmarked egg: he strolls in, turns to face you, thrusts a middle finger, strolls out.
+ *   the rest (acts.js) play at random by themselves (max a few a day, an hour apart: see `random`; lib/schedule.js):
+ *   cartwheel, sprint, runbird, wipeout, parabike, moonwalk, pogo, skate, peekaboo.
+ *   Holding the phone egg down plays the next one in that list right away (a preview: not counted). */
 Module.register("MMM-Egg", {
 	defaults: {
 		heightPx: 420, // figure height on screen
@@ -9,7 +11,7 @@ Module.register("MMM-Egg", {
 		// Random extra animations (server-side schedule, saved so a restart can't reset the limits):
 		random: {
 			enabled: true,
-			animations: ["cartwheel"],
+			animations: ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"],
 			maxPerDay: 5,
 			minGapMinutes: 60, // at least this long since the last one (60 → never two in one hour)
 			extraMinutesMax: 300, // …then a random 1…this many minutes more (≈4 a day in the window, 2-5)
@@ -21,7 +23,7 @@ Module.register("MMM-Egg", {
 		hide: ["MMM-CenterNews"] // hidden while it plays
 	},
 
-	getScripts () { return [this.file("pose.js")]; },
+	getScripts () { return [this.file("pose.js"), this.file("acts.js")]; },
 	getStyles () { return ["MMM-Egg.css"]; },
 
 	start () {
@@ -30,17 +32,25 @@ Module.register("MMM-Egg", {
 		this.sendSocketNotification("EGG_INIT", { random: this.config.random });
 	},
 
-	notificationReceived (n) {
-		if (n === "EASTER_EGG" && !this.playing) this.play("bird");
+	notificationReceived (n, p) {
+		if (n === "EASTER_EGG" && !this.playing) this.play(p && p.act === "next" ? this.nextPreview() : "bird");
 		// A team / fantasy panel is up in the middle: random animations wait (the expiry covers a missed "close").
 		else if (n === "TEAM_DETAIL_OPEN" || n === "FANTASY_DETAIL_OPEN") this.panelUntil = Date.now() + 130 * 1000;
 		else if (n === "TEAM_DETAIL_CLOSE" || n === "FANTASY_DETAIL_CLOSE") this.panelUntil = 0;
 	},
 
 	socketNotificationReceived (n, p) {
-		if (n !== "EGG_PLAY" || !p || p.animation !== "cartwheel" || this.playing || Date.now() < this.panelUntil) return;
+		if (n !== "EGG_PLAY" || !p || !EggActs.RANDOM.includes(p.animation) || this.playing || Date.now() < this.panelUntil) return;
 		this.play(p.animation);
 		this.sendSocketNotification("EGG_STARTED", { id: p.id }); // only now does it count toward the daily limit
+	},
+
+	/** Preview: each long press plays the next act of the random list, round and round. */
+	nextPreview () {
+		const list = this.config.random.animations.filter((a) => EggActs.RANDOM.includes(a));
+		if (!list.length) return "cartwheel";
+		this.previewAt = ((this.previewAt ?? -1) + 1) % list.length;
+		return list[this.previewAt];
 	},
 
 	svg (tag, attrs, parent) {
@@ -76,35 +86,41 @@ Module.register("MMM-Egg", {
 
 	others () { return MM.getModules().filter((m) => this.config.hide.includes(m.name)); },
 
+	/** Settings an act needs, measured once per play (no layout reads per frame). */
+	stage () {
+		const c = this.config;
+		const u = c.heightPx / 116; // px per figure unit (the svg's viewBox is 116 tall)
+		const top = Math.round(window.innerHeight / 2 - c.heightPx / 2);
+		return {
+			screenW: window.innerWidth, screenH: window.innerHeight, H: c.heightPx, u, top, groundY: top + 112 * u,
+			speed: c.speed, pause: c.pause, turn: c.turn, raise: c.raise, hold: c.hold, lower: c.lower, cartwheelSpeed: c.cartwheelSpeed
+		};
+	},
+
 	play (kind = "bird") {
 		this.playing = true;
 		const lock = { lockString: "easter-egg" };
 		this.others().forEach((m) => m.hide(300, () => {}, lock));
 		this.fig = this.fig || this.build();
-		const c = this.config;
-		const screenW = window.innerWidth;
-		const figW = c.heightPx * 0.45;
-		const cart = kind === "cartwheel";
-		const cfg = cart
-			? { screenW, figW: c.heightPx * 0.5, speed: c.cartwheelSpeed, unit: c.heightPx / 116 }
-			: { screenW, figW, speed: c.speed, stride: c.heightPx * 1.05, pause: c.pause, turn: c.turn, raise: c.raise, hold: c.hold, lower: c.lower };
-		const frameAt = cart ? EggPose.cartFrame : EggPose.frame;
-		const skeletonOf = cart ? EggPose.cartSkeleton : EggPose.skeleton;
-		const w = c.heightPx * 80 / 116; // the svg's width (viewBox aspect); no layout reads per frame
-		const top = Math.round(window.innerHeight / 2 - c.heightPx / 2);
+		const st = this.stage();
+		const act = EggActs.make(kind, st);
+		const w = this.config.heightPx * 80 / 116; // the svg's width (viewBox aspect)
 		this.fig.layer.style.display = "block";
 		const t0 = performance.now();
 		const finish = () => {
 			this.fig.layer.style.display = "none";
+			this.draw([]);
 			this.others().forEach((m) => m.show(300, () => {}, lock));
 			this.playing = false;
 		};
 		const step = (now) => {
-			const f = frameAt((now - t0) / 1000, cfg);
+			const f = act.render((now - t0) / 1000);
 			if (f.done) return finish();
-			const sk = skeletonOf(f);
-			this.fig.s.style.transform = `translate(${Math.round(f.x - w / 2)}px, ${top}px) scale(${((f.scaleX || 1) * sk.zoom).toFixed(3)}, ${sk.zoom})`;
-			this.draw(sk.prims);
+			const z = f.zoom || 1;
+			// Rotation (flips, sway) about (0, pivot) in figure units; the transform origin is the svg's bottom centre (y = 4).
+			const spin = f.rot ? ` translate(0px, ${((f.pivot - 4) * st.u).toFixed(1)}px) rotate(${f.rot.toFixed(2)}deg) translate(0px, ${((4 - f.pivot) * st.u).toFixed(1)}px)` : "";
+			this.fig.s.style.transform = `translate(${Math.round(f.x - w / 2)}px, ${Math.round(st.top + (f.y || 0))}px)${spin} scale(${((f.sx ?? 1) * z).toFixed(3)}, ${z})`;
+			this.draw(f.prims);
 			requestAnimationFrame(step);
 		};
 		requestAnimationFrame(step);
