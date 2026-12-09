@@ -266,3 +266,20 @@ test("controller: menu animations play any act by name; unknown names refused", 
 	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "egg", act: "pogo" }]);
 	assert.throws(() => c.animation({ name: "<x>" }), /Unknown/);
 });
+
+test("acts: loose arms — in skate, moonwalk (bar the spin) and peekaboo no free hand stays above the shoulder for 0.4 s", () => {
+	const A = require(path.join(__dirname, "..", "modules", "MMM-Egg", "acts.js"));
+	const u = 420 / 116; const st = { screenW: 1080, screenH: 1920, H: 420, u, top: 750, groundY: 750 + 112 * u, speed: 190, pause: 0.5, turn: 0.45, raise: 0.3, hold: 0.9, lower: 0.3, cartwheelSpeed: 460 };
+	for (const k of ["skate", "moonwalk", "peekaboo"]) {
+		const a = A.make(k, st); let run = 0; let worst = 0;
+		for (let t = 0; t < a.duration; t += 1 / 50) {
+			const f = a.render(t);
+			if (f.done) break;
+			const spin = k === "moonwalk" && f.sx !== undefined; // the moonwalk spin is exempt
+			const by = Object.fromEntries(f.prims.map((p) => [p.id, p]));
+			const above = ["N", "F"].some((n) => by[`r-arm${n}`] && by[`r-hand${n}`] && Number(by[`r-hand${n}`].a.cy) < Number(by[`r-arm${n}`].a.points.split(" ")[0].split(",")[1]) - 0.5);
+			run = above && !spin ? run + 1 / 50 : 0; worst = Math.max(worst, run);
+		}
+		assert.ok(worst <= 0.4, `${k}: a hand stayed above the shoulder for ${worst.toFixed(2)} s`);
+	}
+});
