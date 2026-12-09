@@ -4,86 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mirror">
 <meta name="robots" content="noindex">
 <title>Mirror</title>
 <link rel="stylesheet" href="/control/app.css">
 <script src="/control/app.js" defer></script>
 </head>
 <body>
-<header><button id="menu-btn" class="icon" type="button" aria-label="Menu" aria-expanded="false" hidden>☰</button><h1>Mirror</h1><p id="status" class="status" role="status" aria-live="polite"></p></header>
+<header class="topbar">
+	<h1 id="page-title">Mirror</h1>
+</header>
 
-<main id="login" hidden>
-	<section>
-		<h2>PIN</h2>
+<p id="status" class="toast" role="status" aria-live="polite"></p>
+
+<main id="login" class="login" hidden>
+	<div class="card login-card">
+		<h2 class="login-title">Enter PIN</h2>
+		<p class="hint">The PIN set on the mirror unlocks this remote.</p>
 		<form id="login-form" autocomplete="off">
 			<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="PIN">
-			<button type="submit">Unlock</button>
+			<button type="submit" class="primary">Unlock</button>
 		</form>
-	</section>
+	</div>
 </main>
 
 <main id="app" hidden>
-	<section>
-		<h2>Stock</h2>
-		<div class="row"><span id="stock-current" class="big"></span><button id="star" class="icon" type="button" aria-label="Favorite">☆</button></div>
-		<p id="stock-name" class="dim"></p>
-		<form id="stock-form" class="row" autocomplete="off">
-			<input id="symbol" type="text" maxlength="8" placeholder="Ticker, e.g. AAPL" autocapitalize="characters" spellcheck="false" aria-label="Ticker">
-			<button type="submit">Set</button>
-		</form>
-		<div id="favorites" class="chips"></div>
+	<!-- ===== Screen tab ===== -->
+	<section id="tab-screen" class="tab" data-title="Screen">
+		<h2 class="group">Power</h2>
+		<div class="card">
+			<div class="seg big-seg" role="group" aria-label="Screen power">
+				<button type="button" data-screen="monitor_on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>On</button>
+				<button type="button" data-screen="monitor_off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>Off</button>
+			</div>
+		</div>
+
+		<h2 class="group">Display</h2>
+		<div class="card">
+			<label class="row-item slider-item">
+				<span class="row-label">Brightness <span id="brightness-val" class="value"></span></span>
+				<input id="brightness" type="range" min="10" max="100" step="5">
+			</label>
+		</div>
+
+		<div id="wifi-group" hidden>
+			<h2 class="group">Network</h2>
+			<div class="card">
+				<label class="row-item" id="wifi-row">
+					<span class="row-text"><span class="row-label">Guest Wi-Fi QR</span><span class="hint">Shows on the mirror. Turns off after a restart.</span></span>
+					<input id="wifi" type="checkbox" class="toggle" role="switch">
+				</label>
+			</div>
+		</div>
 	</section>
 
-	<section>
-		<h2>Teams</h2>
-		<div id="teams" class="list"></div>
-		<div id="fantasy-row" class="team" hidden><button id="fantasy-open" type="button">Fantasy matchup</button><span class="dim">today's games</span></div>
-		<button id="team-close" type="button" class="secondary">Close panel</button>
-	</section>
-
-	<section>
-		<h2>News</h2>
-		<label class="switch"><input id="news" type="checkbox"><span>Show headlines on the mirror</span></label>
-		<p class="dim">Hide stories mentioning (tap a word to remove it):</p>
-		<form id="hide-form" class="row" autocomplete="off">
-			<input id="hide-word" type="text" maxlength="30" placeholder="e.g. Schumer" spellcheck="false" aria-label="Word to hide">
-			<button type="submit">Hide</button>
-		</form>
-		<div id="hide-list" class="chips"></div>
-	</section>
-
-	<section id="sounds-section" hidden>
-		<h2>Sounds</h2>
-		<div id="sound-cues">
-			<label class="switch"><input id="sounds" type="checkbox"><span>Sound cues on the mirror</span></label>
-			<p id="sounds-quiet" class="dim"></p>
-			<form id="sound-test" class="row" autocomplete="off">
-				<select id="sound-event" aria-label="Sound to test"></select>
-				<button type="submit" class="secondary">Test</button>
+	<!-- ===== Info tab ===== -->
+	<section id="tab-info" class="tab" data-title="Info" hidden>
+		<h2 class="group">Stock</h2>
+		<div class="card">
+			<div class="row-item">
+				<span class="row-text"><span id="stock-current" class="big"></span><span id="stock-name" class="hint"></span></span>
+				<button id="star" class="icon-btn" type="button" aria-label="Favorite">☆</button>
+			</div>
+			<form id="stock-form" class="inline-form" autocomplete="off">
+				<input id="symbol" type="text" class="upper" maxlength="8" placeholder="Ticker, e.g. AAPL" autocapitalize="characters" spellcheck="false" aria-label="Ticker">
+				<button type="submit" class="primary">Set</button>
 			</form>
+			<div id="favorites" class="chips"></div>
 		</div>
-		<label id="volume-row" class="slider">Volume <input id="volume" type="range" min="0" max="100" step="5"><span id="volume-val" class="dim"></span></label>
+
+		<h2 class="group">Sports</h2>
+		<div class="card">
+			<p class="hint pad">Tap a team to show its details on the mirror.</p>
+			<div id="teams" class="list"></div>
+			<div id="fantasy-row" class="team" hidden><button id="fantasy-open" type="button">Fantasy matchup</button><span class="hint">today's games</span></div>
+			<button id="team-close" type="button" class="secondary wide">Close panel on mirror</button>
+		</div>
+
+		<h2 class="group">News</h2>
+		<div class="card">
+			<label class="row-item">
+				<span class="row-label">Show headlines</span>
+				<input id="news" type="checkbox" class="toggle" role="switch">
+			</label>
+			<div class="divider"></div>
+			<p class="hint pad">Hide stories mentioning (tap a word to remove it):</p>
+			<form id="hide-form" class="inline-form" autocomplete="off">
+				<input id="hide-word" type="text" maxlength="30" placeholder="e.g. Schumer" spellcheck="false" aria-label="Word to hide">
+				<button type="submit" class="primary">Hide</button>
+			</form>
+			<div id="hide-list" class="chips"></div>
+		</div>
+
+		<button id="egg" type="button" class="egg" aria-label="egg" hidden>
+			<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 2C6.5 2 3 11 3 18a9 9 0 0 0 18 0C21 11 17.5 2 12 2Z"/></svg>
+		</button>
 	</section>
 
-	<section>
-		<h2>Screen</h2>
-		<div class="row">
-			<button type="button" data-screen="monitor_on">On</button>
-			<button type="button" data-screen="monitor_off">Off</button>
+	<!-- ===== Sound tab ===== -->
+	<section id="tab-sound" class="tab" data-title="Sound" hidden>
+		<div id="volume-row">
+			<h2 class="group">Volume</h2>
+			<div class="card">
+				<label class="row-item slider-item">
+					<span class="row-label">Speakers <span id="volume-val" class="value"></span></span>
+					<input id="volume" type="range" min="0" max="100" step="5">
+				</label>
+			</div>
 		</div>
-		<label class="switch" id="wifi-row" hidden><input id="wifi" type="checkbox"><span>Guest Wi-Fi QR on the mirror (off after a restart)</span></label>
-		<label class="slider">Brightness <input id="brightness" type="range" min="10" max="100" step="5"></label>
+
+		<div id="sound-cues">
+			<h2 class="group">Sound cues</h2>
+			<div class="card">
+				<label class="row-item">
+					<span class="row-text"><span class="row-label">Play sound cues</span><span id="sounds-quiet" class="hint"></span></span>
+					<input id="sounds" type="checkbox" class="toggle" role="switch">
+				</label>
+				<div class="divider"></div>
+				<form id="sound-test" class="inline-form" autocomplete="off">
+					<select id="sound-event" aria-label="Sound to test"></select>
+					<button type="submit" class="secondary">Test</button>
+				</form>
+			</div>
+		</div>
 	</section>
-	<button id="egg" type="button" class="egg" aria-label="egg" hidden>
-		<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 2C6.5 2 3 11 3 18a9 9 0 0 0 18 0C21 11 17.5 2 12 2Z"/></svg>
-	</button>
+
+	<!-- ===== Fun tab ===== -->
+	<section id="tab-fun" class="tab" data-title="Animations" hidden>
+		<h2 class="group">Animations</h2>
+		<p class="hint pad">Tap one to play it on the mirror now.</p>
+		<div id="anim-list" class="tiles"></div>
+	</section>
 </main>
-<div id="scrim" class="scrim" hidden></div>
-<nav id="menu" class="menu" hidden aria-label="Menu">
-	<div class="menu-head"><button id="menu-back" class="icon" type="button" aria-label="Back" hidden>‹</button><h2 id="menu-title">Menu</h2><button id="menu-close" class="icon" type="button" aria-label="Close">×</button></div>
-	<div id="menu-main" class="list"><button id="menu-settings" type="button">Settings</button></div>
-	<div id="menu-settings-page" class="list" hidden><button id="menu-animations" type="button">Animations</button></div>
-	<div id="menu-animations-page" class="list" hidden><p class="dim">Tap one to play it on the mirror now.</p><div id="anim-list" class="list"></div></div>
+
+<nav id="tabbar" class="tabbar" aria-label="Sections" hidden>
+	<button type="button" data-tab="screen" aria-label="Screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg><span>Screen</span></button>
+	<button type="button" data-tab="info" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Info</span></button>
+	<button type="button" data-tab="sound" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound</span></button>
+	<button type="button" data-tab="fun" aria-label="Animations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v7M12 9l-4.5 3M12 9l4.5-2M12 13.5l-3.5 7M12 13.5l3.5 7"/></svg><span>Fun</span></button>
 </nav>
 </body>
 </html>

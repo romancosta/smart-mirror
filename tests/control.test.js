@@ -509,3 +509,16 @@ test("controller: guest Wi-Fi QR — hidden by default, only offered when an ima
 	assert.throws(() => c.screen({ action: "wifi" }), /Bad value/);
 	assert.equal(controller({ wifiQr: () => true }).c.state().wifi.visible, false, "off again after a restart");
 });
+
+test("page: every element app.js looks up exists, and the app shell has its tabs, animations and egg", () => {
+	const html = fs.readFileSync(path.join(CTL, "page", "index.html"), "utf8");
+	const js = fs.readFileSync(path.join(CTL, "page", "app.js"), "utf8");
+	const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+	for (const [, id] of js.matchAll(/\$\("([^"]+)"\)/g)) assert.ok(ids.has(id), `#${id} missing from index.html`);
+	for (const t of ["screen", "info", "sound", "fun"]) {
+		assert.ok(ids.has(`tab-${t}`), `tab-${t} section`);
+		assert.match(html, new RegExp(`data-tab="${t}"`), `${t} tab button`);
+	}
+	for (const id of ["anim-list", "egg", "wifi", "volume", "brightness", "news", "sounds"]) assert.ok(ids.has(id), id);
+	assert.match(html, /viewport-fit=cover/, "safe-area insets");
+});
