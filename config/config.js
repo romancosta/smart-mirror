@@ -286,13 +286,14 @@ const config = {
 		{
 			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
 			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
-			// Small QR code to it at the top centre, always on; the phone page can hide it until MagicMirror restarts.
+			// Small QR code to it left of the temperature, always on. A guest Wi-Fi QR (your image in data/) can be switched on beside it.
 			module: "MMM-Control",
 			position: "top_center",
 			config: {
 				panelSeconds: 60, // team / fantasy panels close themselves after this long
 				qrSize: 130, // px
-				qrCenterX: 590, // px from the left: centre of the gap between the clock and the temperature
+				qrCenterX: 705, // px from the left: the remote QR (always on), right part of the gap between the clock and the temperature
+				wifiCenterX: 535, // px from the left: the guest Wi-Fi QR (switch on the phone page), left of the remote QR
 				qrCenterY: 132, // px from the top: centre of the band above the 5-day forecast divider
 				qrInvert: true, // white-on-black QR; set false if a phone won't scan it
 				audioCard: "Headphones", // speakers for the phone page's volume slider (null = no slider)

@@ -1,10 +1,11 @@
-/* MMM-Control — mirror side of the phone page. Shows a small QR code to it (top centre), which the phone can hide
+/* MMM-Control — mirror side of the phone page. Shows a small QR code to it (left of the temperature, always on) and, on request from the phone page, a guest Wi-Fi QR beside it.
  * until the next restart. Relays the phone's commands to other modules as notifications (no restarts). */
 Module.register("MMM-Control", {
 	defaults: {
 		qrSize: 130, // px
-		qrCenterX: 590, // px from the left edge: centre of the gap between the clock (right edge ~370) and the temperature (left edge ~810)
+		qrCenterX: 705, // px from the left edge: the remote code, always shown, in the right half of the gap between the clock (right edge ~370) and the temperature (left edge ~810)
 		qrCenterY: 132, // px from the top: centre of the band between the top margin and the line above the 5-day forecast (~215)
+		wifiCenterX: 535, // px from the left edge: the guest Wi-Fi code, to the left of the remote code (same height)
 		wifiSize: 160, // px tall (the band above the forecast divider is ~165 px)
 		wifiCrop: [20, 13, 20, 13], // % trimmed off [left, top, right, bottom] of a square image (the white margin around the code); null = show it whole
 		wifiInvert: false, // the guest Wi-Fi QR is shown as supplied (usually black on white); true flips it to white on black (some scanners can't read that)
@@ -15,7 +16,6 @@ Module.register("MMM-Control", {
 		this.qr = null;
 		this.wifi = null; // {src}: the guest Wi-Fi QR image
 		this.wifiVisible = false;
-		this.qrHidden = false;
 		this.settings = null;
 		this.sendSocketNotification("CONTROL_INIT", {});
 	},
@@ -54,30 +54,30 @@ Module.register("MMM-Control", {
 			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
 		} else if (a.kind === "egg") {
 			this.sendNotification("EASTER_EGG", a.act ? { act: a.act } : undefined);
-		} else if (a.kind === "qr" || a.kind === "wifi") {
-			if (a.kind === "qr") this.qrHidden = a.visible === false; else this.wifiVisible = a.visible === true;
+		} else if (a.kind === "wifi") {
+			this.wifiVisible = a.visible === true;
 			this.updateDom(0);
-			// The module shows while either code is wanted (the guest code can be up even if the remote code is hidden).
-			if (this.qrHidden && !this.wifiVisible) this.hide(600, () => {}, { lockString: "control-qr" });
-			else this.show(600, () => {}, { lockString: "control-qr" });
 		}
 	},
 
 	getDom () {
-		const w = document.createElement("div");
-		w.className = "control-qr";
-		w.style.left = `${Number(this.config.qrCenterX)}px`; // placed on the screen, not in the (off-centre) top_center flow
-		w.style.top = `${Number(this.config.qrCenterY)}px`;
-		if (this.wifiVisible && this.wifi) { // guest Wi-Fi code: takes the remote code's place while it's on
+		const root = document.createElement("div");
+		const place = (x) => { // codes are placed on the screen, not in the (off-centre) top_center flow
+			const e = document.createElement("div"); e.className = "control-qr";
+			e.style.left = `${x}px`; e.style.top = `${Number(this.config.qrCenterY)}px`;
+			root.appendChild(e); return e;
+		};
+		if (this.wifiVisible && this.wifi) { // guest Wi-Fi code, to the left of the remote code, while switched on
+			const w = place(Number(this.config.wifiCenterX));
 			const img = document.createElement("img");
 			const [l, t, r, b] = this.config.wifiCrop || [0, 0, 0, 0];
 			const h = Number(this.config.wifiSize); const wd = h * (100 - l - r) / (100 - t - b); // square source image
 			img.src = this.wifi.src; img.width = Math.round(wd); img.height = h; img.alt = "Guest Wi-Fi";
 			img.style.cssText = `display:block;margin:0 auto;object-fit:fill;object-view-box:inset(${t}% ${r}% ${b}% ${l}%);${this.config.wifiInvert ? "filter:invert(1);" : ""}`;
 			w.appendChild(img);
-			return w;
 		}
-		if (!this.qr) return w;
+		if (!this.qr) return root;
+		const w = place(Number(this.config.qrCenterX)); // the remote code: always there
 		const rows = this.qr.rows;
 		const n = rows.length;
 		const quiet = 2; // modules of margin
@@ -104,6 +104,6 @@ Module.register("MMM-Control", {
 		w.appendChild(svg);
 		const t = document.createElement("div"); t.className = "control-qr-url dimmed"; t.textContent = "mirror remote";
 		w.appendChild(t);
-		return w;
+		return root;
 	}
 });
