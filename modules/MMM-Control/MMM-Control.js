@@ -5,11 +5,17 @@ Module.register("MMM-Control", {
 		qrSize: 130, // px
 		qrCenterX: 590, // px from the left edge: centre of the gap between the clock (right edge ~370) and the temperature (left edge ~810)
 		qrCenterY: 132, // px from the top: centre of the band between the top margin and the line above the 5-day forecast (~215)
+		wifiSize: 160, // px tall (the band above the forecast divider is ~165 px)
+		wifiCrop: [20, 13, 20, 13], // % trimmed off [left, top, right, bottom] of a square image (the white margin around the code); null = show it whole
+		wifiInvert: false, // the guest Wi-Fi QR is shown as supplied (usually black on white); true flips it to white on black (some scanners can't read that)
 		qrInvert: true // true = white code on black (matches the mirror); false = black on a white square, if a phone won't scan it
 	},
 
 	start () {
 		this.qr = null;
+		this.wifi = null; // {src}: the guest Wi-Fi QR image
+		this.wifiVisible = false;
+		this.qrHidden = false;
 		this.settings = null;
 		this.sendSocketNotification("CONTROL_INIT", {});
 	},
@@ -31,6 +37,9 @@ Module.register("MMM-Control", {
 		} else if (notification === "CONTROL_QR") {
 			this.qr = payload;
 			this.updateDom(0);
+		} else if (notification === "CONTROL_WIFI_QR") {
+			this.wifi = payload && payload.src ? payload : null;
+			this.updateDom(0);
 		} else if (notification === "CONTROL_ACTION") {
 			this.action(payload || {});
 		}
@@ -45,8 +54,11 @@ Module.register("MMM-Control", {
 			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
 		} else if (a.kind === "egg") {
 			this.sendNotification("EASTER_EGG", a.act ? { act: a.act } : undefined);
-		} else if (a.kind === "qr") {
-			if (a.visible === false) this.hide(600, () => {}, { lockString: "control-qr" });
+		} else if (a.kind === "qr" || a.kind === "wifi") {
+			if (a.kind === "qr") this.qrHidden = a.visible === false; else this.wifiVisible = a.visible === true;
+			this.updateDom(0);
+			// The module shows while either code is wanted (the guest code can be up even if the remote code is hidden).
+			if (this.qrHidden && !this.wifiVisible) this.hide(600, () => {}, { lockString: "control-qr" });
 			else this.show(600, () => {}, { lockString: "control-qr" });
 		}
 	},
@@ -56,6 +68,15 @@ Module.register("MMM-Control", {
 		w.className = "control-qr";
 		w.style.left = `${Number(this.config.qrCenterX)}px`; // placed on the screen, not in the (off-centre) top_center flow
 		w.style.top = `${Number(this.config.qrCenterY)}px`;
+		if (this.wifiVisible && this.wifi) { // guest Wi-Fi code: takes the remote code's place while it's on
+			const img = document.createElement("img");
+			const [l, t, r, b] = this.config.wifiCrop || [0, 0, 0, 0];
+			const h = Number(this.config.wifiSize); const wd = h * (100 - l - r) / (100 - t - b); // square source image
+			img.src = this.wifi.src; img.width = Math.round(wd); img.height = h; img.alt = "Guest Wi-Fi";
+			img.style.cssText = `display:block;margin:0 auto;object-fit:fill;object-view-box:inset(${t}% ${r}% ${b}% ${l}%);${this.config.wifiInvert ? "filter:invert(1);" : ""}`;
+			w.appendChild(img);
+			return w;
+		}
 		if (!this.qr) return w;
 		const rows = this.qr.rows;
 		const n = rows.length;

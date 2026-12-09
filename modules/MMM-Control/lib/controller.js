@@ -23,14 +23,15 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
 		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
 		this.volumeLevel = null; // what the speakers are at (null = no sound card / not read yet → no slider)
+		this.wifiVisible = false; // guest Wi-Fi QR (your own image in data/): off until switched on, off again after a restart
 		this.qrVisible = true; // memory only: every MagicMirror start shows the QR code again
 	}
 
@@ -62,7 +63,8 @@ class Controller {
 			egg: this.eggEnabled,
 			animations: this.eggEnabled ? ANIMATIONS : [],
 			brightness: this.brightness,
-			qr: this.qrVisible
+			qr: this.qrVisible,
+			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible }
 		};
 	}
 
@@ -254,6 +256,13 @@ class Controller {
 				this.qrVisible = value;
 				this.emit("CONTROL_ACTION", { kind: "qr", visible: value });
 				return { message: value ? "QR code shown." : "QR code hidden until the mirror restarts (or you turn it back on)." };
+			}
+			case "wifi": {
+				if (typeof value !== "boolean") throw userError("Bad value.");
+				if (value && !this.wifiQr()) throw userError("No Wi-Fi QR image found (save it as data/wifi-qr.png on the Pi).");
+				this.wifiVisible = value;
+				this.emit("CONTROL_ACTION", { kind: "wifi", visible: value });
+				return { message: value ? "Guest Wi-Fi QR shown." : "Guest Wi-Fi QR hidden." };
 			}
 			default: throw userError("Unknown screen action.");
 		}

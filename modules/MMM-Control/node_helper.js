@@ -1,5 +1,6 @@
 /* Server side of the phone page: registers /control on MagicMirror's own web server (behind its LAN-only
  * ipWhitelist), keeps the validated settings file, and relays commands to the mirror as notifications. */
+const fs = require("node:fs");
 const path = require("node:path");
 const NodeHelper = require("node_helper");
 const Log = require("logger");
@@ -42,6 +43,18 @@ const DEFAULTS = {
 
 const moduleConfig = (name) => ((global.config && global.config.modules) || []).find((m) => m.module === name && !m.disabled);
 
+/** Your own guest Wi-Fi QR image: data/wifi-qr.png (or .svg / .jpg / .jpeg / .webp), as a data URL; null if there isn't one (re-read each time, so swapping the file needs no restart). */
+function wifiQrImage () {
+	const types = { png: "image/png", svg: "image/svg+xml", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+	for (const [ext, type] of Object.entries(types)) {
+		try {
+			const buf = fs.readFileSync(path.join(settingsLib.DATA_DIR, `wifi-qr.${ext}`));
+			if (buf.length > 0 && buf.length < 2 * 1024 * 1024) return `data:${type};base64,${buf.toString("base64")}`;
+		} catch { /* not there */ }
+	}
+	return null;
+}
+
 module.exports = NodeHelper.create({
 	start () {
 		const own = moduleConfig("MMM-Control");
@@ -74,6 +87,7 @@ module.exports = NodeHelper.create({
 				if (n === "CONTROL_SETTINGS") soundsBus.emit("settings", p); // sound on/off reaches MMM-Sounds directly
 			},
 			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
+			wifiQr: () => wifiQrImage(),
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
 		});
@@ -101,6 +115,8 @@ module.exports = NodeHelper.create({
 		try {
 			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
 		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
+		this.sendSocketNotification("CONTROL_WIFI_QR", { src: wifiQrImage() }); // the guest Wi-Fi QR image, if you put one in data/
+		this.sendSocketNotification("CONTROL_ACTION", { kind: "wifi", visible: this.controller.wifiVisible });
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", visible: this.controller.qrVisible }); // a reloaded page keeps the phone's choice
 	}
 });

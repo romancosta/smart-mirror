@@ -496,3 +496,16 @@ test("config: phone volume slider uses the Headphones card", () => {
 	assert.equal(ctl.config.audioCard, "Headphones");
 	assert.equal(ctl.config.audioControl, "PCM");
 });
+
+test("controller: guest Wi-Fi QR — hidden by default, only offered when an image exists, toggles from the phone", () => {
+	const none = controller();
+	assert.deepEqual(none.c.state().wifi, { available: false, visible: false });
+	assert.throws(() => none.c.screen({ action: "wifi", value: true }), /No Wi-Fi QR image/);
+	const { c, emitted } = controller({ wifiQr: () => true });
+	assert.deepEqual(c.state().wifi, { available: true, visible: false });
+	c.screen({ action: "wifi", value: true });
+	assert.deepEqual(emitted.at(-1)[1], { kind: "wifi", visible: true });
+	assert.equal(c.state().wifi.visible, true);
+	assert.throws(() => c.screen({ action: "wifi" }), /Bad value/);
+	assert.equal(controller({ wifiQr: () => true }).c.state().wifi.visible, false, "off again after a restart");
+});

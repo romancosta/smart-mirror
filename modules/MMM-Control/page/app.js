@@ -140,6 +140,8 @@ function render () {
 	}
 	$("brightness").value = String(state.brightness);
 	$("qr").checked = state.qr !== false;
+	$("wifi-row").hidden = !(state.wifi && state.wifi.available);
+	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -201,6 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("menu-animations").addEventListener("click", () => show("animations"));
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
+	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
 	$("qr").addEventListener("change", (e) => run("screen", { action: "qr", value: e.currentTarget.checked }));
 	$("brightness").addEventListener("change", (e) => run("screen", { action: "brightness", value: Number(e.currentTarget.value) }));
 	load().catch((e) => status(e.message, true));
