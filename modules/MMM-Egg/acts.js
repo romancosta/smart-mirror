@@ -3,7 +3,7 @@
  *
  *   make(kind, c) → { duration, render(t) → { done, x, y, sx, zoom, rot, pivot, prims } }
  *     c: { screenW, screenH, H (figure height px), u (px per figure unit), groundY (screen y of the ground line),
- *          plus the bird's / cartwheel's own settings }
+ *          plus the opinion's / cartwheel's own settings }
  *     x, y: px. x = the figure's centre line on screen, y = extra vertical shift (negative = up).
  *     sx: horizontal flip / squash (turns, facing left). rot (deg, clockwise) about (0, pivot) in figure units.
  *     prims: SVG primitives back to front (pose.js format; each id always carries the same attribute keys).
@@ -70,7 +70,7 @@
 	/**
 	 * Side view, facing +x. p: {hip [x, y], torso (deg, + leans forward), legN, legF, armN, armF (limb specs),
 	 * ground (lower/raise so the lower foot touches y = 0), head [dx, dy], twist 0…1 (upper body turned to the
-	 * viewer), bird 0…1 (with twist: the viewer-right arm thrust at the viewer, fist #5)}.
+	 * viewer), opinion 0…1 (with twist: the viewer-right arm thrust at the viewer, fist #5)}.
 	 */
 	function rigSide (p) {
 		const hip0 = p.hip || [0, D.hipY];
@@ -100,7 +100,7 @@
 		const hang = limb(shR[0], shR[1], 9 - sw, D.upperArm, 4 - sw * 1.4, D.foreArm);
 		const prims = [line("r-legF", legF, D.legW), body, circle("r-head", head[0], head[1], D.headR), line("r-legN", legN, D.legW),
 			line("r-armL", armL, D.armW), circle("r-handL", ...armL[2], D.mittenR)];
-		const e = p.bird || 0;
+		const e = p.opinion || 0;
 		if (e <= 0.02) return prims.concat([line("r-armR", hang, D.armW), circle("r-handR", ...hang[2], D.mittenR)]);
 		const wrist = lerpPt(hang[2], [S[0] + 2.5, S[1] + 29], e);
 		const arm = taper("r-armToward", shR, wrist, D.armW, lerp(D.armW, 10, e));
@@ -194,8 +194,8 @@
 	const off = (c) => c.H * 0.6; // px beyond an edge where he's out of sight
 
 	const ACTS = {
-		/** The phone egg: stroll in, turn, flip you off, stroll out (pose.js). */
-		bird (c) {
+		/** The phone egg: stroll in, turn, share an opinion, stroll out (pose.js). */
+		opinion (c) {
 			const cfg = { screenW: c.screenW, figW: c.H * 0.45, speed: c.speed, stride: c.H * 1.05, pause: c.pause, turn: c.turn, raise: c.raise, hold: c.hold, lower: c.lower };
 			return {
 				duration: P.duration(cfg),
@@ -233,8 +233,8 @@
 			};
 		},
 
-		/** Runs across; on the way, without breaking stride, turns his shoulders to you and flips you off. */
-		runbird (c) {
+		/** Runs across; on the way, without breaking stride, turns his shoulders to you and shares his opinion of you. */
+		runby (c) {
 			const v = 450; const x0 = -off(c); const dur = (c.screenW + 2 * off(c)) / v;
 			const g0 = (c.screenW * 0.12 - x0) / v; // the gesture starts once he's well on screen
 			const G = [["in", 0.16], ["raise", 0.3], ["hold", 0.75], ["lower", 0.3], ["out", 0.16]];
@@ -248,7 +248,7 @@
 					if (t >= g0 && s) {
 						const tw = s.name === "in" ? ease(s.u) : s.name === "out" ? 1 - ease(s.u) : 1;
 						const e = s.name === "raise" ? ease(s.u) : s.name === "hold" ? 1 : s.name === "lower" ? 1 - ease(s.u) : 0;
-						Object.assign(pose, { twist: tw, bird: e, torso: lerp(pose.torso, 4, tw), swing: 14 * Math.sin(ph) });
+						Object.assign(pose, { twist: tw, opinion: e, torso: lerp(pose.torso, 4, tw), swing: 14 * Math.sin(ph) });
 					}
 					return { done: false, x, prims: rigSide(pose) };
 				}
@@ -576,9 +576,9 @@
 		}
 	};
 
-	/** The acts that may play on their own (everything except the phone egg's bird). */
-	const RANDOM = Object.keys(ACTS).filter((k) => k !== "bird");
-	const make = (kind, c) => (ACTS[kind] || ACTS.bird)(c);
+	/** The acts that may play on their own (everything except the phone egg's opinion). */
+	const RANDOM = Object.keys(ACTS).filter((k) => k !== "opinion");
+	const make = (kind, c) => (ACTS[kind] || ACTS.opinion)(c);
 
 	const api = { make, RANDOM, KINDS: Object.keys(ACTS), rigSide, rigFront, runPose, ik, looseAng, looseArm, settle, idle };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
