@@ -66,7 +66,11 @@ class Assistant:
                                            self.cfg["sttModel"], self.cfg["language"])
         if brain is None:
             from .brain import Brain
-            brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool)
+            tools = tools if tools is not None else self.cfg.get("mirrorTools") or []
+            if tools and run_tool is None:
+                run_tool = self._mirror_command
+            brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool,
+                          status=self._mirror_status if tools else None)
         self.brain = brain
         self.frames: queue.Queue = queue.Queue(maxsize=int(20 / FRAME_S))
 
@@ -206,6 +210,18 @@ class Assistant:
         if failed:
             raise failed[0]
         return said
+
+    # ---- mirror commands (stage 2): run by MMM-Control, the same checks as the phone page ----------------------
+    @staticmethod
+    def _mirror_command(name: str, args: dict):
+        protocol.log(f"command: {name} {args}")
+        r = protocol.request(name, args)
+        return r["ok"], r["message"] or ("Done." if r["ok"] else "That didn't work.")
+
+    @staticmethod
+    def _mirror_status() -> str:
+        r = protocol.request("_status", {}, timeout=3)
+        return r["message"] if r["ok"] else ""
 
     # ---- small helpers ----------------------------------------------------------------------------------------
     def _chime(self, rising: bool):

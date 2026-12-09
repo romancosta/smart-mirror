@@ -38,6 +38,31 @@ def load_keys(path: str) -> dict:
     return keys
 
 
+_pending: dict = {}
+_next_id = [0]
+
+
+def request(name: str, args: dict, timeout: float = 10) -> dict:
+    """Ask the mirror (MMM-Voice → MMM-Control) to run a command; returns {ok, message}."""
+    with _lock:
+        _next_id[0] += 1
+        rid = _next_id[0]
+    box = {"done": threading.Event()}
+    _pending[rid] = box
+    emit("command", id=rid, name=name, args=args)
+    if not box["done"].wait(timeout):
+        _pending.pop(rid, None)
+        return {"ok": False, "message": "The mirror didn't answer."}
+    return box["result"]
+
+
+def _on_result(msg: dict):
+    box = _pending.pop(msg.get("id"), None)
+    if box:
+        box["result"] = {"ok": bool(msg.get("ok")), "message": str(msg.get("message") or "")}
+        box["done"].set()
+
+
 def watch_parent(on_message=None):
     """Read messages from MMM-Voice on stdin; when the mirror goes away (stdin closes), exit too: no orphans."""
     def loop():
@@ -46,7 +71,9 @@ def watch_parent(on_message=None):
                 msg = json.loads(line)
             except ValueError:
                 continue
-            if on_message and isinstance(msg, dict):
+            if isinstance(msg, dict) and msg.get("event") == "result":
+                _on_result(msg)
+            elif on_message and isinstance(msg, dict):
                 on_message(msg)
         log("mirror closed the connection; stopping")
         os._exit(0)

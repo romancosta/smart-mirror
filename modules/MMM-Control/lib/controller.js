@@ -305,4 +305,4 @@ function teamsFrom (teams) {
 	}));
 }
 
-module.exports = { Controller, teamsFrom };
+module.exports = { Controller, teamsFrom, ANIMATIONS };

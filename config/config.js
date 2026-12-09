@@ -315,6 +315,7 @@ const config = {
 				model: "claude-opus-5-5",
 				effort: "low", // low = quickest answers
 				webSearch: true, // lets it look up news, scores, hours… (about 1¢ per search)
+				commands: true, // lets it change the mirror like the phone remote does ("dim the screen a bit", "show the Heat")
 				voiceId: null, // null = the voice saved by setup-voice.sh
 				ttsModel: "eleven_flash_v2_5",
 				bottom: 60 // px from the bottom of the screen

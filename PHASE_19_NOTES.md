@@ -17,9 +17,17 @@
 - **openwakeword is installed with `--no-deps`:** its `tflite-runtime` dependency has no build for Python 3.13. The ONNX runtime is used instead.
 - The wake word is the ready-made "hey_jarvis". A custom "hey mirror" would need a trained model.
 
+## Stage 2: mirror commands
+- `modules/MMM-Control/lib/voice.js` is a fixed allowlist of Claude tools that mirrors the phone tabs: screen on/off, brightness, QR codes, stocks (add/remove/reorder), news on/off, hidden news topics, expand/close a team or the fantasy panel, standings table, volume, game sounds, animations. Each tool runs the phone's own `Controller` command, so the same validation applies. Tools exist only for what this mirror has (teams, fantasy, sounds, animations).
+- The tools are strict (`additionalProperties: false`, every field required, enums for teams, tables and animations). The Python side also refuses any tool name it wasn't given, and `voice.js` refuses unknown names again.
+- Every request includes a one-line mirror status (brightness, volume, stocks, panels…). That lets "a bit" mean ~10 points from the current level, done in one tool call. Out-of-range values are clamped (brightness 10–100) and the confirmation says so.
+- Transport: Python writes `{"event":"command","id","name","args"}` on stdout. MMM-Voice's helper hands it to MMM-Control's helper over an in-process bus (`Symbol.for("smart-mirror.voice.bus")`, like MMM-Sounds' bus) and writes `{"event":"result","id","ok","message"}` back on stdin. There's an 8 s timeout, and errors become plain sentences Claude can say.
+- Claude confirms each change in a few words. `commands: false` in config.js turns all of this off.
+
 ## Verified
 - Python unit tests (`cd voice && .venv/bin/python -m unittest discover -s tests -t .`): sentence splitting, markdown stripping, mic detection, the full turn with fakes (states, one continuous playback, follow-ups, "never mind", voice failure cleanup), Claude request shape and the tool round trip.
 - The request body was checked against the real Anthropic SDK with a mock transport (model, effort, fallbacks beta, web search tool).
 - The real openWakeWord + VAD models load and run (~3 ms per 80 ms frame on a desktop CPU).
 - `tests/voice.test.js`: the process supervisor (not-set-up, JSON relay, restart backoff, no restart on setup errors, command replies).
+- `tests/voice-commands.test.js`: the allowlist and its strict schemas, the status line, every tool against a real `Controller` (clamping, stock quote checks, unknown team/table/animation, refusing unknown tools), and the bus.
 - Not tested here: a real mic, the speakers and live API calls. That needs the Pi and Ro's keys.

@@ -73,3 +73,28 @@ class BrainTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommandsTest(unittest.TestCase):
+    def test_status_and_command_prompt(self):
+        c = FakeClient([(["Done."], text_msg())])
+        b = Brain(CFG, "k", print, tools=[{"name": "set_brightness"}], run_tool=lambda n, a: (True, "ok"),
+                  status=lambda: "brightness 70%", client=c)
+        b.reply("down a bit", lambda s: None)
+        self.assertIn("] [Mirror now: brightness 70%] down a bit", c.calls[0]["messages"][0]["content"])
+        self.assertIn("control the mirror", c.calls[0]["system"])
+        self.assertTrue(c.calls[0]["tools"][0]["eager_input_streaming"])
+
+    def test_unknown_tool_is_not_run(self):
+        use = NS(type="tool_use", id="t9", name="run_shell", input={"cmd": "reboot"})
+        c = FakeClient([([], text_msg("tool_use", [use])), (["I can't do that."], text_msg())])
+        ran = []
+        b = Brain(CFG, "k", print, tools=[{"name": "set_brightness"}], run_tool=lambda n, a: ran.append(n), client=c)
+        b.reply("reboot", lambda s: None)
+        self.assertEqual(ran, [])
+        self.assertTrue(c.calls[1]["messages"][-1]["content"][0]["is_error"])
+
+    def test_no_tools_no_command_prompt(self):
+        c = FakeClient([(["Hi."], text_msg())])
+        Brain(CFG, "k", print, client=c).reply("hi", lambda s: None)
+        self.assertNotIn("control the mirror", c.calls[0]["system"])
