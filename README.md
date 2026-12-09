@@ -216,6 +216,18 @@ Short, quiet sounds when something happens. Played with `aplay` on the speakers 
 - **Your own sounds:** drop `modules/MMM-Sounds/sounds/custom/<event>.wav` on the Pi (e.g. `goal-us.wav`, `final-loss.wav`) and restart. That folder is gitignored, so licensed clips never reach the public repo. Event names are in the phone page's Test list.
 - The built-in sounds are generated from math by `scripts/dev/make-sounds.sh` (ffmpeg), so they're free to redistribute.
 
+### Voice assistant (MMM-Voice + `voice/`)
+
+Say **"Hey Jarvis"**, then ask anything. A soft chime means it's listening. Claude writes a short, spoken-style answer and a natural ElevenLabs voice reads it, starting as soon as the first sentence is ready. After an answer it keeps listening for about 6 s, so you can follow up without the wake word. Say "never mind" to drop it. A small pill at the bottom of the screen shows **Listening… / Thinking… / Speaking**, with what it heard underneath.
+
+- **Set up (once):** plug the USB mic into the Pi, then `~/smart-mirror/scripts/setup-voice.sh`. It installs the Python parts, lets you test the mic (talk for 4 s, hear it back), asks for your **Anthropic** and **ElevenLabs** API keys and a Voice ID (typing is hidden), checks them, plays a test line and restarts the mirror.
+- **New keys or a new voice:** `~/smart-mirror/scripts/setup-voice.sh --keys`.
+- **Keys** are stored only in `~/smart-mirror/data/voice.env` (mode 600, gitignored, never printed or logged).
+- **No echo:** the plain USB mic can't cancel echo, so it's ignored while anything plays on the speakers (its own voice, game sounds) and for a moment after. It can't be interrupted mid-answer; wait for it to finish or let it time out.
+- **Settings:** `config/config.js` → MMM-Voice (wake word sensitivity, follow-up time, model, web search, voice). The rest: `DEFAULTS` in `voice/mirror_voice/assistant.py`.
+- **Cost:** about 1¢ per question to Claude (plus about 1¢ per web search), and ElevenLabs characters (free plan: ~20 min of speech a month).
+- **Not working?** `pm2 logs magicmirror --lines 50 | grep MMM-Voice` shows what it heard and any problem (missing mic, rejected key, quota).
+
 ## 6. Moving / changing Wi-Fi
 
 Ethernet and Wi-Fi both work. If both are connected, Ethernet is used (NetworkManager gives it the higher priority).
@@ -444,6 +456,7 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 | Sound device / saved volume | `/etc/asound.conf` (default = card `Headphones`), `/var/lib/alsa/asound.state` (`alsactl store`) |
 | What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, sounds on/off and volume, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
+| Voice assistant keys and voice | `~/smart-mirror/data/voice.env` (written by `setup-voice.sh --keys`; never commit or share) |
 | Your own sound clips | `~/smart-mirror/modules/MMM-Sounds/sounds/custom/<event>.wav` (gitignored) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
 

@@ -1,0 +1,233 @@
+"""The listen -> think -> speak loop.
+
+Plain USB mic, no echo cancelling: so the mic is ignored whenever anything plays on the speakers (this voice, a game
+sound, ...) and for a moment after, and the wake-word detector is reset before it listens again.
+"""
+import queue
+import re
+import threading
+import time
+
+import numpy as np
+
+from . import protocol
+from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mic
+from .speech import TTS_RATE, ElevenLabs, SpeechError
+
+FRAME_S = FRAME / RATE
+DEFAULT_VOICE = "EXAVITQu4vr4xnSDxMaL"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
+DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
+
+DEFAULTS = {
+    "wakeWord": "hey_jarvis",  # a ready-made openWakeWord model
+    "wakeThreshold": 0.5,  # 0-1: higher = fewer false wake-ups, but you may need to say it more clearly
+    "mic": "auto",  # first USB microphone; or an ALSA name like "plughw:CARD=Device,DEV=0"
+    "speakerCard": "Headphones",  # mic is ignored while this card plays anything
+    "speaker": "default",
+    "startTimeout": 5,  # s to start talking after the wake word
+    "followUpSeconds": 6,  # after a reply, keep listening this long for a follow-up (no wake word needed); 0 = off
+    "endSilenceMs": 800,  # this much quiet = you've finished speaking
+    "maxListenSeconds": 15,
+    "echoTailMs": 350,  # keep ignoring the mic this long after the speakers go quiet
+    "voiceThreshold": 0.5,  # 0-1 speech detector sensitivity
+    "chimes": True,
+    "voiceId": None,  # None = the one saved by setup-voice.sh, else DEFAULT_VOICE
+    "ttsModel": "eleven_flash_v2_5",
+    "sttModel": "scribe_v3",
+    "language": "en",
+}
+
+
+class SetupError(RuntimeError):
+    pass
+
+
+class Assistant:
+    def __init__(self, cfg: dict, keys: dict, *, mic=None, wake=None, vad=None, speech=None, brain=None, speaker=None,
+                 tools=None, run_tool=None):
+        self.cfg = {**DEFAULTS, **cfg}
+        if not brain and not keys.get("ANTHROPIC_API_KEY"):
+            raise SetupError("no Anthropic key: run ~/smart-mirror/scripts/setup-voice.sh")
+        if not speech and not keys.get("ELEVENLABS_API_KEY"):
+            raise SetupError("no ElevenLabs key: run ~/smart-mirror/scripts/setup-voice.sh")
+        try:
+            self.mic = mic or Mic(resolve_mic(self.cfg["mic"]))
+        except RuntimeError as e:
+            raise SetupError(str(e)) from None
+        self.speaker = speaker or Speaker(self.cfg["speaker"])
+        if wake is None or vad is None:
+            from openwakeword.model import Model  # heavy imports: only on the Pi
+            from openwakeword.vad import VAD
+            wake = wake or Model(wakeword_models=[self.cfg["wakeWord"]], inference_framework="onnx")
+            vad = vad or VAD()
+        self.wake, self.vad = wake, vad
+        self.speech = speech or ElevenLabs(keys["ELEVENLABS_API_KEY"],
+                                           self.cfg["voiceId"] or keys.get("ELEVENLABS_VOICE_ID") or DEFAULT_VOICE, self.cfg["ttsModel"],
+                                           self.cfg["sttModel"], self.cfg["language"])
+        if brain is None:
+            from .brain import Brain
+            brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool)
+        self.brain = brain
+        self.frames: queue.Queue = queue.Queue(maxsize=int(20 / FRAME_S))
+
+    # ---- microphone -------------------------------------------------------------------------------------------
+    def _read_mic(self):
+        while True:
+            frame = self.mic.read()
+            if self.frames.full():
+                try:
+                    self.frames.get_nowait()  # fell behind: drop the oldest audio, never block the mic
+                except queue.Empty:
+                    pass
+            self.frames.put(frame)
+
+    def muted(self) -> bool:
+        if self.speaker.busy or playback_active(self.cfg["speakerCard"]):
+            return True
+        return time.monotonic() - self.speaker.stopped_at < self.cfg["echoTailMs"] / 1000
+
+    def drain(self):
+        while not self.frames.empty():
+            self.frames.get_nowait()
+
+    # ---- the loop ---------------------------------------------------------------------------------------------
+    def run(self):
+        self.mic.open()
+        threading.Thread(target=self._read_mic, daemon=True).start()
+        protocol.log(f"listening for '{self.cfg['wakeWord']}' on {self.mic.device}")
+        while True:
+            protocol.state("idle")
+            self.wait_for_wake()
+            try:
+                self.converse()
+            except Exception as e:  # one bad turn must never take the assistant down
+                protocol.log(f"turn failed: {type(e).__name__}: {e}")
+                protocol.state("error", message=self._short(e))
+                self._sorry()
+                time.sleep(2)
+            self.speaker.finish()
+
+    def wait_for_wake(self):
+        name = self.cfg["wakeWord"]
+        dirty = True
+        while True:
+            frame = self.frames.get()
+            if self.muted():
+                dirty = True
+                continue
+            if dirty:  # forget whatever the detector heard while the speakers were playing
+                self.wake.reset()
+                dirty = False
+            score = self.wake.predict(frame).get(name, 0)
+            if score >= self.cfg["wakeThreshold"]:
+                protocol.log(f"wake word ({score:.2f})")
+                self.wake.reset()
+                return
+
+    def listen(self, start_timeout: float):
+        """Record until a pause after speech. None if nobody started talking in time."""
+        self.vad.reset_states()
+        audio, started, quiet, t = [], False, 0.0, 0.0
+        while True:
+            frame = self.frames.get()
+            t += FRAME_S
+            audio.append(frame)
+            if self.vad.predict(frame, frame_size=640) >= self.cfg["voiceThreshold"]:
+                started, quiet = True, 0.0
+            elif started:
+                quiet += FRAME_S
+            if started and quiet * 1000 >= self.cfg["endSilenceMs"]:
+                return np.concatenate(audio)
+            if not started and t >= start_timeout:
+                return None
+            if t >= self.cfg["maxListenSeconds"]:
+                return np.concatenate(audio) if started else None
+
+    def converse(self):
+        first = True
+        while True:
+            protocol.state("listening", followUp=not first)
+            if first and self.cfg["chimes"]:
+                threading.Thread(target=self.speaker.play, args=(chime(TTS_RATE), TTS_RATE), daemon=True).start()
+            audio = self.listen(self.cfg["startTimeout"] if first else self.cfg["followUpSeconds"])
+            if audio is None:
+                if first:
+                    self._chime(rising=False)
+                return
+            protocol.state("thinking")
+            heard = self.speech.transcribe(audio)
+            if not re.search(r"\w", heard or ""):
+                if first:
+                    self._chime(rising=False)
+                return
+            protocol.emit("heard", text=heard)
+            protocol.log(f"heard: {heard}")
+            if DISMISS.match(heard):
+                self._chime(rising=False)
+                return
+            said = self.answer(heard)
+            protocol.log(f"said: {said}")
+            if not self.cfg["followUpSeconds"]:
+                return
+            self.drain()  # whatever the mic caught while the speakers were talking
+            first = False
+
+    def answer(self, heard: str) -> str:
+        """Claude writes, the voice speaks each sentence as soon as it's complete."""
+        sentences: queue.Queue = queue.Queue()
+        failed = []
+
+        def voice():
+            prev, talking = "", False
+            while (s := sentences.get()) is not None:
+                if failed:
+                    continue
+                try:
+                    for pcm in self.speech.speak(s, prev):
+                        if not talking:  # one playback for the whole reply: no gaps or clicks between sentences
+                            self.speaker.open(TTS_RATE)
+                            protocol.state("speaking")
+                            talking = True
+                        self.speaker.write(pcm)
+                except SpeechError as e:
+                    failed.append(e)
+                prev = f"{prev} {s}".strip()
+
+        worker = threading.Thread(target=voice, daemon=True)
+        worker.start()
+        try:
+            said = self.brain.reply(heard, sentences.put)
+            if said:
+                protocol.emit("reply", text=said)
+        finally:
+            sentences.put(None)
+            worker.join()
+            self.speaker.finish()
+        if failed:
+            raise failed[0]
+        return said
+
+    # ---- small helpers ----------------------------------------------------------------------------------------
+    def _chime(self, rising: bool):
+        if self.cfg["chimes"]:
+            self.speaker.play(chime(TTS_RATE, rising=rising), TTS_RATE)
+
+    def _sorry(self):
+        try:
+            self.speaker.finish(stop=True)
+            for i, pcm in enumerate(self.speech.speak("Sorry, something went wrong. Please try again in a moment.")):
+                if i == 0:
+                    self.speaker.open(TTS_RATE)
+                self.speaker.write(pcm)
+            self.speaker.finish()
+        except Exception:
+            self._chime(rising=False)
+
+    @staticmethod
+    def _short(e: Exception) -> str:
+        text = str(e)
+        if "anthropic" in type(e).__module__:
+            status = getattr(e, "status_code", None)
+            text = {401: "Claude key rejected", 429: "Claude busy or out of credit", 402: "Claude out of credit"}.get(
+                status, "couldn't reach Claude")
+        return text[:80]

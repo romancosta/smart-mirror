@@ -20,3 +20,5 @@ __pycache__/
 /data/
 # User-provided (possibly licensed) sound clips stay on the Pi only
 modules/MMM-Sounds/sounds/custom/
+# Voice assistant's Python environment (keys are in data/voice.env, already ignored above)
+/voice/.venv/

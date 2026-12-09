@@ -1,0 +1,7 @@
+{
+  "name": "mmm-voice",
+  "version": "1.0.0",
+  "description": "Voice assistant for the smart mirror: runs the Python listener and shows listening / thinking / speaking (no dependencies)",
+  "private": true,
+  "license": "MIT"
+}
