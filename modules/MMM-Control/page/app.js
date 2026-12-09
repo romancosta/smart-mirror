@@ -107,6 +107,17 @@ function render () {
 	$("news").checked = state.news.enabled;
 	const hasVolume = state.sounds.volume !== null && state.sounds.volume !== undefined;
 	$("egg").hidden = !state.egg;
+	$("menu-btn").hidden = !(state.animations || []).length;
+	const al = $("anim-list");
+	if (al.childElementCount !== (state.animations || []).length) {
+		al.replaceChildren();
+		for (const a of state.animations || []) {
+			const b = el("button", a.label);
+			b.type = "button";
+			b.addEventListener("click", () => run("animation", { name: a.name }, b));
+			al.appendChild(b);
+		}
+	}
 	$("sounds-section").hidden = !state.sounds.events.length && !hasVolume;
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
@@ -171,6 +182,23 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("volume").addEventListener("input", (e) => { $("volume-val").textContent = `${e.currentTarget.value}%`; });
 	$("volume").addEventListener("change", (e) => run("volume", { value: Number(e.currentTarget.value) }));
 	$("egg").addEventListener("click", (e) => run("egg", {}, e.currentTarget));
+	// Menu sidebar: Menu → Settings → Animations.
+	const pages = { main: "Menu", settings: "Settings", animations: "Animations" };
+	const back = { settings: "main", animations: "settings" };
+	let page = "main";
+	const show = (p) => {
+		page = p;
+		$("menu-title").textContent = pages[p];
+		$("menu-main").hidden = p !== "main"; $("menu-settings-page").hidden = p !== "settings"; $("menu-animations-page").hidden = p !== "animations";
+		$("menu-back").hidden = p === "main";
+	};
+	const open = (on) => { $("menu").hidden = !on; $("scrim").hidden = !on; $("menu-btn").setAttribute("aria-expanded", String(on)); if (on) show("main"); };
+	$("menu-btn").addEventListener("click", () => open(true));
+	$("menu-close").addEventListener("click", () => open(false));
+	$("scrim").addEventListener("click", () => open(false));
+	$("menu-back").addEventListener("click", () => show(back[page] || "main"));
+	$("menu-settings").addEventListener("click", () => show("settings"));
+	$("menu-animations").addEventListener("click", () => show("animations"));
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("qr").addEventListener("change", (e) => run("screen", { action: "qr", value: e.currentTarget.checked }));

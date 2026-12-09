@@ -239,7 +239,7 @@
 		};
 	}
 
-	const api = { DIM, frame, duration, skeleton, fist, ease, cartFrame, cartDuration, cartSkeleton, rollRadius };
+	const api = { DIM, frame, duration, skeleton, fist, ease, cartFrame, cartDuration, cartSkeleton, rollRadius, g: { limb, rot, line, circle, ellipse, rect, path, halo, fist, taper, lerpPt } };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else root.EggPose = api;
 })(this);
