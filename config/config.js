@@ -245,13 +245,27 @@ const config = {
 			}
 		},
 		{
-			// The phone page's unmarked egg (bottom of the page) sets this off. No screen position: it draws its own
-			// layer in the middle only while it plays (~10 s) and hides the news widget meanwhile.
+			// Animations of one stick character across the middle of the mirror. No screen position: it draws its own
+			// layer only while one plays and hides the news widget meanwhile.
+			//   - The phone page's unmarked egg (bottom of the page): he strolls in, flips you off, strolls out (~12 s).
+			//   - Randomly by itself: he cartwheels across (~4 s). At most maxPerDay a day, at least minGapMinutes apart
+			//     (60 = never two in one hour), only inside `window`, and not while a team / fantasy panel is up.
+			//     Today's count is kept in ~/smart-mirror/data/egg-schedule.json so a restart can't reset it.
 			module: "MMM-Egg",
 			config: {
 				heightPx: 420,
 				speed: 190, // px/s: a slow, nonchalant stroll
 				raise: 0.3, hold: 0.9, lower: 0.3, // the bird: 1.5 s from arm moving to arm back down
+				cartwheelSpeed: 460, // px/s across the screen
+				random: {
+					enabled: true, // false = the cartwheel never plays on its own
+					animations: ["cartwheel"],
+					maxPerDay: 5,
+					minGapMinutes: 60,
+					extraMinutesMax: 150, // after the gap, a random 1…150 min more (about 4-5 a day inside the window)
+					window: { start: "08:00", end: "22:00" },
+					timeZone: SITE.timezone
+				},
 				hide: ["MMM-CenterNews"]
 			}
 		},

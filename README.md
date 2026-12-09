@@ -157,7 +157,13 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 ## Easter egg
 
 The faint, unlabeled egg at the very bottom of the phone page sets it off. A little white character (round head, bean body, stick limbs) strolls in from the left across the middle of the mirror, slow and loose-armed. He stops in the centre, turns to face you, and thrusts a middle finger straight at you. The fist swells as it comes toward you and ends up in front of his chest, bigger than his head. Then he turns back and strolls off the right edge.
-- It takes about 12 s; the gesture itself lasts 1.5 s. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
+- It takes about 12 s; the gesture itself lasts 1.5 s.
+- **Random cartwheel:** the same character also cartwheels across the screen (about 4 s) by himself, at random.
+  - At most 5 a day, and at least 60 min apart, so never two in the same hour.
+  - Only between 8 AM and 10 PM, and not while a team or fantasy panel is on screen.
+  - After each one, the next is planned 60 min plus a random 1–150 min later (about 4–5 a day).
+  - The day's count and the last time are saved in `~/smart-mirror/data/egg-schedule.json` (not in git), so restarting the mirror can't reset the limits.
+  - Tune it in `config.js` → `MMM-Egg` → `random` (`maxPerDay`, `minGapMinutes`, `extraMinutesMax`, `window`; `enabled: false` turns it off). Tapping the phone egg doesn't count toward these limits. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
 - Taps while it's playing are ignored.
 - Size, speed and how long he holds the gesture: `MMM-Egg` in `config/config.js`. Remove that block to retire the egg; it then disappears from the phone page too.
 
@@ -450,7 +456,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_17_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_18_NOTES.md`.
 
 ## Not built yet (future phases)
 

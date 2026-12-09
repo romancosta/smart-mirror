@@ -104,3 +104,131 @@ test("config: MMM-Egg has no position (draws only while playing) and hides the n
 	assert.equal(m.position, undefined);
 	assert.deepEqual(m.config.hide, ["MMM-CenterNews"]);
 });
+
+// ------------------------------------------------------------------ cartwheel
+test("cartwheel: rolls clockwise from off-screen left to off-screen right, always resting on the ground", () => {
+	const c = { screenW: 1080, figW: 210, speed: 460, unit: 420 / 116 };
+	const f0 = P.cartFrame(0, c);
+	assert.ok(f0.x < 0 && f0.theta === 0 && !f0.done);
+	const end = P.cartFrame(P.cartDuration(c) + 0.01, c);
+	assert.ok(end.done && end.x > 1080, "leaves on the right");
+	assert.ok(P.cartDuration(c) > 3 && P.cartDuration(c) < 5, `a few seconds (${P.cartDuration(c).toFixed(1)})`);
+	let prev = -1; let lowest = 0;
+	for (let t = 0; t < P.cartDuration(c); t += 0.02) {
+		const f = P.cartFrame(t, c);
+		assert.ok(f.theta > prev, "keeps turning clockwise");
+		prev = f.theta;
+		const sk = P.cartSkeleton(f);
+		const ys = []; // lowest point of every part
+		for (const p of sk.prims) {
+			if (p.tag === "polyline") for (const [, y] of p.a.points.split(" ").map((xy) => xy.split(",").map(Number))) ys.push(y + P.DIM.legW / 2);
+			if (p.tag === "circle") ys.push(p.a.cy + p.a.r);
+		}
+		lowest = Math.max(...ys);
+		assert.ok(lowest <= 0.35 && lowest >= -0.35, `touching the ground, not floating or sinking (${lowest.toFixed(2)} at t=${t.toFixed(2)})`);
+	}
+	const revs = P.cartFrame(P.cartDuration(c) - 0.001, c).theta / (2 * Math.PI);
+	assert.ok(revs > 1.2 && revs < 2.2, `about 1-2 full turns across the screen (${revs.toFixed(2)})`);
+	const rolled = (2 * Math.PI * P.rollRadius() * c.unit);
+	assert.ok(Math.abs(rolled / (2 * Math.PI) - P.rollRadius() * c.unit) < 1e-9);
+});
+
+test("cartwheel: same character (round plain head, bean body, mitten hands), ids stable frame to frame", () => {
+	const c = { screenW: 1080, figW: 210, speed: 460, unit: 3.6 };
+	const first = P.cartSkeleton(P.cartFrame(0.5, c)).prims.map((p) => `${p.tag}:${p.id}`);
+	assert.deepEqual(first, ["polyline:cw-legL", "polyline:cw-legR", "polyline:cw-armL", "polyline:cw-armR", "rect:cw-body", "circle:cw-head", "circle:cw-handL", "circle:cw-handR"]);
+	const seen = {};
+	for (let t = 0; t < P.cartDuration(c); t += 0.1) for (const p of P.cartSkeleton(P.cartFrame(t, c)).prims) {
+		const k = Object.keys(p.a).sort().join(",");
+		assert.equal(seen[p.id] ?? k, k, p.id); seen[p.id] = k;
+	}
+	const head = P.cartSkeleton(P.cartFrame(0.5, c)).prims.find((p) => p.id === "cw-head");
+	assert.equal(head.a.r, P.DIM.headR);
+});
+
+// ------------------------------------------------------------------ random schedule
+const { Schedule, dayKey } = require(path.join(__dirname, "..", "modules", "MMM-Egg", "lib", "schedule"));
+const SC = { maxPerDay: 5, minGapMinutes: 60, extraMinutesMax: 150, window: { start: "08:00", end: "22:00" }, timeZone: "America/New_York" };
+const et = (s) => new Date(`${s}-05:00`); // winter: EST
+
+/** Run the scheduler minute by minute for `days`, playing whenever it says so; returns every play time. */
+function simulate (days, { cfg = SC, rnd = Math.random, file = null, from = et("2026-12-01T00:00:00") } = {}) {
+	const s = new Schedule(cfg, { file, random: rnd, log: { warn () {} } });
+	const plays = [];
+	for (let t = from.getTime(); t < from.getTime() + days * 86400e3; t += 60e3) {
+		const now = new Date(t);
+		if (s.due(now)) { s.record(now); plays.push(now); }
+	}
+	return plays;
+}
+
+test("schedule: over 60 random days — never more than 5 a day, never two in one clock hour, 60+ min apart, only 08:00-22:00", () => {
+	const plays = simulate(60);
+	assert.ok(plays.length > 60 * 3, `plays most days (${plays.length})`);
+	const perDay = {}; const perHour = {};
+	plays.forEach((d, i) => {
+		const day = dayKey(d, SC.timeZone);
+		perDay[day] = (perDay[day] || 0) + 1;
+		const h = new Intl.DateTimeFormat("en-US", { timeZone: SC.timeZone, hourCycle: "h23", hour: "2-digit" }).format(d);
+		perHour[`${day} ${h}`] = (perHour[`${day} ${h}`] || 0) + 1;
+		if (i) assert.ok(d - plays[i - 1] >= 60 * 60e3, "at least an hour apart");
+		const hr = Number(h); assert.ok(hr >= 8 && hr < 22, `inside the window (hour ${hr})`);
+	});
+	assert.ok(Math.max(...Object.values(perDay)) <= 5, "max 5 a day");
+	assert.ok(Math.max(...Object.values(perHour)) === 1, "never more than one in any clock hour");
+	assert.ok(new Set(Object.values(perDay)).size > 1, "the number per day varies");
+});
+
+test("schedule: the plan is random (different times with different dice) and respects the cap even with greedy settings", () => {
+	const lows = simulate(5, { rnd: () => 0 }).map((d) => d.toISOString());
+	const highs = simulate(5, { rnd: () => 0.999 }).map((d) => d.toISOString());
+	assert.notDeepEqual(lows, highs);
+	const greedy = simulate(10, { cfg: { ...SC, extraMinutesMax: 1 }, rnd: () => 0 });
+	const perDay = {}; greedy.forEach((d) => { const k = dayKey(d, SC.timeZone); perDay[k] = (perDay[k] || 0) + 1; });
+	assert.ok(Math.max(...Object.values(perDay)) === 5, "capped at exactly 5 even when it wants more");
+	greedy.forEach((d, i) => { if (i) assert.ok(d - greedy[i - 1] >= 3600e3); });
+});
+
+test("schedule: the day rolls over at local midnight; the window wraps; a stale plan isn't a fixed moment", () => {
+	const s = new Schedule({ ...SC, window: { start: "22:00", end: "02:00" } }, { file: null, random: () => 0.5, log: { warn () {} } });
+	assert.equal(s.inWindow(et("2026-12-05T23:30:00")), true);
+	assert.equal(s.inWindow(et("2026-12-06T01:59:00")), true);
+	assert.equal(s.inWindow(et("2026-12-06T12:00:00")), false);
+	const t = new Schedule(SC, { file: null, random: () => 0.5, log: { warn () {} } });
+	for (let i = 0; i < 5; i++) { t.state = { ...t.state, last: null, next: null }; t.due(et("2026-12-05T12:00:00")); t.record(et(`2026-12-05T${10 + 2 * i}:00:00`)); }
+	assert.equal(t.state.count, 5);
+	assert.equal(t.due(et("2026-12-05T21:59:00")), false, "capped for the day");
+	t.state.next = et("2026-12-06T03:00:00").toISOString(); t.state.last = et("2026-12-05T18:00:00").toISOString();
+	assert.equal(t.due(et("2026-12-06T08:00:00")), false, "new day, count reset, but a plan that went stale overnight is re-rolled, not fired at 08:00 sharp");
+	assert.equal(t.state.count, 0);
+	assert.ok(new Date(t.state.next) > et("2026-12-06T08:00:00"));
+	const off = new Schedule(SC, { file: null, random: () => 0, log: { warn () {} } });
+	assert.equal(off.due(et("2026-12-06T03:00:00")), false, "never at 3 AM");
+});
+
+test("schedule: limits survive a restart (state file), and a corrupt or tampered file is ignored", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "egg-sched-"));
+	const file = path.join(dir, "data", "egg-schedule.json");
+	const a = new Schedule(SC, { file, random: () => 0, log: { warn () {} } });
+	const t = et("2026-12-05T12:00:00");
+	a.record(t);
+	assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+	const b = new Schedule(SC, { file, random: () => 0, log: { warn () {} } }); // "restart"
+	assert.equal(b.state.count, 1);
+	assert.equal(b.due(new Date(t.getTime() + 30 * 60e3)), false, "still inside the hour after restarting");
+	fs.writeFileSync(file, JSON.stringify({ day: "<script>", count: -5, last: "nonsense", next: 42 }));
+	const c = new Schedule(SC, { file, log: { warn () {} } });
+	assert.deepEqual(c.state, { day: null, count: 0, last: null, next: null });
+	fs.writeFileSync(file, "{not json");
+	assert.equal(new Schedule(SC, { file, log: { warn () {} } }).state.count, 0);
+});
+
+test("config: random cartwheel — max 5/day, 60 min apart, daytime window; the schedule file is gitignored", () => {
+	const m = mmConfig.modules.find((x) => x.module === "MMM-Egg");
+	assert.deepEqual(m.config.random.animations, ["cartwheel"]);
+	assert.equal(m.config.random.maxPerDay, 5);
+	assert.equal(m.config.random.minGapMinutes, 60);
+	assert.deepEqual(m.config.random.window, { start: "08:00", end: "22:00" });
+	assert.equal(m.config.random.timeZone, "America/New_York");
+	assert.match(fs.readFileSync(path.join(__dirname, "..", ".gitignore"), "utf8"), /^\/data\/$/m);
+});

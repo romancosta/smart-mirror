@@ -180,7 +180,66 @@
 		return f.view === "side" ? side(f) : front(f);
 	}
 
-	const api = { DIM, frame, duration, skeleton, fist, ease };
+	// ------------------------------------------------------------------ cartwheel (same character, face-on, rolling right)
+	const CW = { cx: 0, cy: -54, armAngle: 40, legAngle: 38 }; // rotation centre (mid-torso); arms up in a V, legs apart in a V
+
+	/** The star pose before rotating: shoulder/hip/hand/foot points in figure units. */
+	function star () {
+		const D = DIM;
+		const S = [0, D.shoulderY]; const H = [0, D.hipY];
+		const along = (o, deg, len, down) => [r2(o[0] + len * Math.sin(rad(deg))), r2(o[1] + (down ? 1 : -1) * len * Math.cos(rad(deg)))];
+		const armLen = D.upperArm + D.foreArm; const legLen = D.thigh + D.shin;
+		return {
+			S, H,
+			handL: along(S, -CW.armAngle, armLen, false), handR: along(S, CW.armAngle, armLen, false),
+			footL: along(H, -CW.legAngle, legLen, true), footR: along(H, CW.legAngle, legLen, true)
+		};
+	}
+
+	/** Average distance from the centre to the hands and feet: how far one radian of roll carries him (no slipping). */
+	function rollRadius () {
+		const g = star();
+		const d = (p) => Math.hypot(p[0] - CW.cx, p[1] - CW.cy);
+		return (d(g.handL) + d(g.handR) + d(g.footL) + d(g.footR)) / 4;
+	}
+
+	/**
+	 * Where the cartwheel is at `t` seconds: rolls in from off-screen left to off-screen right at constant speed.
+	 * @param {object} c {screenW, figW (margin off-screen), speed (px/s), unit (px per figure unit)}
+	 * @returns {{x, theta (radians, clockwise), done}}
+	 */
+	function cartFrame (t, c) {
+		const startX = -c.figW; const endX = c.screenW + c.figW;
+		const x = startX + t * c.speed;
+		if (x >= endX) return { x: endX, theta: (endX - startX) / (rollRadius() * c.unit), done: true };
+		return { x, theta: (x - startX) / (rollRadius() * c.unit), done: false };
+	}
+
+	const cartDuration = (c) => (c.screenW + 2 * c.figW) / c.speed;
+
+	/** One frame of the roll: every point rotated about the centre, then lowered so the lowest part just touches the ground (y = 0). */
+	function cartSkeleton (f) {
+		const D = DIM; const g = star();
+		const deg = f.theta * 180 / Math.PI;
+		const R = ([x, y]) => rot([x, y], deg, CW.cx, CW.cy);
+		const handL = R(g.handL); const handR = R(g.handR); const footL = R(g.footL); const footR = R(g.footR);
+		const S = R(g.S); const H = R(g.H); const head = R([0, D.headY]);
+		const low = Math.max(handL[1] + D.mittenR, handR[1] + D.mittenR, footL[1] + D.legW / 2, footR[1] + D.legW / 2, head[1] + D.headR);
+		const dy = -low; // lift/lower so the lowest point rests on the ground
+		const Y = (p) => [p[0], r2(p[1] + dy)];
+		return {
+			zoom: 1,
+			prims: [
+				line("cw-legL", [Y(H), Y(footL)], D.legW), line("cw-legR", [Y(H), Y(footR)], D.legW),
+				line("cw-armL", [Y(S), Y(handL)], D.armW), line("cw-armR", [Y(S), Y(handR)], D.armW),
+				rect("cw-body", -D.bodyW / 2, D.bodyTop + dy, D.bodyW, D.bodyH, D.bodyW / 2, `rotate(${r2(deg)} ${CW.cx} ${r2(CW.cy + dy)})`),
+				circle("cw-head", head[0], head[1] + dy, D.headR),
+				circle("cw-handL", handL[0], handL[1] + dy, D.mittenR), circle("cw-handR", handR[0], handR[1] + dy, D.mittenR)
+			]
+		};
+	}
+
+	const api = { DIM, frame, duration, skeleton, fist, ease, cartFrame, cartDuration, cartSkeleton, rollRadius };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	else root.EggPose = api;
 })(this);
