@@ -2,6 +2,8 @@
 # Voice assistant setup ("Hey Jarvis" → Claude → a natural ElevenLabs voice). Safe to re-run.
 #   ~/smart-mirror/scripts/setup-voice.sh            install everything, test the mic, ask for any missing key
 #   ~/smart-mirror/scripts/setup-voice.sh --keys     enter new keys / a new voice (replaces the saved ones)
+#   ~/smart-mirror/scripts/setup-voice.sh --wake-word  use your own wake phrase ("Hey Mirror"): a Picovoice keyword file
+#                                                      copied to ~/smart-mirror/data/wake-word.ppn + your Picovoice AccessKey
 #   ~/smart-mirror/scripts/setup-voice.sh --refresh  only refresh the Python packages (update.sh runs this)
 # Keys are saved ONLY in ~/smart-mirror/data/voice.env (readable by you alone, never committed) and are never printed.
 set -euo pipefail
@@ -41,6 +43,52 @@ fi
 
 [ "$MODE" = "--keys" ] || install_python
 
+get_key () { [ -f "$KEYS_FILE" ] && sed -n "s/^$1=//p" "$KEYS_FILE" | tail -n1 || true; }
+# set_key NAME VALUE: add or replace one line of data/voice.env (owner-only), keeping the others
+set_key () {
+	mkdir -p "$(dirname "$KEYS_FILE")"
+	( umask 077
+	{ if [ -f "$KEYS_FILE" ]; then grep -v "^$1=" "$KEYS_FILE" || true; else echo "# Voice assistant keys: written by scripts/setup-voice.sh. Never share or commit this file."; fi
+	  if [ -n "$2" ]; then printf '%s=%s\n' "$1" "$2"; fi; } > "$KEYS_FILE.tmp" && mv "$KEYS_FILE.tmp" "$KEYS_FILE" )
+}
+restart_mirror () {
+	if command -v pm2 > /dev/null && pm2 describe magicmirror > /dev/null 2>&1; then
+		pm2 restart magicmirror --update-env > /dev/null && log "Mirror restarted. $1"
+	fi
+}
+
+# ---- custom wake word -------------------------------------------------------------------------------------------
+if [ "$MODE" = "--wake-word" ]; then
+	PPN="$REPO_DIR/data/wake-word.ppn"
+	if [ ! -f "$PPN" ]; then
+		found="$(ls -t "$HOME"/*.ppn "$HOME"/Downloads/*.ppn 2> /dev/null | head -n1 || true)"
+		[ -n "$found" ] || die "No keyword file. Copy the .ppn file you downloaded from Picovoice (Raspberry Pi version) to the Pi first, e.g. from your PC:  scp <file>.ppn admin@<pi-address>:~/"
+		mkdir -p "$(dirname "$PPN")"; cp "$found" "$PPN"; chmod 600 "$PPN"
+		log "Using keyword file $(basename "$found")"
+	fi
+	PV_KEY=""
+	ask_secret PV_KEY "Paste your Picovoice AccessKey (typing is hidden; Enter to keep the saved one)"
+	PV_KEY="${PV_KEY:-$(get_key PICOVOICE_ACCESS_KEY)}"
+	[ -n "$PV_KEY" ] || die "The AccessKey is needed (Picovoice Console → AccessKey)."
+	[[ "$PV_KEY" =~ ^[A-Za-z0-9+/=_-]+$ ]] || die "That AccessKey has unexpected characters (paste it again, without spaces)."
+	if ! out="$(cd "$VOICE_DIR" && PV_KEY="$PV_KEY" PPN="$PPN" "$PY" -I -c '
+import os, pvporcupine
+try:
+    pvporcupine.create(access_key=os.environ["PV_KEY"], keyword_paths=[os.environ["PPN"]]).delete()
+except Exception as e:
+    raise SystemExit(type(e).__name__)
+' 2>&1)"; then
+		case "$out" in
+			*Activation* | *Key*) die "Picovoice didn't accept the AccessKey ($out). Copy it again from the Picovoice Console, then re-run with --wake-word." ;;
+			*) die "Picovoice couldn't start ($out). Check both: the AccessKey is copied in full, and the keyword file is the Raspberry Pi version (copy it again; it replaces data/wake-word.ppn)." ;;
+		esac
+	fi
+	set_key PICOVOICE_ACCESS_KEY "$PV_KEY"
+	log "Custom wake word ready"
+	restart_mirror "Try your wake phrase now."
+	exit 0
+fi
+
 # ---- microphone -------------------------------------------------------------------------------------------------
 MIC="$(cd "$VOICE_DIR" && "$PY" -I -c 'import sys; sys.path.insert(0, "."); from mirror_voice.audio import resolve_mic; print(resolve_mic("auto"))' 2> /dev/null || true)"
 if [ -z "$MIC" ]; then
@@ -61,7 +109,6 @@ if [ "$MODE" != "--keys" ] && [ -t 0 ]; then
 fi
 
 # ---- keys -------------------------------------------------------------------------------------------------------
-get_key () { [ -f "$KEYS_FILE" ] && sed -n "s/^$1=//p" "$KEYS_FILE" | tail -n1 || true; }
 ANTHROPIC_API_KEY_NEW=""; ELEVENLABS_API_KEY_NEW=""; VOICE_ID_NEW=""
 OLD_ANTHROPIC="$(get_key ANTHROPIC_API_KEY)"; OLD_ELEVEN="$(get_key ELEVENLABS_API_KEY)"; OLD_VOICE="$(get_key ELEVENLABS_VOICE_ID)"
 if [ "$MODE" = "--keys" ] || [ -z "$OLD_ANTHROPIC" ]; then
@@ -71,7 +118,8 @@ if [ "$MODE" = "--keys" ] || [ -z "$OLD_ELEVEN" ]; then
 	ask_secret ELEVENLABS_API_KEY_NEW "Paste your ElevenLabs API key (typing is hidden; Enter to keep the saved one)"
 fi
 if [ "$MODE" = "--keys" ] || [ -z "$OLD_VOICE" ]; then
-	ask VOICE_ID_NEW "ElevenLabs Voice ID (Enter for the default voice)" "${OLD_VOICE:-}"
+	CONFIG_VOICE="$(sed -n 's/^[[:space:]]*voiceId: "\([A-Za-z0-9]*\)".*/\1/p' "$REPO_DIR/config/config.js" | head -n1)"
+	ask VOICE_ID_NEW "ElevenLabs Voice ID (Enter to keep this one)" "${OLD_VOICE:-$CONFIG_VOICE}"
 fi
 A_KEY="${ANTHROPIC_API_KEY_NEW:-$OLD_ANTHROPIC}"; E_KEY="${ELEVENLABS_API_KEY_NEW:-$OLD_ELEVEN}"; V_ID="${VOICE_ID_NEW:-$OLD_VOICE}"
 [ -n "$A_KEY" ] && [ -n "$E_KEY" ] || die "Both keys are needed. Run this script again when you have them."
@@ -100,15 +148,9 @@ case "$code" in
 	*) warn "Couldn't check the ElevenLabs key (answer $code); saving it anyway" ;;
 esac
 
-mkdir -p "$(dirname "$KEYS_FILE")"
-( umask 077; {
-	echo "# Voice assistant keys: written by scripts/setup-voice.sh. Never share or commit this file."
-	echo "ANTHROPIC_API_KEY=$A_KEY"
-	echo "ELEVENLABS_API_KEY=$E_KEY"
-	if [ -n "$V_ID" ]; then echo "ELEVENLABS_VOICE_ID=$V_ID"; fi
-} > "$KEYS_FILE.tmp" && mv "$KEYS_FILE.tmp" "$KEYS_FILE" )
+set_key ANTHROPIC_API_KEY "$A_KEY"
+set_key ELEVENLABS_API_KEY "$E_KEY"
+set_key ELEVENLABS_VOICE_ID "$V_ID"
 log "Keys saved to $KEYS_FILE (only you can read it)"
-
-if command -v pm2 > /dev/null && pm2 describe magicmirror > /dev/null 2>&1; then
-	pm2 restart magicmirror --update-env > /dev/null && log "Mirror restarted. Say \"Hey Jarvis\" and ask something."
-fi
+if [ -f "$REPO_DIR/data/wake-word.ppn" ] && [ -n "$(get_key PICOVOICE_ACCESS_KEY)" ]; then WAKE="your wake phrase"; else WAKE="\"Hey Jarvis\" (your own phrase: $0 --wake-word)"; fi
+restart_mirror "Say $WAKE and ask something."

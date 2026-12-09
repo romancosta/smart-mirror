@@ -218,10 +218,11 @@ Short, quiet sounds when something happens. Played with `aplay` on the speakers 
 
 ### Voice assistant (MMM-Voice + `voice/`)
 
-Say **"Hey Jarvis"**, then ask anything. A soft chime means it's listening. Claude writes a short, spoken-style answer and a natural ElevenLabs voice reads it, starting as soon as the first sentence is ready. After an answer it keeps listening for about 6 s, so you can follow up without the wake word. Say "never mind" to drop it. A small pill at the bottom of the screen shows **Listening… / Thinking… / Speaking**, with what it heard underneath.
+Say **"Hey Mirror"** (or "Hey Jarvis" until the custom phrase is set up), then ask anything. A soft chime means it's listening. Claude writes a short, spoken-style answer and a natural ElevenLabs voice reads it, starting as soon as the first sentence is ready. After an answer it keeps listening for about 6 s, so you can follow up without the wake word. Say "never mind" to drop it. A small pill at the bottom of the screen shows **Listening… / Thinking… / Speaking**, with what it heard underneath.
 
 - **Mirror commands:** talk normally. "Turn off the screen", "turn the brightness down a bit" (about 10 points), "brightness to 30 percent", "add Nvidia to my stocks", "expand my fantasy league", "show the Heat", "hide news about crypto", "turn the volume up a bit", "do a moonwalk". It can do only what the phone remote can (Screen, Info, Sound, Fun tabs), through the same checks, and it confirms each change in a few words. Turn it off with `commands: false`.
 - **Set up (once):** plug the USB mic into the Pi, then `~/smart-mirror/scripts/setup-voice.sh`. It installs the Python parts, lets you test the mic (talk for 4 s, hear it back), asks for your **Anthropic** and **ElevenLabs** API keys and a Voice ID (typing is hidden), checks them, plays a test line and restarts the mirror.
+- **"Hey Mirror" wake word (once):** sign in at console.picovoice.ai (free personal account). Under Porcupine, type `Hey Mirror`, train it, and download it for **Raspberry Pi**. Copy the `.ppn` file to the Pi (`scp <file>.ppn admin@<pi-address>:~/`), then run `~/smart-mirror/scripts/setup-voice.sh --wake-word` and paste the AccessKey from the console's main page. The file is stored as `data/wake-word.ppn`. Without it the mirror answers to "Hey Jarvis". To change the phrase, train a new one and repeat these steps.
 - **New keys or a new voice:** `~/smart-mirror/scripts/setup-voice.sh --keys`.
 - **Keys** are stored only in `~/smart-mirror/data/voice.env` (mode 600, gitignored, never printed or logged).
 - **No echo:** the plain USB mic can't cancel echo, so it's ignored while anything plays on the speakers (its own voice, game sounds) and for a moment after. It can't be interrupted mid-answer; wait for it to finish or let it time out.
@@ -457,7 +458,8 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 | Sound device / saved volume | `/etc/asound.conf` (default = card `Headphones`), `/var/lib/alsa/asound.state` (`alsactl store`) |
 | What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, sounds on/off and volume, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
-| Voice assistant keys and voice | `~/smart-mirror/data/voice.env` (written by `setup-voice.sh --keys`; never commit or share) |
+| Voice assistant keys and voice | `~/smart-mirror/data/voice.env` (written by `setup-voice.sh --keys` / `--wake-word`; never commit or share) |
+| Custom wake word | `~/smart-mirror/data/wake-word.ppn` (Picovoice keyword file, Raspberry Pi version) |
 | Your own sound clips | `~/smart-mirror/modules/MMM-Sounds/sounds/custom/<event>.wav` (gitignored) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
 

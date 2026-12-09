@@ -301,7 +301,7 @@ const config = {
 			}
 		},
 		{
-			// Voice assistant: say "Hey Jarvis", then ask anything. Claude answers in a natural ElevenLabs voice. A small pill at the
+			// Voice assistant: say "Hey Mirror" ("Hey Jarvis" until setup-voice.sh --wake-word), then ask anything. Claude answers in a natural ElevenLabs voice. A small pill at the
 			// bottom shows listening / thinking / speaking. Set up (Python, mic test, keys) with ~/smart-mirror/scripts/setup-voice.sh;
 			// keys live only in ~/smart-mirror/data/voice.env. Not set up = nothing on screen. Other options: voice/mirror_voice/assistant.py DEFAULTS.
 			module: "MMM-Voice",
@@ -309,14 +309,15 @@ const config = {
 			config: {
 				location: `${SITE.locationName}, Florida`,
 				timezone: SITE.timezone,
-				wakeWord: "hey_jarvis",
-				wakeThreshold: 0.5, // raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
+				wakeWord: "auto", // "Hey Mirror" once set up (scripts/setup-voice.sh --wake-word), until then "hey_jarvis"
+				customSensitivity: 0.5, // "Hey Mirror": raise (e.g. 0.65) if it misses you, lower if it wakes up on its own
+				wakeThreshold: 0.5, // "Hey Jarvis": raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
 				followUpSeconds: 6, // after an answer, listen this long for a follow-up without the wake word (0 = off)
 				model: "claude-opus-5-5",
 				effort: "low", // low = quickest answers
 				webSearch: true, // lets it look up news, scores, hours… (about 1¢ per search)
 				commands: true, // lets it change the mirror like the phone remote does ("dim the screen a bit", "show the Heat")
-				voiceId: null, // null = the voice saved by setup-voice.sh
+				voiceId: "UgBBYS2sOqTuMpoF3BR0", // ElevenLabs voice (null = the one saved by setup-voice.sh)
 				ttsModel: "eleven_flash_v2_5",
 				bottom: 60 // px from the bottom of the screen
 			}

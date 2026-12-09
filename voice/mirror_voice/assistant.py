@@ -19,8 +19,9 @@ DEFAULT_VOICE = "EXAVITQu4vr4xnSDxMaL"  # a built-in ElevenLabs voice; yours: se
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
-    "wakeWord": "hey_jarvis",  # a ready-made openWakeWord model
-    "wakeThreshold": 0.5,  # 0-1: higher = fewer false wake-ups, but you may need to say it more clearly
+    "wakeWord": "auto",  # your custom phrase once set up (setup-voice.sh --wake-word), else "hey_jarvis"
+    "wakeThreshold": 0.5,  # built-in wake words, 0-1: higher = fewer false wake-ups, but say it more clearly
+    "customSensitivity": 0.5,  # custom wake word, 0-1: higher = wakes more easily
     "mic": "auto",  # first USB microphone; or an ALSA name like "plughw:CARD=Device,DEV=0"
     "speakerCard": "Headphones",  # mic is ignored while this card plays anything
     "speaker": "default",
@@ -55,11 +56,15 @@ class Assistant:
         except RuntimeError as e:
             raise SetupError(str(e)) from None
         self.speaker = speaker or Speaker(self.cfg["speaker"])
-        if wake is None or vad is None:
-            from openwakeword.model import Model  # heavy imports: only on the Pi
+        if wake is None:
+            from .wake import choose  # heavy imports: only on the Pi
+            try:
+                wake = choose(self.cfg, keys)
+            except RuntimeError as e:
+                raise SetupError(str(e)) from None
+        if vad is None:
             from openwakeword.vad import VAD
-            wake = wake or Model(wakeword_models=[self.cfg["wakeWord"]], inference_framework="onnx")
-            vad = vad or VAD()
+            vad = VAD()
         self.wake, self.vad = wake, vad
         self.speech = speech or ElevenLabs(keys["ELEVENLABS_API_KEY"],
                                            self.cfg["voiceId"] or keys.get("ELEVENLABS_VOICE_ID") or DEFAULT_VOICE, self.cfg["ttsModel"],
@@ -98,7 +103,7 @@ class Assistant:
     def run(self):
         self.mic.open()
         threading.Thread(target=self._read_mic, daemon=True).start()
-        protocol.log(f"listening for '{self.cfg['wakeWord']}' on {self.mic.device}")
+        protocol.log(f"listening for '{getattr(self.wake, 'name', '?')}' on {self.mic.device}")
         while True:
             protocol.state("idle")
             self.wait_for_wake()
@@ -112,7 +117,6 @@ class Assistant:
             self.speaker.finish()
 
     def wait_for_wake(self):
-        name = self.cfg["wakeWord"]
         dirty = True
         while True:
             frame = self.frames.get()
@@ -122,7 +126,7 @@ class Assistant:
             if dirty:  # forget whatever the detector heard while the speakers were playing
                 self.wake.reset()
                 dirty = False
-            score = self.wake.predict(frame).get(name, 0)
+            score = self.wake.predict(frame)
             if score >= self.cfg["wakeThreshold"]:
                 protocol.log(f"wake word ({score:.2f})")
                 self.wake.reset()

@@ -15,7 +15,7 @@
 - **ElevenLabs over OpenAI for the voice:** the most natural voices, one key for both listening and speaking, and a free tier. OpenAI is retiring its plain text-to-speech models on 2027-01-06.
 - **Echo:** there's no echo cancelling, so the mic is muted rather than filtered. Frames are dropped while this assistant plays, or while anything else plays on the `Headphones` card (`/proc/asound/.../status` = RUNNING), plus 350 ms after. The wake-word detector is reset before it listens again. No barge-in for now: it would need echo cancelling or a headset-style mic.
 - **openwakeword is installed with `--no-deps`:** its `tflite-runtime` dependency has no build for Python 3.13. The ONNX runtime is used instead.
-- The wake word is the ready-made "hey_jarvis". A custom "hey mirror" would need a trained model.
+- **Wake word:** Ro picked "Hey Mirror". It's a Picovoice Porcupine keyword: you type the phrase in the Picovoice Console (free personal account) and it runs offline on the Pi. It needs `data/wake-word.ppn` plus `PICOVOICE_ACCESS_KEY` in `data/voice.env`, both set by `setup-voice.sh --wake-word`. `wakeWord: "auto"` uses it when both are there, otherwise the built-in openWakeWord "hey_jarvis". `wake.py` re-chunks the 80 ms mic frames into Porcupine's 512-sample frames.
 
 ## Stage 2: mirror commands
 - `modules/MMM-Control/lib/voice.js` is a fixed allowlist of Claude tools that mirrors the phone tabs: screen on/off, brightness, QR codes, stocks (add/remove/reorder), news on/off, hidden news topics, expand/close a team or the fantasy panel, standings table, volume, game sounds, animations. Each tool runs the phone's own `Controller` command, so the same validation applies. Tools exist only for what this mirror has (teams, fantasy, sounds, animations).
