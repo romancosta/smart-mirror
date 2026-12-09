@@ -28,11 +28,29 @@ test("pitemp: keeps the last good reading when a read fails, and marks it stale"
 	assert.deepEqual(never.view(45000), { c: null, stale: true });
 });
 
-test("config: Pi temperature sits right under the stock ticker, every 15 s, in °F", () => {
+test("config: Pi temperature gauge sits right under the stock ticker, every 15 s, in °F, dial 40-85 °C", () => {
 	const mods = mmConfig.modules;
 	const i = mods.findIndex((m) => m.module === "MMM-PiTemp");
 	assert.equal(mods[i - 1].module, "MMM-Stock");
 	assert.equal(mods[i].position, mods[i - 1].position);
 	assert.equal(mods[i].config.updateInterval, 15 * 1000);
 	assert.equal(mods[i].config.units, "F");
+	assert.deepEqual([mods[i].config.minC, mods[i].config.warnC, mods[i].config.maxC], [40, 75, 85]);
+});
+
+test("gauge: needle maps °C onto the dial (C end … H end), clamped; no reading parks it at C", () => {
+	const G = require(path.join(__dirname, "..", "modules", "MMM-PiTemp", "gauge.js"));
+	assert.equal(G.angleFor(40, 40, 85), -60);
+	assert.equal(G.angleFor(85, 40, 85), 60);
+	assert.equal(G.angleFor(62.5, 40, 85), 0, "midpoint points straight up");
+	assert.equal(G.angleFor(20, 40, 85), -60);
+	assert.equal(G.angleFor(99, 40, 85), 60);
+	assert.equal(G.angleFor(null, 40, 85), -60);
+	const L = G.layout(170, { minC: 40, maxC: 85, warnC: 75 });
+	assert.equal(L.ticks.length, 5);
+	assert.match(L.track, /^M [\d.]+ [\d.]+ A /);
+	const start = (d) => d.split(" ").slice(1, 3).map(Number);
+	assert.ok(start(L.danger)[0] > L.cx, "danger band starts right of centre (75 °C is past the midpoint)");
+	assert.deepEqual(start(L.track), G.point(L.cx, L.cy, L.r, -60));
+	assert.ok(L.h > L.cy);
 });

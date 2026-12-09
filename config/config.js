@@ -76,13 +76,15 @@ const config = {
 			}
 		},
 		{
-			// The Pi's CPU temperature, one small line under the ticker. Reading it is a single tiny file read.
+			// The Pi's CPU temperature as a small car-style gauge (C … H) under the ticker. Reading it is one tiny file read.
 			module: "MMM-PiTemp",
 			position: "top_left",
 			config: {
 				updateInterval: 15 * 1000,
 				units: "F",
-				hotC: 75 // brighter text from here (°C); the overheat guard powers off at 85 °C
+				minC: 40, // dial: "C" end (°C)…
+				maxC: 85, // …"H" end = where the overheat guard powers the Pi off
+				warnC: 75 // danger band on the dial from here (the Pi 4 throttles at 80 °C)
 			}
 		},
 		{
