@@ -7,7 +7,7 @@ const mod = (f) => path.join(root, "modules", "MMM-Egg", f);
 
 const u = 420 / 116;
 const C = { screenW: 1080, screenH: 1920, H: 420, u, top: 750, groundY: 750 + 112 * u, speed: 190, pause: 0.5, turn: 0.45, raise: 0.3, hold: 0.9, lower: 0.3, cartwheelSpeed: 460 };
-const ACTS = ["sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"];
+const ACTS = ["panic", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"];
 
 (async () => {
 	const want = process.argv.slice(2).length ? process.argv.slice(2) : ACTS;

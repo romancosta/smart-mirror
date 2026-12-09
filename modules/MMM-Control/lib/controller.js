@@ -9,7 +9,7 @@ const { userError } = require("./routes");
 const ANIMATIONS = [
 	{ name: "bird", label: "Stroll and flip off" }, { name: "cartwheel", label: "Cartwheel" }, { name: "wipeout", label: "Cartwheel wipeout" },
 	{ name: "sprint", label: "Sprint" }, { name: "runbird", label: "Run-by flip off" }, { name: "parabike", label: "Parachute bike" },
-	{ name: "moonwalk", label: "Moonwalk" }, { name: "pogo", label: "Pogo stick" }, { name: "skate", label: "Skateboard" }, { name: "peekaboo", label: "Peekaboo" }
+	{ name: "moonwalk", label: "Moonwalk" }, { name: "pogo", label: "Pogo stick" }, { name: "skate", label: "Skateboard" }, { name: "peekaboo", label: "Peekaboo" }, { name: "panic", label: "Panic run" }
 ];
 const { RateLimiter } = require("./security");
 

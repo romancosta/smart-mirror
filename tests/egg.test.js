@@ -226,7 +226,7 @@ test("schedule: limits survive a restart (state file), and a corrupt or tampered
 
 test("config: random cartwheel — max 5/day, 60 min apart, daytime window; the schedule file is gitignored", () => {
 	const m = mmConfig.modules.find((x) => x.module === "MMM-Egg");
-	assert.deepEqual(m.config.random.animations, ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"]);
+	assert.deepEqual(m.config.random.animations, ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo", "panic"]);
 	assert.equal(m.config.random.maxPerDay, 5);
 	assert.equal(m.config.random.minGapMinutes, 60);
 	assert.deepEqual(m.config.random.window, { start: "08:00", end: "22:00" });
@@ -237,7 +237,7 @@ test("config: random cartwheel — max 5/day, 60 min apart, daytime window; the 
 test("acts: every act starts and ends off-screen, finishes, and keeps attribute keys stable per id", () => {
 	const A = require(path.join(__dirname, "..", "modules", "MMM-Egg", "acts.js"));
 	const u = 420 / 116; const st = { screenW: 1080, screenH: 1920, H: 420, u, top: 750, groundY: 750 + 112 * u, speed: 190, pause: 0.5, turn: 0.45, raise: 0.3, hold: 0.9, lower: 0.3, cartwheelSpeed: 460 };
-	assert.deepEqual(A.RANDOM, ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"]);
+	assert.deepEqual(A.RANDOM, ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo", "panic"]);
 	for (const k of A.KINDS) {
 		const a = A.make(k, st);
 		assert.ok(a.duration > 1.5 && a.duration < 14, `${k} ${a.duration}`);

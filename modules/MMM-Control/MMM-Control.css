@@ -1,4 +1,4 @@
-/* Small QR code to the phone page, top centre (nudged right, between the clock and the weather). Greyscale only. */
-.control-qr { display: inline-block; text-align: center; }
+/* Small QR code to the phone page, centred in the gap left of the temperature, above the forecast divider. Greyscale only. */
+.control-qr { position: fixed; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; }
 .control-qr svg { display: block; margin: 0 auto; }
 .control-qr-url { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }

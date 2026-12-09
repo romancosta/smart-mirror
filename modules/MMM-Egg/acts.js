@@ -573,6 +573,27 @@
 					}
 				}
 			};
+		},
+
+		/** Bolts across in a blind panic, both arms windmilling overhead (the one act where the hands go up on purpose), head jerking, sweat flying. */
+		panic (c) {
+			const v = 640; const x0 = -off(c); const dur = (c.screenW + 2 * off(c)) / v;
+			return {
+				duration: dur,
+				render (t) {
+					if (t >= dur) return DONE;
+					const x = x0 + v * t; const ph = phaseAt(x - x0, c);
+					const pose = runPose(ph, 1.15);
+					// Frantic, unsynchronised flailing: each arm on its own fast rhythm, the forearm whipping around late.
+					const wN = TAU * 3.7 * t; const wF = TAU * 4.6 * t + 1.3;
+					const flail = (w, mid, amp, lag) => { const up = mid + amp * Math.sin(w) + 18 * Math.sin(2.3 * w + 0.6); return [up, up + 55 + 70 * Math.sin(w - lag)]; };
+					pose.armN = flail(wN, 105, 75, 1.1); pose.armF = flail(wF, 95, 80, 0.8);
+					pose.torso = 9 + 7 * Math.sin(TAU * 2.4 * t) + 3 * Math.sin(TAU * 5.1 * t);
+					pose.head = [2.2 * Math.sin(TAU * 6.3 * t), 1.2 * Math.sin(TAU * 7.1 * t + 1)];
+					const sweat = [0, 1, 2].map((i) => { const u = ((t * 2.6 + i / 3) % 1); return dot(`pn-${i}`, -4 - 26 * u - 4 * i, -96 - 14 * i + 22 * u * u, 1.8 * (1 - 0.4 * u), 1 - u); });
+					return { done: false, x, prims: [...sweat, ...rigSide(pose)] };
+				}
+			};
 		}
 	};
 

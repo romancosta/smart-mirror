@@ -259,7 +259,7 @@ const config = {
 				cartwheelSpeed: 460, // px/s across the screen
 				random: {
 					enabled: true, // false = the cartwheel never plays on its own
-					animations: ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"],
+					animations: ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo", "panic"],
 					maxPerDay: 5,
 					minGapMinutes: 60,
 					extraMinutesMax: 300, // after the gap, a random 1…300 min more (about 4 a day inside the window: mostly 3-5, sometimes 2)
@@ -292,7 +292,8 @@ const config = {
 			config: {
 				panelSeconds: 60, // team / fantasy panels close themselves after this long
 				qrSize: 130, // px
-				qrOffset: 70, // px to the right of centre (between the clock and the weather)
+				qrCenterX: 590, // px from the left: centre of the gap between the clock and the temperature
+				qrCenterY: 132, // px from the top: centre of the band above the 5-day forecast divider
 				qrInvert: true, // white-on-black QR; set false if a phone won't scan it
 				audioCard: "Headphones", // speakers for the phone page's volume slider (null = no slider)
 				audioControl: "PCM"

@@ -3,7 +3,8 @@
 Module.register("MMM-Control", {
 	defaults: {
 		qrSize: 130, // px
-		qrOffset: 70, // px right of centre (top_center sits between the clock and the weather)
+		qrCenterX: 590, // px from the left edge: centre of the gap between the clock (right edge ~370) and the temperature (left edge ~810)
+		qrCenterY: 132, // px from the top: centre of the band between the top margin and the line above the 5-day forecast (~215)
 		qrInvert: true // true = white code on black (matches the mirror); false = black on a white square, if a phone won't scan it
 	},
 
@@ -53,7 +54,8 @@ Module.register("MMM-Control", {
 	getDom () {
 		const w = document.createElement("div");
 		w.className = "control-qr";
-		w.style.transform = `translateX(${Number(this.config.qrOffset) || 0}px)`;
+		w.style.left = `${Number(this.config.qrCenterX)}px`; // placed on the screen, not in the (off-centre) top_center flow
+		w.style.top = `${Number(this.config.qrCenterY)}px`;
 		if (!this.qr) return w;
 		const rows = this.qr.rows;
 		const n = rows.length;
