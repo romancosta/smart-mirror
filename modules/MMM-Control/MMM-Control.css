@@ -1,4 +1,8 @@
 /* Small QR code to the phone page, centred in the gap left of the temperature, above the forecast divider. Greyscale only. */
+/* MagicMirror shifts the top_center region with left:50% + translateX(-50%) (and top:100% of the top bar). A transformed
+ * ancestor becomes the reference box for position:fixed, so qrCenterX/Y were measured from the screen's middle, not its
+ * left edge, which pushed the codes off the right edge. Undo that for the region holding the codes, so X/Y are screen px. */
+.region.top.center:has(.control-qr) { transform: none; left: 0; top: 0; }
 .control-qr { position: fixed; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; }
 .control-qr svg { display: block; margin: 0 auto; }
 .control-qr-url { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
