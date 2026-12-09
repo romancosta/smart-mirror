@@ -14,7 +14,7 @@
 
 ## Pi temperature gauge (MMM-PiTemp, top_left, right after MMM-Stock)
 - A car-style engine temperature gauge, revised from a plain text line at the user's request:
-  - a 120° arc from C (40 °C) to H (85 °C = heat-guard power-off), with 5 ticks;
+  - a 120° arc from C (30 °C) to H (85 °C = heat-guard power-off), with 5 ticks;
   - a bright, thicker band from `warnC` 75 °C (the Pi 4 throttles at 80);
   - a white needle that eases to each reading (1.5 s CSS transition);
   - the reading below (`Pi 144°F`), bright inside the danger zone.
