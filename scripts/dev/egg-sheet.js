@@ -1,5 +1,5 @@
 // Contact sheets for the MMM-Egg acts: node scripts/dev/egg-sheet.js [act ...]  → screenshots/egg-loose-<act>.png
-// Each sheet: one row of the bird's stroll (the reference for "loose") on top, then 12 evenly spaced on-screen frames of the act.
+// Each sheet: one row of the opinion's stroll (the reference for "loose") on top, then 12 evenly spaced on-screen frames of the act.
 const path = require("node:path");
 const { chromium } = require("playwright");
 const root = path.join(__dirname, "..", "..");
@@ -7,7 +7,7 @@ const mod = (f) => path.join(root, "modules", "MMM-Egg", f);
 
 const u = 420 / 116;
 const C = { screenW: 1080, screenH: 1920, H: 420, u, top: 750, groundY: 750 + 112 * u, speed: 190, pause: 0.5, turn: 0.45, raise: 0.3, hold: 0.9, lower: 0.3, cartwheelSpeed: 460 };
-const ACTS = ["panic", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"];
+const ACTS = ["panic", "sprint", "runby", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"];
 
 (async () => {
 	const want = process.argv.slice(2).length ? process.argv.slice(2) : ACTS;
@@ -31,7 +31,7 @@ const ACTS = ["panic", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "
 			};
 			document.body.innerHTML = ""; const grid = document.createElement("div");
 			grid.style.cssText = "display:grid;grid-template-columns:repeat(6,220px);width:1320px"; document.body.appendChild(grid);
-			for (let i = 0; i < 6; i++) grid.appendChild(cell(i ? "" : "bird stroll (reference)", EggPose.skeleton({ view: "side", phase: i * Math.PI / 3 + 0.4, amp: 1, raise: 0 }).prims));
+			for (let i = 0; i < 6; i++) grid.appendChild(cell(i ? "" : "opinion stroll (reference)", EggPose.skeleton({ view: "side", phase: i * Math.PI / 3 + 0.4, amp: 1, raise: 0 }).prims));
 			const a = EggActs.make(kind, C);
 			const on = []; // frames where he is in view and drawn
 			for (let t = 0; t < a.duration; t += 1 / 60) { const f = a.render(t); if (!f.done && f.prims.length && f.x > -0.2 * C.H && f.x < C.screenW + 0.2 * C.H) on.push(t); }
