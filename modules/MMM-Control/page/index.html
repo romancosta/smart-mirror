@@ -54,12 +54,15 @@
 
 	<section id="sounds-section" hidden>
 		<h2>Sounds</h2>
-		<label class="switch"><input id="sounds" type="checkbox"><span>Sound cues on the mirror</span></label>
-		<p id="sounds-quiet" class="dim"></p>
-		<form id="sound-test" class="row" autocomplete="off">
-			<select id="sound-event" aria-label="Sound to test"></select>
-			<button type="submit" class="secondary">Test</button>
-		</form>
+		<div id="sound-cues">
+			<label class="switch"><input id="sounds" type="checkbox"><span>Sound cues on the mirror</span></label>
+			<p id="sounds-quiet" class="dim"></p>
+			<form id="sound-test" class="row" autocomplete="off">
+				<select id="sound-event" aria-label="Sound to test"></select>
+				<button type="submit" class="secondary">Test</button>
+			</form>
+		</div>
+		<label id="volume-row" class="slider">Volume <input id="volume" type="range" min="0" max="100" step="5"><span id="volume-val" class="dim"></span></label>
 	</section>
 
 	<section>

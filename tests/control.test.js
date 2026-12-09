@@ -39,9 +39,10 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true }, standings: { 360: 1 } });
-	assert.deepEqual(settings.sanitize({ sounds: { enabled: false } }).sounds, { enabled: false });
-	assert.deepEqual(settings.sanitize({ sounds: { enabled: "no", play: "/etc/passwd" } }).sounds, { enabled: true });
+	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: { 360: 1 } });
+	assert.deepEqual(settings.sanitize({ sounds: { enabled: false, volume: 40 } }).sounds, { enabled: false, volume: 40 });
+	assert.deepEqual(settings.sanitize({ sounds: { enabled: "no", play: "/etc/passwd", volume: 101 } }).sounds, { enabled: true, volume: null });
+	assert.equal(settings.sanitize({ sounds: { volume: "55; reboot" } }).sounds.volume, null);
 	assert.deepEqual(settings.sanitize("garbage"), settings.defaults());
 });
 
@@ -436,4 +437,62 @@ test("config: MMM-Control present (not in the reflection zone), RemoteGuard stil
 	assert.deepEqual(TEAMS.map((x) => x.key), ["360", "14", "2390", "15"]);
 	assert.equal(ts[0].standings.length, 2, "Man Utd: Premier League + Champions League toggle");
 	assert.match(fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8"), /^\/data\/$/m, "settings + secret never committed");
+});
+
+// ------------------------------------------------------------------ speaker volume (phone slider)
+const { Volume, parseLevel } = require(path.join(__dirname, "..", "modules", "MMM-Control", "lib", "volume"));
+
+/** execFile stand-in: records argv, answers sget like amixer on the Pi. */
+function fakeAmixer (state = { level: 55 }, calls = []) {
+	return (bin, args, opts, cb) => {
+		calls.push([bin, ...args]);
+		if (state.fail) return cb(Object.assign(new Error("amixer: Invalid card"), { code: 1 }));
+		const i = args.indexOf("sset");
+		if (i >= 0) state.level = Number(args[i + 2].replace("%", ""));
+		cb(null, `Simple mixer control 'PCM',0\n  Mono: Playback -1160 [${state.level}%] [-11.60dB] [on]\n`);
+	};
+}
+
+test("volume: amixer on the mapped scale, argv only (no shell), whole numbers 0-100 only", async () => {
+	const calls = [];
+	const v = new Volume({ execFile: fakeAmixer({ level: 55 }, calls) });
+	assert.equal(await v.get(), 55);
+	await v.set(70);
+	assert.deepEqual(calls.at(-1), ["amixer", "-c", "Headphones", "-M", "-q", "sset", "PCM", "70%", "unmute"]);
+	for (const bad of [-1, 101, 5.5, "50", "50; reboot", null]) await assert.rejects(v.set(bad));
+	assert.throws(() => new Volume({ card: "Headphones; rm -rf /" }), /bad audio card/);
+	assert.equal(parseLevel("no level here"), null);
+	assert.equal(parseLevel("Front Left: Playback 40 [100%] [0.00dB] [on]"), 100);
+});
+
+test("controller: volume slider re-applies the saved level at start, saves changes, previews them, hides without a card", async () => {
+	const amixer = { level: 55 }; const calls = []; const played = [];
+	const opts = { volume: new Volume({ execFile: fakeAmixer(amixer, calls) }), soundEvents: ["tipoff"], testSound: async (e) => { played.push(e); return "queued"; } };
+	const { c, file } = controller(opts);
+	await c.initVolume();
+	assert.equal(c.state().sounds.volume, 55, "nothing saved yet: shows the system level, doesn't change it");
+	assert.ok(!calls.some((x) => x.includes("sset")));
+	assert.match((await c.setVolume({ value: 40 })).message, /40%/);
+	assert.equal(settings.load(file).sounds.volume, 40);
+	assert.deepEqual(played, ["tipoff"]);
+	for (const bad of [{ value: 120 }, { value: "40" }, { value: 4.5 }, {}]) await assert.rejects(c.setVolume(bad), /Bad volume/);
+	await c.setVolume({ value: 0 });
+	assert.equal(played.length, 1, "no preview at 0");
+
+	amixer.level = 80; // e.g. a power cut restored the old level
+	const again = controller({ ...opts, settingsFile: file });
+	await again.c.initVolume();
+	assert.equal(amixer.level, 0, "the phone's saved level is re-applied at start");
+
+	const broken = controller({ volume: new Volume({ execFile: fakeAmixer({ fail: true }) }) }).c;
+	await broken.initVolume();
+	assert.equal(broken.state().sounds.volume, null);
+	await assert.rejects(broken.setVolume({ value: 50 }), /isn't available/);
+	assert.equal(controller().c.state().sounds.volume, null, "no card configured → no slider");
+});
+
+test("config: phone volume slider uses the Headphones card", () => {
+	const ctl = mmConfig.modules.find((m) => m.module === "MMM-Control");
+	assert.equal(ctl.config.audioCard, "Headphones");
+	assert.equal(ctl.config.audioControl, "PCM");
 });

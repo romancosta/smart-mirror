@@ -32,3 +32,4 @@ button:disabled { opacity: 0.5; }
 form#login-form { display: flex; gap: 8px; }
 form#login-form input { flex: 1; text-transform: none; }
 [hidden] { display: none !important; }
+.slider #volume-val { min-width: 3.2em; margin: 0; text-align: right; }

@@ -1,0 +1,4 @@
+.pitemp { font-size: 18px; letter-spacing: 0.1em; margin-top: -14px; }
+.pitemp.align-left { text-align: left; }
+.pitemp.align-right { text-align: right; }
+.pitemp.hot { color: var(--color-text-bright); }

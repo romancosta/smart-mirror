@@ -154,6 +154,10 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 
 `install.sh` and `update.sh` install it (`scripts/install-heat-guard.sh`).
 
+## Pi temperature
+
+A small grey line under the stock ticker shows the Pi's CPU temperature (`Pi 130°F`), read every 15 s from `/sys/class/thermal/thermal_zone0/temp`. That's one tiny file read with no network and no subprocess, so its cost is nothing measurable. From 75 °C (167 °F) the text turns bright white; the overheat guard powers off at 85 °C. If a reading fails, the last value stays with "◌ stale". Settings: `MMM-PiTemp` in `config/config.js` (`updateInterval`, `units: "F"` or `"C"`, `hotC`).
+
 ## Sound
 
 The mirror's speakers (its original amp board) are wired to the Pi 4's **3.5 mm headphone jack**, not HDMI. In ALSA that's card `Headphones` (bcm2835), device **`plughw:CARD=Headphones,DEV=0`**. Left and right were checked on the Pi on 2026-12-08.
@@ -187,7 +191,7 @@ Short, quiet sounds when something happens. Played with `aplay` on the speakers 
 | Any opponent score (Man Utd, Dolphins, Canes) | low thud |
 | Any of your teams wins | three-note chime (a loss is silent) |
 
-- **On/off and test:** phone page → Sounds. The switch is saved; Test plays any sound right away.
+- **On/off, test and volume:** phone page → Sounds. The switch is saved; Test plays any sound right away. The **Volume** slider (mapped scale, like `set-volume.sh`) plays a short ding at the new level. Its level is saved and re-applied each time MagicMirror starts; running `set-volume.sh` clears it so the script's level wins.
 - **Quiet hours:** 11 PM–9 AM by default (`quietHours` in `config/config.js` → MMM-Sounds). Test plays still work.
 - **No pile-ups:** at least 4 s between sounds, at most 3 waiting, one sound per game per update (the most important), and nothing for what already happened when the mirror (re)starts.
 - **How fast:** games are checked every minute while live; fantasy every 5 min inside its windows.
@@ -420,7 +424,7 @@ The second command runs the model directly (it takes 15 to 60 seconds). It print
 | Look and feel (colours, fonts) | `~/smart-mirror/config/custom.css` |
 | Settings that aren't in git | `~/smart-mirror/.env` (rotation, speaker volume, optional Finnhub key, optional `CONTROL_PIN`) |
 | Sound device / saved volume | `/etc/asound.conf` (default = card `Headphones`), `/var/lib/alsa/asound.state` (`alsactl store`) |
-| What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, sounds on/off, table choice; delete it to reset) |
+| What the phone page saved | `~/smart-mirror/data/settings.json` (ticker, favorites, news on/off, sounds on/off and volume, table choice; delete it to reset) |
 | MagicMirror itself | `~/MagicMirror` (pinned; managed by `install.sh` / `update.sh`) |
 | Your own sound clips | `~/smart-mirror/modules/MMM-Sounds/sounds/custom/<event>.wav` (gitignored) |
 | Modules written for this mirror | `~/smart-mirror/modules/MMM-TeamSchedule`, `MMM-Stock`, `MMM-Tides` |
@@ -434,7 +438,7 @@ npm run dev:server   # http://localhost:8080  (then: npm run screenshot -- http:
 ~/smart-mirror/install.sh --dry-run --yes   # prints what the installer would do, changes nothing
 ```
 
-Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_15_NOTES.md`.
+Per-phase design notes, API verification and decisions are in `PHASE_0_NOTES.md` … `PHASE_16_NOTES.md`.
 
 ## Not built yet (future phases)
 

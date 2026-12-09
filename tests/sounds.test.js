@@ -193,10 +193,10 @@ test("controller: sounds on/off is saved; test plays only known events; absent w
 		config: { panelSeconds: 60 }, defaultSymbol: "UNH", teams: [], settingsFile: file, log: { warn () {}, log () {}, error () {} },
 		soundEvents: EVENTS, testSound: async (e) => { played.push(e); return "queued"; }, emit: (n, p) => emitted.push([n, p])
 	});
-	assert.deepEqual(c.state().sounds, { enabled: true, events: EVENTS, quiet: null });
+	assert.deepEqual(c.state().sounds, { enabled: true, events: EVENTS, quiet: null, volume: null });
 	assert.match((await c.sounds({ enabled: false })).message, /off/);
 	assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).sounds.enabled, false);
-	assert.deepEqual(emitted.at(-1)[1].sounds, { enabled: false });
+	assert.deepEqual(emitted.at(-1)[1].sounds, { enabled: false, volume: null });
 	assert.match((await c.sounds({ test: "goal-us" })).message, /Playing goal-us/);
 	assert.deepEqual(played, ["goal-us"]);
 	for (const bad of [{ test: "../../x" }, { test: "rm -rf" }, { enabled: "yes" }, {}, { test: "tipoff", enabled: true }]) await assert.rejects(c.sounds(bad), /Unknown sound|Bad value/);

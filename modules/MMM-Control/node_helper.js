@@ -11,6 +11,7 @@ const net = require("./lib/net");
 const { loadEnv } = require("./lib/env");
 const { fetchQuote } = require("../MMM-Stock/lib/sources");
 const soundsBus = require("../MMM-Sounds/lib/bus");
+const { Volume } = require("./lib/volume");
 const soundsLib = require("../MMM-Sounds/lib/detect");
 const soundDefaults = require("../MMM-Sounds/lib/defaults");
 
@@ -34,7 +35,9 @@ const DEFAULTS = {
 	sessionDays: 30, // a phone that entered the PIN stays logged in this long
 	loginAttempts: 5, // wrong PINs allowed per phone…
 	loginWindowMinutes: 15, // …per this many minutes
-	commandsPerMinute: 60
+	commandsPerMinute: 60,
+	audioCard: "Headphones", // ALSA card for the volume slider (null = no slider)
+	audioControl: "PCM"
 };
 
 const moduleConfig = (name) => ((global.config && global.config.modules) || []).find((m) => m.module === name && !m.disabled);
@@ -70,8 +73,10 @@ module.exports = NodeHelper.create({
 				this.sendSocketNotification(n, p);
 				if (n === "CONTROL_SETTINGS") soundsBus.emit("settings", p); // sound on/off reaches MMM-Sounds directly
 			},
+			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
 		});
+		this.controller.initVolume();
 
 		routes.register(this.expressApp, {
 			security,

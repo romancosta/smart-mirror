@@ -26,7 +26,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true }, standings: {} };
+	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -61,7 +61,10 @@ function sanitize (raw) {
 		out.news.enabled = r.news.enabled === true;
 		if (Array.isArray(r.news.hide)) out.news.hide = dedupeWords(r.news.hide.map(normalizeHideWord).filter(Boolean)).slice(0, MAX_HIDE);
 	}
-	if (r.sounds && typeof r.sounds === "object" && typeof r.sounds.enabled === "boolean") out.sounds.enabled = r.sounds.enabled;
+	if (r.sounds && typeof r.sounds === "object") {
+		if (typeof r.sounds.enabled === "boolean") out.sounds.enabled = r.sounds.enabled;
+		if (Number.isInteger(r.sounds.volume) && r.sounds.volume >= 0 && r.sounds.volume <= 100) out.sounds.volume = r.sounds.volume; // null = leave the system level alone
+	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
 			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;

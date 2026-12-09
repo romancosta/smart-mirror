@@ -76,6 +76,16 @@ const config = {
 			}
 		},
 		{
+			// The Pi's CPU temperature, one small line under the ticker. Reading it is a single tiny file read.
+			module: "MMM-PiTemp",
+			position: "top_left",
+			config: {
+				updateInterval: 15 * 1000,
+				units: "F",
+				hotC: 75 // brighter text from here (°C); the overheat guard powers off at 85 °C
+			}
+		},
+		{
 			module: "weather",
 			position: "top_right",
 			classes: "wx-current",
@@ -256,7 +266,9 @@ const config = {
 				panelSeconds: 60, // team / fantasy panels close themselves after this long
 				qrSize: 130, // px
 				qrOffset: 70, // px to the right of centre (between the clock and the weather)
-				qrInvert: true // white-on-black QR; set false if a phone won't scan it
+				qrInvert: true, // white-on-black QR; set false if a phone won't scan it
+				audioCard: "Headphones", // speakers for the phone page's volume slider (null = no slider)
+				audioControl: "PCM"
 			}
 		},
 		{

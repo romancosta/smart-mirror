@@ -16,13 +16,14 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbol, teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbol, teams, fantasy, soundEvents, soundQuiet, testSound, volume, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = [defaultSymbol].filter(Boolean); // first run: UNH
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
 		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
+		this.volumeLevel = null; // what the speakers are at (null = no sound card / not read yet → no slider)
 		this.qrVisible = true; // memory only: every MagicMirror start shows the QR code again
 	}
 
@@ -50,7 +51,7 @@ class Controller {
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
 			fantasy: this.fantasy,
-			sounds: { enabled: s.sounds.enabled, events: this.soundEvents, quiet: this.soundQuiet },
+			sounds: { enabled: s.sounds.enabled, events: this.soundEvents, quiet: this.soundQuiet, volume: this.volumeLevel },
 			brightness: this.brightness,
 			qr: this.qrVisible
 		};
@@ -69,6 +70,7 @@ class Controller {
 			team: (b) => this.teamAction(b),
 			fantasy: (b) => this.fantasyAction(b),
 			sounds: (b) => this.sounds(b),
+			volume: (b) => this.setVolume(b),
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b)
 		};
@@ -139,6 +141,35 @@ class Controller {
 		this.settings.sounds.enabled = enabled;
 		this.persist();
 		return { message: enabled ? "Sounds on." : "Sounds off." };
+	}
+
+	/** At MagicMirror start: re-apply the level saved from the phone (if any), then read what the speakers are at. */
+	async initVolume () {
+		if (!this.volume) return;
+		try {
+			const saved = this.settings.sounds.volume;
+			if (saved !== null) await this.volume.set(saved);
+			this.volumeLevel = await this.volume.get();
+		} catch (e) {
+			this.log.warn(`[MMM-Control] speaker volume unavailable (${e.message}); the phone page hides the slider`);
+		}
+	}
+
+	/** {value: 0-100} on the mapped scale. Saved, re-applied at every start; a short test sound lets you hear it. */
+	async setVolume ({ value }) {
+		if (!this.volume || this.volumeLevel === null) throw userError("Volume control isn't available on this mirror.", 404);
+		if (!Number.isInteger(value) || value < 0 || value > 100) throw userError("Bad volume.");
+		try {
+			await this.volume.set(value);
+		} catch (e) {
+			this.log.warn(`[MMM-Control] volume change failed: ${e.message}`);
+			throw userError("Couldn't change the volume. See the audio section of diagnose.sh.", 500);
+		}
+		this.volumeLevel = value;
+		this.settings.sounds.volume = value;
+		this.persist();
+		if (value > 0 && this.testSound && this.soundEvents.length) this.testSound("tipoff").catch(() => {}); // hear the new level
+		return { message: `Volume ${value}%.` };
 	}
 
 	/** Fantasy matchup panel (MMM-Fantasy): same band and timer as the team panel; opening one closes the other. */

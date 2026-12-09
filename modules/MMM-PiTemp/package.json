@@ -1,0 +1,7 @@
+{
+  "name": "mmm-pitemp",
+  "version": "1.0.0",
+  "description": "Raspberry Pi CPU temperature line for the smart mirror (no dependencies)",
+  "private": true,
+  "license": "MIT"
+}
