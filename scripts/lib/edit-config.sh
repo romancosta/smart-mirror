@@ -4,10 +4,16 @@ CONFIG_FILE="${CONFIG_FILE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/
 
 _esc () { printf '%s' "$1" | sed -e 's/[\/&|]/\\&/g' -e 's/"/\\"/g'; }
 
-cfg_set_ticker () { # SYMBOL
-	local t; t="$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9.-')"
-	[ -n "$t" ] || { echo "empty ticker" >&2; return 1; }
-	sed -i -E "s|^(\s*symbol: )\"[^\"]*\"|\1\"$t\"|; s|^(\s*name: )\"[^\"]*\"(,?\s*)$|\1\"$t\"\2|" "$CONFIG_FILE"
+cfg_set_ticker () { # SYMBOL [SYMBOL…] (up to 5): MMM-Stock's `symbol:`/`symbols:` line becomes `symbols: ["A", "B"]`
+	local t list="" n=0
+	for t in "$@"; do
+		t="$(printf '%s' "$t" | tr '[:lower:]' '[:upper:]' | tr '-' '.' | tr -cd 'A-Z.')"
+		[[ "$t" =~ ^[A-Z]{1,5}(\.[A-Z]{1,2})?$ ]] || { echo "bad ticker: $t" >&2; return 1; }
+		n=$((n + 1)); [ "$n" -le 5 ] || { echo "at most 5 tickers" >&2; return 1; }
+		list="${list:+$list, }\"$t\""
+	done
+	[ -n "$list" ] || { echo "empty ticker" >&2; return 1; }
+	sed -i -E "s|^(\s*)symbols?: (\"[^\"]*\"\|\[[^]]*\])|\1symbols: [$list]|" "$CONFIG_FILE"
 }
 
 cfg_set_location () { # LAT LON NAME

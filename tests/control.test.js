@@ -36,10 +36,10 @@ test("settings: tickers are normalised and validated", () => {
 
 test("settings: sanitize keeps only known, valid fields (a tampered file can't smuggle anything in)", () => {
 	const s = settings.sanitize({
-		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E"], extra: 1 },
+		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { symbol: "AAPL", name: "Apple Inc.", assetClass: null, favorites: ["UNH", "SPY", "A", "B", "C", "D"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize({ sounds: { enabled: false, volume: 40 } }).sounds, { enabled: false, volume: 40 });
 	assert.deepEqual(settings.sanitize({ sounds: { enabled: "no", play: "/etc/passwd", volume: 101 } }).sounds, { enabled: true, volume: null });
 	assert.equal(settings.sanitize({ sounds: { volume: "55; reboot" } }).sounds.volume, null);
@@ -48,10 +48,10 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 
 test("settings: save is atomic and owner-only; load survives a corrupt file", () => {
 	const f = path.join(tmp(), "data", "settings.json");
-	settings.save({ stock: { symbol: "SPY", assetClass: "etf", favorites: ["UNH"] }, news: { enabled: true } }, f);
+	settings.save({ stock: { list: [{ symbol: "SPY", assetClass: "etf" }], favorites: ["UNH"] }, news: { enabled: true } }, f);
 	assert.equal(fs.statSync(f).mode & 0o777, 0o600);
 	assert.equal(fs.statSync(path.dirname(f)).mode & 0o777, 0o700);
-	assert.equal(settings.load(f).stock.symbol, "SPY");
+	assert.equal(settings.load(f).stock.list[0].symbol, "SPY");
 	assert.deepEqual(fs.readdirSync(path.dirname(f)), ["settings.json"], "no temp files left behind");
 	fs.writeFileSync(f, "{not json");
 	assert.deepEqual(settings.load(f), settings.defaults());
@@ -145,7 +145,7 @@ function controller (over = {}) {
 	const emitted = [];
 	const file = path.join(tmp(), "settings.json");
 	const c = new Controller({
-		config: CFG, defaultSymbol: "UNH", teams: TEAMS, settingsFile: file, log: quiet,
+		config: CFG, defaultSymbols: ["UNH"], teams: TEAMS, settingsFile: file, log: quiet,
 		fetchQuote: async ({ symbol }) => {
 			if (symbol === "ZZZZQ") throw new Error("nasdaq: Symbol not exists.");
 			return { symbol, name: `${symbol} Inc.`, price: 10, assetClass: symbol === "SPY" ? "etf" : "stocks" };
@@ -159,42 +159,66 @@ function controller (over = {}) {
 test("controller: first run favours the config ticker; state lists the 4 teams with their tables", () => {
 	const { c } = controller();
 	const s = c.state();
-	assert.deepEqual(s.stock, { symbol: "UNH", name: null, favorites: ["UNH"], isDefault: true, defaultSymbol: "UNH" });
+	assert.deepEqual(s.stock, { list: [{ symbol: "UNH", name: null }], favorites: ["UNH"], max: 5, isDefault: true });
 	assert.deepEqual(s.teams.map((t) => t.name), ["Man Utd", "Heat", "Canes", "Dolphins"]);
 	assert.deepEqual(s.teams[0].standings, ["Premier League", "Champions League"]);
 	assert.equal(s.news.enabled, false, "news is off by default");
 });
 
-test("controller: stock is saved only after a live quote; bad format never reaches the network", async () => {
+test("controller: a stock is added only after a live quote; bad format never reaches the network", async () => {
 	const calls = [];
 	const { c, emitted, file } = controller({ fetchQuote: async (q) => { calls.push(q.symbol); if (q.symbol === "ZZZZQ") throw new Error("no"); return { name: "SPDR", assetClass: "etf" }; } });
-	await assert.rejects(c.setStock({ symbol: "<img>" }), /ticker like/);
-	await assert.rejects(c.setStock({ symbol: "ZZZZQ" }), /No quote found for ZZZZQ/);
+	await assert.rejects(c.stocks({ action: "add", symbol: "<img>" }), /ticker like/);
+	await assert.rejects(c.stocks({ action: "add", symbol: "ZZZZQ" }), /No quote found for ZZZZQ/);
 	assert.deepEqual(calls, ["ZZZZQ"]);
-	assert.equal(settings.load(file).stock.symbol, null, "nothing saved after a failed check");
-	const r = await c.setStock({ symbol: "spy" });
+	assert.equal(settings.load(file).stock.list, null, "nothing saved after a failed check");
+	const r = await c.stocks({ action: "add", symbol: "spy" });
 	assert.match(r.message, /SPY/);
-	assert.deepEqual(settings.load(file).stock, { symbol: "SPY", name: "SPDR", assetClass: "etf", favorites: ["UNH"] });
+	assert.deepEqual(settings.load(file).stock, { list: [{ symbol: "UNH", name: null, assetClass: null }, { symbol: "SPY", name: "SPDR", assetClass: "etf" }], favorites: ["UNH", "SPY"] });
 	assert.equal(emitted.at(-1)[0], "CONTROL_SETTINGS");
-	assert.equal(emitted.at(-1)[1].stock.symbol, "SPY");
+	assert.deepEqual(emitted.at(-1)[1].stock.list.map((x) => x.symbol), ["UNH", "SPY"]);
+	await assert.rejects(c.stocks({ action: "add", symbol: "SPY" }), /already/);
+	await assert.rejects(c.stocks({ action: "wiggle", symbol: "SPY" }), /Bad value/);
+});
+
+test("controller: up to 5 stocks; reorder; remove; at least one stays", async () => {
+	const { c } = controller();
+	for (const s of ["AAPL", "MSFT", "IBM", "SPY"]) await c.stocks({ action: "add", symbol: s });
+	const syms = () => c.state().stock.list.map((x) => x.symbol);
+	assert.deepEqual(syms(), ["UNH", "AAPL", "MSFT", "IBM", "SPY"]);
+	await assert.rejects(c.stocks({ action: "add", symbol: "NVDA" }), /up to 5/);
+	await c.stocks({ action: "up", symbol: "SPY" });
+	await c.stocks({ action: "down", symbol: "UNH" });
+	await c.stocks({ action: "up", symbol: "AAPL" }); // already first: no-op
+	assert.deepEqual(syms(), ["AAPL", "UNH", "MSFT", "SPY", "IBM"]);
+	for (const s of ["AAPL", "UNH", "MSFT", "SPY"]) await c.stocks({ action: "remove", symbol: s });
+	await assert.rejects(c.stocks({ action: "remove", symbol: "IBM" }), /at least one/);
+	await assert.rejects(c.stocks({ action: "remove", symbol: "NVDA" }), /isn't on the mirror/);
+	assert.deepEqual(syms(), ["IBM"]);
 });
 
 test("controller: quote checks are rate limited (the page can't be used to hammer Nasdaq)", async () => {
 	const { c } = controller({ config: { ...CFG, quoteChecksPerMinute: 2 } });
-	await c.setStock({ symbol: "AAPL" }); await c.setStock({ symbol: "MSFT" });
-	await assert.rejects(c.setStock({ symbol: "IBM" }), /Too many lookups/);
+	await c.stocks({ action: "add", symbol: "AAPL" }); await c.stocks({ action: "add", symbol: "MSFT" });
+	await assert.rejects(c.stocks({ action: "add", symbol: "IBM" }), /Too many lookups/);
 });
 
-test("controller: favorites — only the (validated) current ticker can be starred; max 6; unstar any", async () => {
+test("controller: added stocks become favorites (max 8); when full the oldest one not on the mirror makes room", async () => {
 	const { c } = controller();
-	assert.throws(() => c.favorite({ symbol: "AAPL", on: true }), /Only the ticker on the mirror/);
-	for (const s of ["AAPL", "MSFT", "IBM", "SPY", "QQQ"]) { await c.setStock({ symbol: s }); c.favorite({ symbol: s, on: true }); }
-	assert.equal(c.state().stock.favorites.length, 6);
-	await c.setStock({ symbol: "NVDA" });
-	assert.throws(() => c.favorite({ symbol: "NVDA", on: true }), /full/);
-	c.favorite({ symbol: "UNH", on: false });
-	assert.ok(!c.state().stock.favorites.includes("UNH"));
-	assert.throws(() => c.favorite({ symbol: "NVDA", on: "yes" }), /Bad favorite/);
+	const add = (s) => c.stocks({ action: "add", symbol: s });
+	const rm = (s) => c.stocks({ action: "remove", symbol: s });
+	for (const s of ["A", "B", "C", "D"]) await add(s);
+	for (const s of ["A", "B", "C", "D"]) await rm(s);
+	for (const s of ["E", "F", "G"]) await add(s);
+	assert.deepEqual(c.state().stock.favorites, ["UNH", "A", "B", "C", "D", "E", "F", "G"]);
+	await rm("E"); await add("H");
+	assert.deepEqual(c.state().stock.favorites, ["UNH", "B", "C", "D", "E", "F", "G", "H"], "A dropped; UNH kept (on the mirror)");
+});
+
+test("settings: an older single-ticker file carries over as a one-item list", () => {
+	assert.deepEqual(settings.sanitize({ stock: { symbol: "spy", name: "SPDR", assetClass: "etf" } }).stock.list, [{ symbol: "SPY", name: "SPDR", assetClass: "etf" }]);
+	const many = settings.sanitize({ stock: { list: ["A", "B", "A", "C", "D", "E", "F"].map((symbol) => ({ symbol })).concat([{ symbol: "<x>" }]) } }).stock.list;
+	assert.deepEqual(many.map((x) => x.symbol), ["A", "B", "C", "D", "E"], "deduped, max 5, invalid dropped");
 });
 
 test("controller: fantasy matchup panel opens/closes; one panel at a time; absent when fantasy isn't configured", () => {
@@ -323,7 +347,7 @@ test("routes: full flow without a PIN — state, CSRF, command, live result", as
 	assert.equal((await s.post("nope", {}, st.json.csrf)).status, 404);
 	assert.equal((await s.post("__proto__", {}, st.json.csrf)).status, 404);
 	assert.equal((await s.post("constructor", {}, st.json.csrf)).status, 404);
-	const bad = await s.post("stock", { symbol: "$(reboot)" }, st.json.csrf);
+	const bad = await s.post("stocks", { action: "add", symbol: "$(reboot)" }, st.json.csrf);
 	assert.equal(bad.status, 400);
 	assert.match(bad.json.error, /ticker like/);
 });

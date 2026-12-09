@@ -95,22 +95,50 @@ function showTab (name, fromTap = false) {
 	window.scrollTo(0, 0);
 }
 
-function render () {
-	const s = state.stock;
-	$("stock-current").textContent = s.symbol;
-	$("stock-name").textContent = s.name || (s.isDefault ? "default from config" : "");
-	const starred = s.favorites.includes(s.symbol);
-	$("star").textContent = starred ? "★" : "☆";
-	$("star").setAttribute("aria-pressed", String(starred));
-
+/** Stocks card: the mirror's list in order (move up/down, remove), an Add box, and favorite chips that toggle. */
+function renderStocks (s) {
+	const shown = s.list.map((x) => x.symbol);
+	const full = shown.length >= s.max;
+	$("stocks-title").textContent = `Stocks · ${shown.length} of ${s.max}`;
+	const list = $("stock-list");
+	list.replaceChildren();
+	s.list.forEach((x, i) => {
+		const row = el("div", undefined, "stock-row");
+		const txt = el("span", undefined, "row-text");
+		txt.appendChild(el("span", x.symbol, "stock-sym"));
+		if (x.name) txt.appendChild(el("span", x.name, "hint"));
+		row.appendChild(txt);
+		const btn = (label, aria, action, disabled, cls) => {
+			const b = el("button", label, `sq${cls ? ` ${cls}` : ""}`);
+			b.type = "button";
+			b.disabled = disabled;
+			b.setAttribute("aria-label", `${aria} ${x.symbol}`);
+			b.addEventListener("click", () => run("stocks", { action, symbol: x.symbol }, b));
+			row.appendChild(b);
+		};
+		btn("▲", "Move up", "up", i === 0);
+		btn("▼", "Move down", "down", i === s.list.length - 1);
+		btn("✕", "Remove", "remove", s.list.length <= 1, "x");
+		list.appendChild(row);
+	});
+	$("symbol").disabled = full;
+	$("stock-add").disabled = full;
+	$("stock-hint").textContent = full ? `${s.max} is the most. Remove one to add another.` : "Top of the list = top of the mirror. Favorites: tap to add or remove.";
 	const favs = $("favorites");
 	favs.replaceChildren();
 	for (const f of s.favorites) {
-		const b = el("button", f, f === s.symbol ? "on" : "");
+		const on = shown.includes(f);
+		const b = el("button", f, on ? "on" : "");
 		b.type = "button";
-		b.addEventListener("click", () => f !== s.symbol && run("stock", { symbol: f }, b));
+		b.setAttribute("aria-pressed", String(on));
+		b.disabled = (!on && full) || (on && shown.length <= 1);
+		b.addEventListener("click", () => run("stocks", { action: on ? "remove" : "add", symbol: f }, b));
 		favs.appendChild(b);
 	}
+}
+
+function render () {
+	renderStocks(state.stock);
 
 	const teams = $("teams");
 	teams.replaceChildren();
@@ -191,11 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		const v = $("symbol").value.trim();
 		if (!/^[A-Za-z]{1,5}([.-][A-Za-z]{1,2})?$/.test(v)) { status("Use a ticker like AAPL, SPY or BRK.B.", true); return; }
 		status(`Checking ${v.toUpperCase()}…`);
-		run("stock", { symbol: v }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("symbol").value = ""; });
-	});
-	$("star").addEventListener("click", () => {
-		const s = state.stock;
-		run("favorite", { symbol: s.symbol, on: !s.favorites.includes(s.symbol) }, $("star"));
+		run("stocks", { action: "add", symbol: v }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("symbol").value = ""; });
 	});
 	$("team-close").addEventListener("click", async (e) => {
 		const b = e.currentTarget;

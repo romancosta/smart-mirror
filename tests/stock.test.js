@@ -262,3 +262,54 @@ test("config: UNH ticker lives in config, nothing hard-coded; .env is gitignored
 	assert.match(ignore, /^\.env$/m);
 	assert.doesNotMatch(JSON.stringify(m), /api[_-]?key|token/i);
 });
+
+// ------------------------------------------------------------------ several tickers + mini chart (layout B)
+const { stockList } = require(path.join(lib, "list"));
+
+test("list: config `symbols` (up to 5, deduped, validated) or the older single `symbol`", () => {
+	assert.deepEqual(stockList({ symbol: "UNH" }).map((x) => x.symbol), ["UNH"]);
+	assert.deepEqual(stockList({ symbol: "UNH", symbols: ["mod", "AAPL", "aapl", "bad sym", "SPY", "NVDA", "TSLA", "IBM"] }).map((x) => x.symbol), ["MOD", "AAPL", "SPY", "NVDA", "TSLA"]);
+	assert.deepEqual(stockList({ symbols: [] , symbol: "SPY", assetClass: "etf" }), [{ symbol: "SPY", assetClass: "etf" }]);
+});
+
+// SYNTHETIC: follows Yahoo's v8 chart shape (indicators.quote[0].close, meta.chartPreviousClose); Yahoo blocks the build environment.
+const yahooIntraday = (closes, prev = 100) => ({ chart: { result: [{ meta: { chartPreviousClose: prev }, timestamp: closes.map((_, i) => 1796040000 + i * 300), indicators: { quote: [{ close: closes }] } }], error: null } });
+
+test("mini chart: Yahoo intraday closes (nulls skipped, thinned to ≤80 points keeping the latest); Nasdaq chart as fallback", async () => {
+	const closes = Array.from({ length: 200 }, (_, i) => (i === 5 ? null : 100 + i / 10));
+	const y = src.parseYahooIntraday(yahooIntraday(closes, 99.5));
+	assert.equal(y.prevClose, 99.5);
+	assert.equal(y.points.length, 80);
+	assert.equal(y.points.at(-1), 100 + 199 / 10);
+	assert.throws(() => src.parseYahooIntraday({ chart: { result: null, error: { description: "Not Found" } } }), /no intraday/);
+	// SYNTHETIC Nasdaq /chart shape: data.chart [{x, y}], data.previousClose "$…"
+	const n = src.parseNasdaqIntraday({ data: { previousClose: "$1,010.00", chart: [{ x: 1, y: 1000 }, { x: 2, y: 1012.5 }] } });
+	assert.deepEqual(n, { points: [1000, 1012.5], prevClose: 1010 });
+	const calls = [];
+	const sp = await src.fetchIntraday({ symbol: "SPY", assetClass: "etf" }, { fetchImpl: mockFetch({ "query1.finance.yahoo.com": 429, "query2.finance.yahoo.com": 429, "api.nasdaq.com": { data: { previousClose: "$5", chart: [{ y: 5 }, { y: 6 }] } } }, calls) });
+	assert.deepEqual(sp.points, [5, 6]);
+	assert.match(calls.at(-1), /SPY\/chart\?assetclass=etf/);
+});
+
+test("store: mini chart refreshed at most every 5 min, a failure keeps the old line, a ticker change drops it", async () => {
+	let yahooUp = true, hits = 0;
+	const fetchImpl = mockFetch({
+		"api.nasdaq.com": (u) => (/\/chart/.test(u) ? {} : nasdaq()),
+		"query1.finance.yahoo.com": () => { hits++; if (!yahooUp) throw new Error("down"); return yahooIntraday([1, 2, 3], 2); },
+		"query2.finance.yahoo.com": () => { throw new Error("down"); }
+	});
+	const store = new StockStore(CFG, { fetchImpl, log: quiet });
+	await store.refresh(PRE);
+	assert.deepEqual(store.view(PRE).spark, { points: [1, 2, 3], prevClose: 2 });
+	await store.refresh(new Date(PRE.getTime() + 60e3));
+	assert.equal(hits, 1, "not refetched within 5 min");
+	yahooUp = false;
+	await store.refresh(new Date(PRE.getTime() + 6 * 60e3));
+	assert.equal(hits, 2);
+	assert.deepEqual(store.view(PRE).spark.points, [1, 2, 3], "old line kept on failure");
+	store.setSymbol({ symbol: "AAPL" });
+	assert.ok(!store.view(PRE).spark, "line of the old ticker dropped");
+	const off = new StockStore({ ...CFG, spark: false }, { fetchImpl, log: quiet });
+	await off.refresh(PRE);
+	assert.equal(hits, 2, "spark: false never fetches the line");
+});

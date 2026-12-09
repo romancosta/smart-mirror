@@ -390,12 +390,12 @@ test("set-ticker / set-location / set-station edit only the intended lines and k
 	const d = tmp(); const f = path.join(d, "config.js");
 	fs.copyFileSync(path.join(ROOT, "config", "config.js"), f);
 	const run = (snippet) => assert.equal(sh(`set -euo pipefail; export CONFIG_FILE="${f}"; source "${ROOT}/scripts/lib/edit-config.sh"; ${snippet}`).status, 0);
-	run("cfg_set_ticker aapl; cfg_set_location 40.7128 -74.006 'New York'; cfg_set_station 8518750 'The Battery'");
+	run("cfg_set_ticker aapl brk-b; cfg_set_location 40.7128 -74.006 'New York'; cfg_set_station 8518750 'The Battery'");
 	const cfg = require(f);
 	delete require.cache[require.resolve(f)];
 	const m = (n) => cfg.modules.find((x) => x.module === n);
-	assert.equal(m("MMM-Stock").config.symbol, "AAPL");
-	assert.equal(m("MMM-Stock").config.name, "AAPL");
+	assert.deepEqual(m("MMM-Stock").config.symbols, ["AAPL", "BRK.B"]);
+	assert.ok(!("symbol" in m("MMM-Stock").config), "the single symbol line became the list");
 	assert.equal(m("MMM-Tides").config.station, "8518750");
 	assert.equal(m("MMM-Tides").config.stationName, "The Battery");
 	const wx = cfg.modules.filter((x) => x.module === "weather");

@@ -13,7 +13,8 @@ const DEFAULT_FILE = path.join(DATA_DIR, "settings.json");
 
 const SYMBOL_RE = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/; // UNH, AAPL, SPY, BRK.B
 const TEAM_KEY_RE = /^[0-9]{1,8}$/; // ESPN team id
-const MAX_FAVORITES = 6;
+const MAX_FAVORITES = 8;
+const MAX_STOCKS = 5; // tickers shown on the mirror at once
 const MAX_NAME = 80;
 const MAX_HIDE = 20; // phone-page "hide stories mentioning" words
 const HIDE_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u; // a word or short phrase, 2–30 chars
@@ -26,7 +27,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { symbol: null, name: null, assetClass: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -48,12 +49,15 @@ function sanitize (raw) {
 	const out = defaults();
 	const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
 	const st = r.stock && typeof r.stock === "object" ? r.stock : {};
-	const sym = normalizeSymbol(st.symbol);
-	if (sym) {
-		out.stock.symbol = sym;
-		out.stock.name = cleanText(st.name);
-		out.stock.assetClass = st.assetClass === "etf" || st.assetClass === "stocks" ? st.assetClass : null;
+	// list: [{symbol, name, assetClass}] in display order, 1–5, no repeats. Older files had one `symbol`: carried over.
+	const rawList = Array.isArray(st.list) ? st.list : st.symbol ? [st] : [];
+	const list = [];
+	for (const it of rawList) {
+		const sym = normalizeSymbol(it && it.symbol);
+		if (!sym || list.some((x) => x.symbol === sym) || list.length >= MAX_STOCKS) continue;
+		list.push({ symbol: sym, name: cleanText(it.name), assetClass: it.assetClass === "etf" || it.assetClass === "stocks" ? it.assetClass : null });
 	}
+	if (list.length) out.stock.list = list;
 	if (Array.isArray(st.favorites)) {
 		out.stock.favorites = [...new Set(st.favorites.map(normalizeSymbol).filter(Boolean))].slice(0, MAX_FAVORITES);
 	}
@@ -91,4 +95,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };
+module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

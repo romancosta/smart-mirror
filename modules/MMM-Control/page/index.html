@@ -64,16 +64,14 @@
 
 	<!-- ===== Info tab ===== -->
 	<section id="tab-info" class="tab" data-title="Info" hidden>
-		<h2 class="group">Stock</h2>
+		<h2 class="group" id="stocks-title">Stocks</h2>
 		<div class="card">
-			<div class="row-item">
-				<span class="row-text"><span id="stock-current" class="big"></span><span id="stock-name" class="hint"></span></span>
-				<button id="star" class="icon-btn" type="button" aria-label="Favorite">☆</button>
-			</div>
+			<div id="stock-list" class="stock-list"></div>
 			<form id="stock-form" class="inline-form" autocomplete="off">
-				<input id="symbol" type="text" class="upper" maxlength="8" placeholder="Ticker, e.g. AAPL" autocapitalize="characters" spellcheck="false" aria-label="Ticker">
-				<button type="submit" class="primary">Set</button>
+				<input id="symbol" type="text" class="upper" maxlength="8" placeholder="Add ticker, e.g. AAPL" autocapitalize="characters" spellcheck="false" aria-label="Ticker">
+				<button type="submit" class="primary" id="stock-add">Add</button>
 			</form>
+			<p id="stock-hint" class="hint pad"></p>
 			<div id="favorites" class="chips"></div>
 		</div>
 

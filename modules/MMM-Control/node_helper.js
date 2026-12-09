@@ -11,6 +11,7 @@ const routes = require("./lib/routes");
 const net = require("./lib/net");
 const { loadEnv } = require("./lib/env");
 const { fetchQuote } = require("../MMM-Stock/lib/sources");
+const { stockList } = require("../MMM-Stock/lib/list");
 const soundsBus = require("../MMM-Sounds/lib/bus");
 const { Volume } = require("./lib/volume");
 const soundsLib = require("../MMM-Sounds/lib/detect");
@@ -72,7 +73,7 @@ module.exports = NodeHelper.create({
 		const sports = moduleConfig("MMM-TeamDetail") || moduleConfig("MMM-TeamSchedule");
 		this.controller = new Controller({
 			config: this.cfg,
-			defaultSymbol: (stock && stock.config && stock.config.symbol) || "UNH",
+			defaultSymbols: stockList({ symbol: "UNH", ...(stock && stock.config) }).map((x) => x.symbol),
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
 			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
 			soundEvents: moduleConfig("MMM-Sounds") ? soundsLib.EVENTS : [],
