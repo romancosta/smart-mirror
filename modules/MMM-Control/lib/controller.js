@@ -4,6 +4,13 @@
 
 const settingsLib = require("./settings");
 const { userError } = require("./routes");
+
+/** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
+const ANIMATIONS = [
+	{ name: "bird", label: "Stroll and flip off" }, { name: "cartwheel", label: "Cartwheel" }, { name: "wipeout", label: "Cartwheel wipeout" },
+	{ name: "sprint", label: "Sprint" }, { name: "runbird", label: "Run-by flip off" }, { name: "parabike", label: "Parachute bike" },
+	{ name: "moonwalk", label: "Moonwalk" }, { name: "pogo", label: "Pogo stick" }, { name: "skate", label: "Skateboard" }, { name: "peekaboo", label: "Peekaboo" }
+];
 const { RateLimiter } = require("./security");
 
 class Controller {
@@ -53,6 +60,7 @@ class Controller {
 			fantasy: this.fantasy,
 			sounds: { enabled: s.sounds.enabled, events: this.soundEvents, quiet: this.soundQuiet, volume: this.volumeLevel },
 			egg: this.eggEnabled,
+			animations: this.eggEnabled ? ANIMATIONS : [],
 			brightness: this.brightness,
 			qr: this.qrVisible
 		};
@@ -74,7 +82,8 @@ class Controller {
 			volume: (b) => this.setVolume(b),
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b),
-			egg: () => this.egg()
+			egg: () => this.egg(),
+			animation: (b) => this.animation(b)
 		};
 	}
 
@@ -219,6 +228,15 @@ class Controller {
 		if (!this.eggEnabled) throw userError("Nothing here.", 404);
 		this.emit("CONTROL_ACTION", { kind: "egg" });
 		return {};
+	}
+
+	/** Menu → Settings → Animations: play any act now (not counted toward the random daily limit). */
+	animation (b) {
+		if (!this.eggEnabled) throw userError("Nothing here.", 404);
+		const name = b && b.name;
+		if (!ANIMATIONS.some((a) => a.name === name)) throw userError("Unknown animation.");
+		this.emit("CONTROL_ACTION", { kind: "egg", act: name });
+		return { message: "Playing on the mirror" };
 	}
 
 	screen ({ action, value }) {

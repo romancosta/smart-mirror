@@ -255,3 +255,14 @@ test("acts: every act starts and ends off-screen, finishes, and keeps attribute 
 		}
 	}
 });
+
+test("controller: menu animations play any act by name; unknown names refused", () => {
+	const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "egg-")), "settings.json");
+	const emitted = [];
+	const c = new Controller({ config: { panelSeconds: 60 }, defaultSymbol: "UNH", teams: [], settingsFile: file, log: { warn () {} }, emit: (n, p) => emitted.push([n, p]), eggEnabled: true });
+	const A = require(path.join(__dirname, "..", "modules", "MMM-Egg", "acts.js"));
+	assert.deepEqual(c.state().animations.map((a) => a.name).sort(), [...A.KINDS].sort());
+	c.commands().animation({ name: "pogo" });
+	assert.deepEqual(emitted.at(-1), ["CONTROL_ACTION", { kind: "egg", act: "pogo" }]);
+	assert.throws(() => c.animation({ name: "<x>" }), /Unknown/);
+});

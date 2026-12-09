@@ -36,3 +36,9 @@ form#login-form input { flex: 1; text-transform: none; }
 .egg { display: block; margin: 28px auto 0; padding: 10px 14px; background: transparent; border: none; opacity: 0.45; }
 .egg svg { display: block; fill: none; stroke: var(--dim); stroke-width: 1.5; }
 .egg:active { background: transparent; opacity: 0.8; }
+header h1 { flex: 1; }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 10; }
+.menu { position: fixed; top: 0; left: 0; bottom: 0; width: min(80vw, 320px); background: #0b0b0b; border-right: 1px solid var(--line); padding: 16px; z-index: 11; overflow-y: auto; }
+.menu-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.menu-head h2 { flex: 1; margin: 0; }
+.menu .list button { text-align: left; }

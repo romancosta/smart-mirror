@@ -10,7 +10,7 @@
 <script src="/control/app.js" defer></script>
 </head>
 <body>
-<header><h1>Mirror</h1><p id="status" class="status" role="status" aria-live="polite"></p></header>
+<header><button id="menu-btn" class="icon" type="button" aria-label="Menu" aria-expanded="false" hidden>☰</button><h1>Mirror</h1><p id="status" class="status" role="status" aria-live="polite"></p></header>
 
 <main id="login" hidden>
 	<section>
@@ -78,5 +78,12 @@
 		<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 2C6.5 2 3 11 3 18a9 9 0 0 0 18 0C21 11 17.5 2 12 2Z"/></svg>
 	</button>
 </main>
+<div id="scrim" class="scrim" hidden></div>
+<nav id="menu" class="menu" hidden aria-label="Menu">
+	<div class="menu-head"><button id="menu-back" class="icon" type="button" aria-label="Back" hidden>‹</button><h2 id="menu-title">Menu</h2><button id="menu-close" class="icon" type="button" aria-label="Close">×</button></div>
+	<div id="menu-main" class="list"><button id="menu-settings" type="button">Settings</button></div>
+	<div id="menu-settings-page" class="list" hidden><button id="menu-animations" type="button">Animations</button></div>
+	<div id="menu-animations-page" class="list" hidden><p class="dim">Tap one to play it on the mirror now.</p><div id="anim-list" class="list"></div></div>
+</nav>
 </body>
 </html>

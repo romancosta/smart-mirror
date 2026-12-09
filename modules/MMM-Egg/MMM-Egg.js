@@ -3,7 +3,7 @@
  *   bird — the phone page's unmarked egg: he strolls in, turns to face you, thrusts a middle finger, strolls out.
  *   the rest (acts.js) play at random by themselves (max a few a day, an hour apart: see `random`; lib/schedule.js):
  *   cartwheel, sprint, runbird, wipeout, parabike, moonwalk, pogo, skate, peekaboo.
- *   Holding the phone egg down plays the next one in that list right away (a preview: not counted). */
+ *   The phone page menu (Settings → Animations) plays any of them right away (not counted toward the daily limit). */
 Module.register("MMM-Egg", {
 	defaults: {
 		heightPx: 420, // figure height on screen
@@ -33,7 +33,7 @@ Module.register("MMM-Egg", {
 	},
 
 	notificationReceived (n, p) {
-		if (n === "EASTER_EGG" && !this.playing) this.play(p && p.act === "next" ? this.nextPreview() : "bird");
+		if (n === "EASTER_EGG" && !this.playing) this.play(p && p.act === "next" ? this.nextPreview() : p && EggActs.KINDS.includes(p.act) ? p.act : "bird");
 		// A team / fantasy panel is up in the middle: random animations wait (the expiry covers a missed "close").
 		else if (n === "TEAM_DETAIL_OPEN" || n === "FANTASY_DETAIL_OPEN") this.panelUntil = Date.now() + 130 * 1000;
 		else if (n === "TEAM_DETAIL_CLOSE" || n === "FANTASY_DETAIL_CLOSE") this.panelUntil = 0;
