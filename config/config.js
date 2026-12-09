@@ -82,7 +82,7 @@ const config = {
 			config: {
 				updateInterval: 15 * 1000,
 				units: "F",
-				minC: 40, // dial: "C" end (°C)…
+				minC: 30, // dial: "C" end (°C), low enough that a cool idle Pi still moves the needle…
 				maxC: 85, // …"H" end = where the overheat guard powers the Pi off
 				warnC: 75 // danger band on the dial from here (the Pi 4 throttles at 80 °C)
 			}
