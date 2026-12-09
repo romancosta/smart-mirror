@@ -157,7 +157,7 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 ## Easter egg
 
 The faint, unlabeled egg at the very bottom of the phone page sets it off. A little white character (round head, bean body, stick limbs) strolls in from the left across the middle of the mirror, slow and loose-armed. He stops in the centre, turns to face you, and thrusts a middle finger straight at you. The fist swells as it comes toward you and ends up in front of his chest, bigger than his head. Then he turns back and strolls off the right edge.
-- It takes about 13 s. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
+- It takes about 12 s; the gesture itself lasts 1.5 s. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
 - Taps while it's playing are ignored.
 - Size, speed and how long he holds the gesture: `MMM-Egg` in `config/config.js`. Remove that block to retire the egg; it then disappears from the phone page too.
 

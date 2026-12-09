@@ -5,7 +5,7 @@ Module.register("MMM-Egg", {
 	defaults: {
 		heightPx: 420, // figure height on screen
 		speed: 190, // px/s: a slow stroll
-		pause: 0.5, turn: 0.45, raise: 0.5, hold: 2.2, lower: 0.45, // seconds
+		pause: 0.5, turn: 0.45, raise: 0.3, hold: 0.9, lower: 0.3, // seconds (the gesture: 1.5 s in all)
 		hide: ["MMM-CenterNews"] // hidden while it plays
 	},
 

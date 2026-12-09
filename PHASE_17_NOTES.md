@@ -34,4 +34,5 @@
   - The whole figure scales 5% from the feet ("leans in").
 - **Renderer:** `pose.skeleton()` returns ordered primitives `{id, tag, attributes}`. MMM-Egg reuses one element per tag:id and reorders the DOM only when the set changes.
   - A test walks every frame to check each id keeps the same attributes. It caught an id used for two shapes (a polyline and a path), now fixed.
+- **Gesture length:** shortened to 1.5 s total (0.3 s up, 0.9 s held, 0.3 s down; it was 3.15 s). The whole act is now about 11.6 s.
 - **Preview:** `screenshots/phase17-egg-preview.mp4` (recorded from the dev server); frames in `screenshots/phase17-egg.png`. `npm test`: 241 passing.

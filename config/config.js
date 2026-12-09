@@ -251,7 +251,7 @@ const config = {
 			config: {
 				heightPx: 420,
 				speed: 190, // px/s: a slow, nonchalant stroll
-				hold: 2.2, // seconds the gesture is held
+				raise: 0.3, hold: 0.9, lower: 0.3, // the bird: 1.5 s from arm moving to arm back down
 				hide: ["MMM-CenterNews"]
 			}
 		},
