@@ -161,7 +161,7 @@ The faint, unlabeled egg at the very bottom of the phone page sets it off. A lit
 - **Random cartwheel:** the same character also cartwheels across the screen (about 4 s) by himself, at random.
   - At most 5 a day, and at least 60 min apart, so never two in the same hour.
   - Only between 8 AM and 10 PM, and not while a team or fantasy panel is on screen.
-  - After each one, the next is planned 60 min plus a random 1–150 min later (about 4–5 a day).
+  - After each one, the next is planned 60 min plus a random 1–300 min later, so most days get 3 to 5 and some get 2.
   - The day's count and the last time are saved in `~/smart-mirror/data/egg-schedule.json` (not in git), so restarting the mirror can't reset the limits.
   - Tune it in `config.js` → `MMM-Egg` → `random` (`maxPerDay`, `minGapMinutes`, `extraMinutesMax`, `window`; `enabled: false` turns it off). Tapping the phone egg doesn't count toward these limits. The news widget is hidden for that time and comes back afterwards; nothing else on screen changes.
 - Taps while it's playing are ignored.

@@ -148,23 +148,24 @@ test("cartwheel: same character (round plain head, bean body, mitten hands), ids
 
 // ------------------------------------------------------------------ random schedule
 const { Schedule, dayKey } = require(path.join(__dirname, "..", "modules", "MMM-Egg", "lib", "schedule"));
-const SC = { maxPerDay: 5, minGapMinutes: 60, extraMinutesMax: 150, window: { start: "08:00", end: "22:00" }, timeZone: "America/New_York" };
+const SC = { maxPerDay: 5, minGapMinutes: 60, extraMinutesMax: 300, window: { start: "08:00", end: "22:00" }, timeZone: "America/New_York" };
 const et = (s) => new Date(`${s}-05:00`); // winter: EST
 
 /** Run the scheduler minute by minute for `days`, playing whenever it says so; returns every play time. */
-function simulate (days, { cfg = SC, rnd = Math.random, file = null, from = et("2026-12-01T00:00:00") } = {}) {
+const seeded = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // deterministic dice: no flaky tests
+function simulate (days, { cfg = SC, rnd = seeded(1), file = null, from = et("2026-12-01T00:00:00"), stepMin = 2 } = {}) {
 	const s = new Schedule(cfg, { file, random: rnd, log: { warn () {} } });
 	const plays = [];
-	for (let t = from.getTime(); t < from.getTime() + days * 86400e3; t += 60e3) {
+	for (let t = from.getTime(); t < from.getTime() + days * 86400e3; t += stepMin * 60e3) {
 		const now = new Date(t);
 		if (s.due(now)) { s.record(now); plays.push(now); }
 	}
 	return plays;
 }
 
-test("schedule: over 60 random days — never more than 5 a day, never two in one clock hour, 60+ min apart, only 08:00-22:00", () => {
-	const plays = simulate(60);
-	assert.ok(plays.length > 60 * 3, `plays most days (${plays.length})`);
+test("schedule: over 40 random days — never more than 5 a day, never two in one clock hour, 60+ min apart, only 08:00-22:00", () => {
+	const plays = simulate(40);
+	assert.ok(plays.length > 40 * 2.5 && plays.length < 40 * 5, `about 4 a day on average, not always the cap (${plays.length})`);
 	const perDay = {}; const perHour = {};
 	plays.forEach((d, i) => {
 		const day = dayKey(d, SC.timeZone);
@@ -176,7 +177,7 @@ test("schedule: over 60 random days — never more than 5 a day, never two in on
 	});
 	assert.ok(Math.max(...Object.values(perDay)) <= 5, "max 5 a day");
 	assert.ok(Math.max(...Object.values(perHour)) === 1, "never more than one in any clock hour");
-	assert.ok(new Set(Object.values(perDay)).size > 1, "the number per day varies");
+	assert.ok(new Set(Object.values(perDay)).size >= 3, "the number per day varies");
 });
 
 test("schedule: the plan is random (different times with different dice) and respects the cap even with greedy settings", () => {

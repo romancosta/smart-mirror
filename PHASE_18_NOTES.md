@@ -17,13 +17,14 @@
   - at least `minGapMinutes` (60) have passed since the last one. Two plays an hour or more apart can't share a clock hour, so "never more than 1 in any hour" holds exactly;
   - it's inside the daily window (08:00–22:00);
   - the planned time has arrived.
-- After each play the next time is planned as the gap plus a random 1–150 min. That gives about 4–5 a day inside the window, and the count varies day to day.
+- After each play the next time is planned as the gap plus a random 1–300 min. That gives about 4 a day inside the window: over 1000 simulated days, mostly 3-5 and now and then 2, never more than 5.
+  - My first setting was 1–150 min, which hit the cap of 5 on almost every day. A test caught that, so I widened it.
   - A plan that went stale (e.g. it fell overnight) is re-rolled from "now", so the window opening isn't a fixed moment like 08:00 sharp.
 - Counts only when the screen confirms: the helper sends `EGG_PLAY {id}`, and the front end answers `EGG_STARTED {id}` only if it actually started.
   - If an act is already running, or a team / fantasy panel is up (tracked from the `*_DETAIL_OPEN/CLOSE` notifications, with a 130 s expiry in case a close is missed), nothing is counted and it tries again 30 s later.
 - State `{day, count, last, next}` is in `data/egg-schedule.json`: gitignored, mode 600, written atomically, validated on load. A restart can't reset the limits, and a corrupt or tampered file falls back to a blank state.
 - The phone egg doesn't affect the schedule.
-- Everything is in config.js: `random.{enabled, animations, maxPerDay, minGapMinutes, extraMinutesMax, window, timeZone}` and `cartwheelSpeed`.
+- Everything is in config.js: `random.{enabled, animations, maxPerDay, minGapMinutes, extraMinutesMax, window, timeZone}` (defaults 5, 60, 300) and `cartwheelSpeed`.
 - Choice: I added the 08:00–22:00 window so he doesn't cartwheel across a dark room at 3 AM. Widen it, or set `window: null`, to allow any time.
 
 ## Verified

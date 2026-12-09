@@ -262,7 +262,7 @@ const config = {
 					animations: ["cartwheel"],
 					maxPerDay: 5,
 					minGapMinutes: 60,
-					extraMinutesMax: 150, // after the gap, a random 1…150 min more (about 4-5 a day inside the window)
+					extraMinutesMax: 300, // after the gap, a random 1…300 min more (about 4 a day inside the window: mostly 3-5, sometimes 2)
 					window: { start: "08:00", end: "22:00" },
 					timeZone: SITE.timezone
 				},

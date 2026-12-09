@@ -12,7 +12,7 @@ Module.register("MMM-Egg", {
 			animations: ["cartwheel"],
 			maxPerDay: 5,
 			minGapMinutes: 60, // at least this long since the last one (60 → never two in one hour)
-			extraMinutesMax: 150, // …then a random 1…this many minutes more
+			extraMinutesMax: 300, // …then a random 1…this many minutes more (≈4 a day in the window, 2-5)
 			window: { start: "08:00", end: "22:00" }, // only while someone's likely to see it
 			timeZone: "America/New_York"
 		},
