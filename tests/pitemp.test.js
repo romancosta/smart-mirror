@@ -28,14 +28,14 @@ test("pitemp: keeps the last good reading when a read fails, and marks it stale"
 	assert.deepEqual(never.view(45000), { c: null, stale: true });
 });
 
-test("config: Pi temperature gauge sits right under the stock ticker, every 15 s, in °F, dial 40-85 °C", () => {
+test("config: Pi temperature gauge sits right under the stock ticker, every 15 s, in °F, dial 30-85 °C", () => {
 	const mods = mmConfig.modules;
 	const i = mods.findIndex((m) => m.module === "MMM-PiTemp");
 	assert.equal(mods[i - 1].module, "MMM-Stock");
 	assert.equal(mods[i].position, mods[i - 1].position);
 	assert.equal(mods[i].config.updateInterval, 15 * 1000);
 	assert.equal(mods[i].config.units, "F");
-	assert.deepEqual([mods[i].config.minC, mods[i].config.warnC, mods[i].config.maxC], [40, 75, 85]);
+	assert.deepEqual([mods[i].config.minC, mods[i].config.warnC, mods[i].config.maxC], [30, 75, 85]);
 });
 
 test("gauge: needle maps °C onto the dial (C end … H end), clamped; no reading parks it at C", () => {
@@ -53,4 +53,15 @@ test("gauge: needle maps °C onto the dial (C end … H end), clamped; no readin
 	assert.ok(start(L.danger)[0] > L.cx, "danger band starts right of centre (75 °C is past the midpoint)");
 	assert.deepEqual(start(L.track), G.point(L.cx, L.cy, L.r, -60));
 	assert.ok(L.h > L.cy);
+});
+
+test("gauge: scales with width (small dial keeps its proportions); 46 °C reads 115 °F", () => {
+	const G = require(path.join(__dirname, "..", "modules", "MMM-PiTemp", "gauge.js"));
+	const big = G.layout(170, { minC: 30, maxC: 85, warnC: 75 });
+	const small = G.layout(100, { minC: 30, maxC: 85, warnC: 75 });
+	assert.equal(small.k, 100 / 170);
+	assert.ok(Math.abs(small.h / big.h - 100 / 170) < 0.02, "height shrinks with width");
+	assert.ok(small.needleLen > 0 && small.needleLen < small.r);
+	assert.equal(Math.round(toF(46)), 115);
+	assert.ok(G.angleFor(38, 30, 85) > -60, "a cool idle Pi no longer pins the needle at C");
 });

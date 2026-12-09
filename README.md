@@ -157,7 +157,7 @@ The mirror is a closed box next to a TV power board, so the Pi checks its own te
 ## Pi temperature
 
 A small car-style temperature gauge under the stock ticker shows the Pi's CPU temperature.
-- The dial runs from **C** (40 °C / 104 °F) to **H** (85 °C / 185 °F, where the overheat guard powers the Pi off). A bright band marks the danger zone from 75 °C (167 °F); the Pi 4 starts throttling at 80 °C.
+- The dial runs from **C** (30 °C / 86 °F) to **H** (85 °C / 185 °F, where the overheat guard powers the Pi off). A bright band marks the danger zone from 75 °C (167 °F); the Pi 4 starts throttling at 80 °C.
 - The needle glides to each new reading. The number underneath (`Pi 144°F`) turns bright white inside the danger zone.
 - It reads `/sys/class/thermal/thermal_zone0/temp` every 15 s: one tiny file read, no network, no subprocess, so the cost is nothing measurable.
 - If a reading fails, the last value stays with "◌ stale".

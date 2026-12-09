@@ -29,20 +29,22 @@
 	 * @returns {{w, h, cx, cy, r, track, danger, ticks: string[], cLabel: number[], hLabel: number[]}}
 	 */
 	function layout (w, { minC, maxC, warnC }) {
-		const cx = w / 2; const r = w * 0.4; const cy = r + 6;
+		const k = w / 170; // every offset below was tuned at 170 px wide, so the dial scales cleanly to any width
+		const cx = w / 2; const r = w * 0.4; const cy = r + 6 * k;
 		const warnA = angleFor(warnC, minC, maxC);
 		const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => {
 			const a = -SWEEP + f * 2 * SWEEP;
-			const [x0, y0] = point(cx, cy, r - 7, a); const [x1, y1] = point(cx, cy, r - 1, a);
+			const [x0, y0] = point(cx, cy, r - 7 * k, a); const [x1, y1] = point(cx, cy, r - k, a);
 			return `M ${x0} ${y0} L ${x1} ${y1}`;
 		});
 		return {
-			w, h: Math.round(cy + 10), cx, cy, r,
+			w, k, h: Math.round(cy + 10 * k), cx, cy, r,
 			track: arc(cx, cy, r, -SWEEP, SWEEP),
 			danger: arc(cx, cy, r, warnA, SWEEP),
 			ticks,
-			cLabel: point(cx, cy, r + 9, -SWEEP - 8),
-			hLabel: point(cx, cy, r + 9, SWEEP + 8)
+			needleLen: r - 9 * k,
+			cLabel: point(cx, cy, r + 9 * k, -SWEEP - 8),
+			hLabel: point(cx, cy, r + 9 * k, SWEEP + 8)
 		};
 	}
 

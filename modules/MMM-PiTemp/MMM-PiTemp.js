@@ -5,10 +5,10 @@ Module.register("MMM-PiTemp", {
 		updateInterval: 15 * 1000, // ms between readings (min 5 s)
 		units: "F", // the number under the needle: "F" or "C"
 		label: "Pi",
-		minC: 40, // dial range (°C): "C" end…
+		minC: 30, // dial range (°C): "C" end (a cool idle Pi sits around 35-45)…
 		maxC: 85, // …"H" end = where the overheat guard powers the Pi off
 		warnC: 75, // danger band starts here (the Pi 4 throttles at 80); the reading turns bright from here too
-		width: 170, // px
+		width: 100, // px (the dial scales with it)
 		tempFile: "/sys/class/thermal/thermal_zone0/temp"
 	},
 
@@ -38,16 +38,17 @@ Module.register("MMM-PiTemp", {
 		const L = PiTempGauge.layout(c.width, c);
 		const wrap = document.createElement("div");
 		wrap.className = "pitemp";
-		const s = this.svg("svg", { width: L.w, height: L.h + 4, viewBox: `0 -4 ${L.w} ${L.h + 4}`, "aria-label": "Pi temperature" }, wrap);
+		const pad = Math.ceil(4 * L.k);
+		const s = this.svg("svg", { width: L.w, height: L.h + pad, viewBox: `0 ${-pad} ${L.w} ${L.h + pad}`, "aria-label": "Pi temperature" }, wrap);
 		this.svg("path", { d: L.track, class: "pt-track" }, s);
 		this.svg("path", { d: L.danger, class: "pt-danger" }, s);
 		for (const t of L.ticks) this.svg("path", { d: t, class: "pt-tick" }, s);
-		const cl = this.svg("text", { x: L.cLabel[0], y: L.cLabel[1] + 4, class: "pt-end", "text-anchor": "middle" }, s); cl.textContent = "C";
-		const hl = this.svg("text", { x: L.hLabel[0], y: L.hLabel[1] + 4, class: "pt-end", "text-anchor": "middle" }, s); hl.textContent = "H";
+		const cl = this.svg("text", { x: L.cLabel[0], y: L.cLabel[1] + 4 * L.k, class: "pt-end", "font-size": Math.max(8, Math.round(15 * L.k)), "text-anchor": "middle" }, s); cl.textContent = "C";
+		const hl = this.svg("text", { x: L.hLabel[0], y: L.hLabel[1] + 4 * L.k, class: "pt-end", "font-size": Math.max(8, Math.round(15 * L.k)), "text-anchor": "middle" }, s); hl.textContent = "H";
 		this.needle = this.svg("g", { class: "pt-needle" }, s);
 		this.needle.style.transformOrigin = `${L.cx}px ${L.cy}px`;
-		this.svg("line", { x1: L.cx, y1: L.cy, x2: L.cx, y2: L.cy - L.r + 9 }, this.needle);
-		this.svg("circle", { cx: L.cx, cy: L.cy, r: 3.5, class: "pt-hub" }, s);
+		this.svg("line", { x1: L.cx, y1: L.cy, x2: L.cx, y2: L.cy - L.needleLen }, this.needle);
+		this.svg("circle", { cx: L.cx, cy: L.cy, r: Math.max(2, 3.5 * L.k), class: "pt-hub" }, s);
 		this.value = document.createElement("div");
 		this.value.className = "pt-value";
 		wrap.appendChild(this.value);
