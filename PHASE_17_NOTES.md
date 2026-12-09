@@ -1,6 +1,6 @@
 # Phase 17 — easter egg
 
-**Ask:** an unmarked egg at the bottom of the phone page. Tapping it sends a stick figure across the middle of the mirror, left to right. He pauses in the centre, turns to face the viewer, flips the bird, then walks out of frame on the right. News is force-hidden for the duration.
+**Ask:** an unmarked egg at the bottom of the phone page. Tapping it sends a stick figure across the middle of the mirror, left to right. He pauses in the centre, turns to face the viewer, shares his opinion, then walks out of frame on the right. News is force-hidden for the duration.
 
 ## How
 - Phone page:
@@ -17,16 +17,16 @@
   - Per frame (requestAnimationFrame): one CSS transform (translate + scaleX for the turn) and a few `points`/`d` attribute updates. No layout reads, so it's cheap on the Pi 4.
 - `pose.js` is pure and shared by the browser (getScripts) and Node tests:
   - `frame(t)` is the timeline: walk in → pause (the leg swing eases to a stop) → turn (edge-on flip) → raise → hold 2.2 s → lower → turn → walk out (the swing eases back in).
-  - `skeleton(frame)` gives the joints: side-view walk cycle with a knee bend and bob; front view with legs apart and the arm raised; then a fist outline with knuckles, a folded thumb and the middle finger extended.
+  - `skeleton(frame)` gives the joints: side-view walk cycle with a knee bend and bob; front view with legs apart and the arm raised; then a fist outline with knuckles, a folded thumb and the raised finger extended.
 
 ## Verified
 - `npm test` passes: 238 tests. New `tests/egg.test.js` covers the timeline, poses, finger placement, controller and config.
 - Dev server with Playwright: tapped the egg on the phone page and captured the mirror at 1.2, 1.6, 3.7, 5.2 and 8.8 s (`screenshots/phase17-egg.png`).
   - News opacity went 1 → 0 during the act → 1 afterwards. The phone showed no message.
-  - The first version of the gesture read as "pointing", so the hand was redrawn as a proper fist with the middle finger up.
+  - The first version of the gesture read as "pointing", so the hand was redrawn as a proper fist with the raised finger up.
 
 ## Revision: character H, fist #5, gesture toward the viewer
-- **Design** (chosen from `screenshots/egg-designs.png` and `egg-designs-2.png`): H is a plain round head with no face, a bean body, stick limbs and mitten hands. Fist #5 is the back of the hand with folded knuckles, a thumb bulge and a tapered middle finger rising 9 above the knuckles (13 was too long). The fist is now one smooth path, because separate circles looked like popcorn when scaled up.
+- **Design** (chosen from `screenshots/egg-designs.png` and `egg-designs-2.png`): H is a plain round head with no face, a bean body, stick limbs and mitten hands. Fist #5 is the back of the hand with folded knuckles, a thumb bulge and a tapered raised finger rising 9 above the knuckles (13 was too long). The fist is now one smooth path, because separate circles looked like popcorn when scaled up.
 - **Walk:** slower (190 px/s, longer stride, about a 2 s cycle) with a 4° lean back and a lazy bounce. Arms hang slightly behind and swing ±19° with a lagging, floppy forearm. The far arm and leg are drawn behind the body and the near ones in front.
 - **Gesture depth:** the arm points at the viewer, so it shows only as a short cone from the shoulder, widening toward us and vanishing behind the fist.
   - The fist grows from ×0.6 to ×1.9, so it ends up wider than the head, and moves in front of the chest with the finger crossing the chin.

@@ -1,8 +1,8 @@
 /* MMM-Egg — little animations of one stick character across the middle of the mirror. White on black. The news widget
  * is hidden while one plays (lockString, so nothing else can bring it back mid-act) and restored afterwards.
- *   bird — the phone page's unmarked egg: he strolls in, turns to face you, thrusts a middle finger, strolls out.
+ *   opinion — the phone page's unmarked egg: he strolls in, turns to face you, shares his opinion, strolls out.
  *   the rest (acts.js) play at random by themselves (max a few a day, an hour apart: see `random`; lib/schedule.js):
- *   cartwheel, sprint, runbird, wipeout, parabike, moonwalk, pogo, skate, peekaboo.
+ *   cartwheel, sprint, runby, wipeout, parabike, moonwalk, pogo, skate, peekaboo.
  *   The phone page menu (Settings → Animations) plays any of them right away (not counted toward the daily limit). */
 Module.register("MMM-Egg", {
 	defaults: {
@@ -11,7 +11,7 @@ Module.register("MMM-Egg", {
 		// Random extra animations (server-side schedule, saved so a restart can't reset the limits):
 		random: {
 			enabled: true,
-			animations: ["cartwheel", "sprint", "runbird", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"],
+			animations: ["cartwheel", "sprint", "runby", "wipeout", "parabike", "moonwalk", "pogo", "skate", "peekaboo"],
 			maxPerDay: 5,
 			minGapMinutes: 60, // at least this long since the last one (60 → never two in one hour)
 			extraMinutesMax: 300, // …then a random 1…this many minutes more (≈4 a day in the window, 2-5)
@@ -33,7 +33,7 @@ Module.register("MMM-Egg", {
 	},
 
 	notificationReceived (n, p) {
-		if (n === "EASTER_EGG" && !this.playing) this.play(p && p.act === "next" ? this.nextPreview() : p && EggActs.KINDS.includes(p.act) ? p.act : "bird");
+		if (n === "EASTER_EGG" && !this.playing) this.play(p && p.act === "next" ? this.nextPreview() : p && EggActs.KINDS.includes(p.act) ? p.act : "opinion");
 		// A team / fantasy panel is up in the middle: random animations wait (the expiry covers a missed "close").
 		else if (n === "TEAM_DETAIL_OPEN" || n === "FANTASY_DETAIL_OPEN") this.panelUntil = Date.now() + 130 * 1000;
 		else if (n === "TEAM_DETAIL_CLOSE" || n === "FANTASY_DETAIL_CLOSE") this.panelUntil = 0;
@@ -97,7 +97,7 @@ Module.register("MMM-Egg", {
 		};
 	},
 
-	play (kind = "bird") {
+	play (kind = "opinion") {
 		this.playing = true;
 		const lock = { lockString: "easter-egg" };
 		this.others().forEach((m) => m.hide(300, () => {}, lock));

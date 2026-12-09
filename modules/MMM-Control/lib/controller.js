@@ -7,8 +7,8 @@ const { userError } = require("./routes");
 
 /** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
 const ANIMATIONS = [
-	{ name: "bird", label: "Stroll and flip off" }, { name: "cartwheel", label: "Cartwheel" }, { name: "wipeout", label: "Cartwheel wipeout" },
-	{ name: "sprint", label: "Sprint" }, { name: "runbird", label: "Run-by flip off" }, { name: "parabike", label: "Parachute bike" },
+	{ name: "opinion", label: "Strong opinion" }, { name: "cartwheel", label: "Cartwheel" }, { name: "wipeout", label: "Cartwheel wipeout" },
+	{ name: "sprint", label: "Sprint" }, { name: "runby", label: "Passing opinion" }, { name: "parabike", label: "Parachute bike" },
 	{ name: "moonwalk", label: "Moonwalk" }, { name: "pogo", label: "Pogo stick" }, { name: "skate", label: "Skateboard" }, { name: "peekaboo", label: "Peekaboo" }, { name: "panic", label: "Panic run" }
 ];
 const { RateLimiter } = require("./security");
