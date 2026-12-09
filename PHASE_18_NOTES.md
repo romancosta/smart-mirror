@@ -8,7 +8,7 @@
 - The whole pose rotates clockwise about the mid-torso while it travels left to right at 460 px/s: off-screen left to off-screen right in about 3.3 s.
 - Rolling without slipping: x advances by the mean hand/foot radius per radian, so he does about 1.5 turns across a 1080 px screen.
 - Each frame is lowered so the lowest part (hand, foot or head) just touches the ground. That gives a natural bob. Tests check that it never floats or sinks, at 50 fps over the whole roll.
-- It uses the same renderer and the same `lockString` news hiding as the bird. Primitive ids are `cw-*`, so the SVG elements never clash with the walker's.
+- It uses the same renderer and the same `lockString` news hiding as the opinion. Primitive ids are `cw-*`, so the SVG elements never clash with the walker's.
 
 ## Random schedule (`MMM-Egg/lib/schedule.js` + `node_helper.js`)
 - The decision is made on the server, not in the browser. A browser reload or a second display can't trigger extras or reset the limits.

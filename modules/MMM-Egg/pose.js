@@ -1,6 +1,6 @@
 /* MMM-Egg: the character's timeline and drawing. Pure math, shared by the browser (getScripts) and the tests.
  * Character "H": plain round head, bean body, stick limbs with mitten hands; the gesture hand is fist #5
- * (knuckles, thumb, tapered middle finger). Figure units: 100 tall, feet at (0, 0), y up is negative (SVG).
+ * (knuckles, thumb, tapered raised finger). Figure units: 100 tall, feet at (0, 0), y up is negative (SVG).
  * Limb angles are degrees from straight down, positive toward +x (walking direction in side view, the viewer's
  * right in front view). skeleton() returns an ordered list of SVG primitives (back to front) for the renderer. */
 (function (root) {
@@ -35,7 +35,7 @@
 
 	/**
 	 * Fist #5 as one smooth shape (back of the hand to the viewer): folded index / ring / pinky knuckles, thumb bulge
-	 * on the inner side, tapered middle finger rising 9 above the knuckles. Wrist at (x, y), scale s.
+	 * on the inner side, tapered raised finger rising 9 above the knuckles. Wrist at (x, y), scale s.
 	 */
 	function fist (x, y, s) {
 		const P = (dx, dy) => `${r2(x + dx * s)} ${r2(y + dy * s)}`;
@@ -44,7 +44,7 @@
 			`M ${P(-6, -2.6)}`,
 			`Q ${P(-7.4, -5)} ${P(-6, -8.2)}`, // thumb
 			`Q ${P(-6, -11.2)} ${P(-3.7, -11.1)} Q ${P(-2.4, -11)} ${P(-2.3, -9.6)}`, // index knuckle
-			`L ${P(-1.9, top + 1.9)} Q ${P(-1.9, top)} ${P(0, top)} Q ${P(1.9, top)} ${P(1.9, top + 1.9)} L ${P(2.3, -9.6)}`, // middle finger
+			`L ${P(-1.9, top + 1.9)} Q ${P(-1.9, top)} ${P(0, top)} Q ${P(1.9, top)} ${P(1.9, top + 1.9)} L ${P(2.3, -9.6)}`, // raised finger
 			`Q ${P(2.4, -10.9)} ${P(3.5, -10.9)} Q ${P(4.4, -10.9)} ${P(4.6, -10.2)}`, // ring
 			`Q ${P(5, -10.6)} ${P(5.6, -10.3)} Q ${P(6.1, -10)} ${P(6, -8.8)}`, // pinky
 			`L ${P(6, -2.6)} Q ${P(6, 0.5)} ${P(3, 0.5)} L ${P(-3, 0.5)} Q ${P(-6, 0.5)} ${P(-6, -2.6)} Z`
