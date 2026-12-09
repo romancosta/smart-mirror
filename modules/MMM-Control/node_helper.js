@@ -73,7 +73,7 @@ module.exports = NodeHelper.create({
 		const sports = moduleConfig("MMM-TeamDetail") || moduleConfig("MMM-TeamSchedule");
 		this.controller = new Controller({
 			config: this.cfg,
-			defaultSymbols: stockList({ symbol: "UNH", ...(stock && stock.config) }).map((x) => x.symbol),
+			defaultSymbols: stockList({ symbol: "UNH", ...(stock && stock.config) }),
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
 			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
 			soundEvents: moduleConfig("MMM-Sounds") ? soundsLib.EVENTS : [],

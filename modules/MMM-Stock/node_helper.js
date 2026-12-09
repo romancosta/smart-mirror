@@ -32,9 +32,17 @@ module.exports = NodeHelper.create({
 	setList (identifier, list) {
 		const inst = this.instances[identifier];
 		if (!inst || !Array.isArray(list)) return;
-		const want = list.filter((s) => s && /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/.test(s.symbol)).slice(0, MAX_STOCKS);
-		if (!want.length) return;
+		let want = list.filter((s) => s && /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/.test(s.symbol)).slice(0, MAX_STOCKS);
+		if (!want.length) {
+			if (inst.stocks.size) return;
+			Log.warn("[MMM-Stock] no valid ticker configured; showing UNH");
+			want = [{ symbol: "UNH" }];
+		}
 		const same = want.length === inst.stocks.size && want.every((s, i) => [...inst.stocks.keys()][i] === s.symbol);
+		for (const s of want) { // a newly learned asset class (ETF) applies to a store that's already running
+			const e = inst.stocks.get(s.symbol);
+			if (e && s.assetClass && e.store.config.assetClass !== s.assetClass) e.store.config = { ...e.store.config, assetClass: s.assetClass };
+		}
 		if (same) return;
 		const old = inst.stocks;
 		inst.stocks = new Map();
@@ -66,9 +74,16 @@ module.exports = NodeHelper.create({
 			Log.error(`[MMM-Stock] ${e.stack || e}`);
 		}
 		if (entry.dead) return;
-		this.push(identifier);
+		this.push(identifier); // the quote shows right away…
 		clearTimeout(entry.timer);
 		entry.timer = setTimeout(() => this.poll(identifier, symbol), entry.store.nextDelay(new Date()));
+		try { // …then the mini chart, which may be slower
+			await entry.store.refreshSpark(new Date());
+		} catch (e) {
+			Log.error(`[MMM-Stock] ${e.stack || e}`);
+		}
+		if (entry.dead) return;
+		this.push(identifier);
 	},
 
 	push (identifier) {

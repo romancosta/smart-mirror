@@ -291,7 +291,7 @@ test("mini chart: Yahoo intraday closes (nulls skipped, thinned to ≤80 points 
 	assert.match(calls.at(-1), /SPY\/chart\?assetclass=etf/);
 });
 
-test("store: mini chart refreshed at most every 5 min, a failure keeps the old line, a ticker change drops it", async () => {
+test("store: mini chart refreshed at most every 5 min, not all night once closed, a failure keeps the old line, a ticker change drops it", async () => {
 	let yahooUp = true, hits = 0;
 	const fetchImpl = mockFetch({
 		"api.nasdaq.com": (u) => (/\/chart/.test(u) ? {} : nasdaq()),
@@ -300,16 +300,23 @@ test("store: mini chart refreshed at most every 5 min, a failure keeps the old l
 	});
 	const store = new StockStore(CFG, { fetchImpl, log: quiet });
 	await store.refresh(PRE);
+	assert.equal(hits, 0, "the quote never waits for the mini chart");
+	await store.refreshSpark(PRE);
 	assert.deepEqual(store.view(PRE).spark, { points: [1, 2, 3], prevClose: 2 });
-	await store.refresh(new Date(PRE.getTime() + 60e3));
+	await store.refreshSpark(new Date(PRE.getTime() + 60e3));
 	assert.equal(hits, 1, "not refetched within 5 min");
 	yahooUp = false;
-	await store.refresh(new Date(PRE.getTime() + 6 * 60e3));
+	await store.refreshSpark(new Date(PRE.getTime() + 6 * 60e3));
 	assert.equal(hits, 2);
 	assert.deepEqual(store.view(PRE).spark.points, [1, 2, 3], "old line kept on failure");
+	const NIGHT = ET("2026-11-30T23:00:00-05:00"); // Monday 11 PM ET: closed
+	yahooUp = true;
+	await store.refreshSpark(NIGHT); // last try was 9:06 AM: > 6 h ago, so one fetch
+	await store.refreshSpark(new Date(NIGHT.getTime() + 60 * 60e3));
+	assert.equal(hits, 3, "closed: one refetch, then quiet");
 	store.setSymbol({ symbol: "AAPL" });
 	assert.ok(!store.view(PRE).spark, "line of the old ticker dropped");
 	const off = new StockStore({ ...CFG, spark: false }, { fetchImpl, log: quiet });
-	await off.refresh(PRE);
-	assert.equal(hits, 2, "spark: false never fetches the line");
+	await off.refreshSpark(PRE);
+	assert.equal(hits, 3, "spark: false never fetches the line");
 });

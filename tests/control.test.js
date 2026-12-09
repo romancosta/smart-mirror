@@ -181,6 +181,13 @@ test("controller: a stock is added only after a live quote; bad format never rea
 	await assert.rejects(c.stocks({ action: "wiggle", symbol: "SPY" }), /Bad value/);
 });
 
+test("controller: config tickers keep their asset class when the phone first saves the list", async () => {
+	const { c, file } = controller({ defaultSymbols: [{ symbol: "SPY", assetClass: "etf" }, "UNH"] });
+	await c.stocks({ action: "down", symbol: "SPY" });
+	assert.deepEqual(settings.load(file).stock.list, [{ symbol: "UNH", name: null, assetClass: null }, { symbol: "SPY", name: null, assetClass: "etf" }]);
+	assert.deepEqual(c.state().stock.favorites, ["SPY", "UNH"]);
+});
+
 test("controller: up to 5 stocks; reorder; remove; at least one stays", async () => {
 	const { c } = controller();
 	for (const s of ["AAPL", "MSFT", "IBM", "SPY"]) await c.stocks({ action: "add", symbol: s });

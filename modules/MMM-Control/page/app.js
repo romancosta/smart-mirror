@@ -53,6 +53,7 @@ async function run (cmd, body, button) {
 	} finally {
 		busy = false;
 		if (button) button.disabled = false;
+		if (state) renderStocks(state.stock); // list-full / first / last buttons stay disabled where they should
 	}
 }
 

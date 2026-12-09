@@ -17,7 +17,7 @@ class Controller {
 	/**
 	 * @param {object} o
 	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, brightnessMin)
-	 * @param {string[]} o.defaultSymbols the tickers in config.js (used when the phone hasn't picked any)
+	 * @param {Array<string|{symbol, assetClass}>} o.defaultSymbols the tickers in config.js (used when the phone hasn't picked any)
 	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
 	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
@@ -26,7 +26,7 @@ class Controller {
 	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
 		Object.assign(this, { config, defaultSymbols, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
-		if (!this.settings.stock.favorites) this.settings.stock.favorites = defaultSymbols.slice(0, settingsLib.MAX_FAVORITES); // first run: config's
+		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
 		this.detail = null; // {team, choice, until} or {fantasy: true, until}: whichever panel is up
 		this.brightness = 100;
@@ -37,7 +37,11 @@ class Controller {
 
 	/** What the mirror shows: the phone's list, else config.js's tickers. */
 	list () {
-		return this.settings.stock.list || this.defaultSymbols.map((symbol) => ({ symbol, name: null, assetClass: null }));
+		return this.settings.stock.list || this.defaultList();
+	}
+
+	defaultList () {
+		return this.defaultSymbols.map((d) => (typeof d === "string" ? { symbol: d, name: null, assetClass: null } : { symbol: d.symbol, name: null, assetClass: d.assetClass || null }));
 	}
 
 	team (key) { return this.teams.find((t) => t.key === String(key)); }

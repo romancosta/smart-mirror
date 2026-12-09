@@ -71,13 +71,15 @@ class StockStore {
 			s.lastError = e.message;
 			this.log.warn(`[MMM-Stock] refresh failed, keeping last good quote (${e.message})`);
 		}
-		if (this.config.spark !== false) await this.refreshSpark(now);
 		this.save();
 	}
 
-	/** Today's line for the mini chart, at most every sparkEvery ms (default 5 min). A failure keeps the old line. */
-	async refreshSpark (now) {
+	/** Today's line for the mini chart, at most every sparkEvery ms (default 5 min); not refetched while the market
+	 * is closed once a line exists. A failure keeps the old line. Called after the quote is shown, so it never delays it. */
+	async refreshSpark (now = new Date()) {
+		if (this.config.spark === false) return;
 		const s = this.state;
+		if (s.spark && s.spark.symbol === this.config.symbol && marketStatus(now) === "closed" && s.sparkTry && now - new Date(s.sparkTry.at) < 6 * 60 * 60 * 1000) return;
 		const every = this.config.sparkEvery || 5 * 60 * 1000;
 		if (s.sparkTry && s.sparkTry.symbol === this.config.symbol && now - new Date(s.sparkTry.at) < every) return;
 		const symbol = this.config.symbol;
@@ -89,6 +91,7 @@ class StockStore {
 		} catch (e) {
 			this.log.warn(`[MMM-Stock] ${symbol} mini chart unavailable, keeping the last one (${e.message})`);
 		}
+		this.save();
 	}
 
 	/** Stale when nothing succeeded for staleFactor × the current interval (min staleMin). */
