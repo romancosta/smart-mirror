@@ -14,6 +14,7 @@ const { fetchQuote } = require("../MMM-Stock/lib/sources");
 const { stockList } = require("../MMM-Stock/lib/list");
 const soundsBus = require("../MMM-Sounds/lib/bus");
 const { Volume } = require("./lib/volume");
+const voice = require("./lib/voice");
 const soundsLib = require("../MMM-Sounds/lib/detect");
 const soundDefaults = require("../MMM-Sounds/lib/defaults");
 
@@ -93,6 +94,7 @@ module.exports = NodeHelper.create({
 			log: Log
 		});
 		this.controller.initVolume();
+		voice.serve(this.controller, Log); // the voice assistant (MMM-Voice) uses the same commands as the phone page
 
 		routes.register(this.expressApp, {
 			security,

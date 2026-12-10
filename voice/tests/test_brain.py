@@ -1,0 +1,100 @@
+import unittest
+from types import SimpleNamespace as NS
+
+from mirror_voice.brain import Brain
+
+
+class FakeStream:
+    def __init__(self, deltas, msg): self.deltas, self.msg = deltas, msg
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    @property
+    def text_stream(self): return iter(self.deltas)
+    def get_final_message(self): return self.msg
+
+
+class FakeClient:
+    def __init__(self, turns):
+        self.turns, self.calls = list(turns), []
+        self.beta = NS(messages=NS(stream=self.stream))
+
+    def stream(self, **kw):
+        self.calls.append({**kw, "messages": list(kw["messages"])})
+        deltas, msg = self.turns.pop(0)
+        return FakeStream(deltas, msg)
+
+
+def text_msg(stop="end_turn", content=None):
+    return NS(stop_reason=stop, content=content or [NS(type="text", text="...")])
+
+
+CFG = {"timezone": "America/New_York", "location": "Hollywood", "webSearch": False}
+
+
+class BrainTest(unittest.TestCase):
+    def test_streams_sentences_and_keeps_history(self):
+        c = FakeClient([(["It's sev", "enty-eight degrees out. ", "Sunny all afternoon."], text_msg())])
+        b = Brain(CFG, "k", print, client=c)
+        got = []
+        said = b.reply("weather?", got.append)
+        self.assertEqual(got, ["It's seventy-eight degrees out.", "Sunny all afternoon."])
+        self.assertEqual(said, "It's seventy-eight degrees out. Sunny all afternoon.")
+        call = c.calls[0]
+        self.assertEqual(call["model"], "claude-opus-5-5")
+        self.assertEqual(call["output_config"], {"effort": "low"})
+        self.assertEqual(call["fallbacks"], "default")
+        self.assertNotIn("tools", call)
+        self.assertTrue(call["messages"][0]["content"].endswith("] weather?"))
+        self.assertEqual(len(b.history), 2)
+
+    def test_tool_round_trip(self):
+        use = NS(type="tool_use", id="t1", name="screen", input={"power": "off"})
+        c = FakeClient([(["Okay, turning the screen off."], text_msg("tool_use", [use])), ([], text_msg())])
+        ran = []
+        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (ran.append((n, a)) or True, "done"), client=c)
+        got = []
+        b.reply("turn off the screen", got.append)
+        self.assertEqual(ran, [("screen", {"power": "off"})])
+        self.assertEqual(got, ["Okay, turning the screen off."])
+        result = c.calls[1]["messages"][-1]["content"][0]
+        self.assertEqual((result["tool_use_id"], result["content"], result["is_error"]), ("t1", "done", False))
+
+    def test_refusal_says_something(self):
+        c = FakeClient([([], text_msg("refusal"))])
+        got = []
+        Brain(CFG, "k", print, client=c).reply("x", got.append)
+        self.assertEqual(got, ["Sorry, I can't help with that one."])
+
+    def test_web_search_tool_added(self):
+        b = Brain({**CFG, "webSearch": True}, "k", print, client=FakeClient([]))
+        self.assertEqual(b.tools[0]["type"], "web_search_20260318")
+        self.assertEqual(b.tools[0]["user_location"]["city"], "Hollywood")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class CommandsTest(unittest.TestCase):
+    def test_status_and_command_prompt(self):
+        c = FakeClient([(["Done."], text_msg())])
+        b = Brain(CFG, "k", print, tools=[{"name": "set_brightness"}], run_tool=lambda n, a: (True, "ok"),
+                  status=lambda: "brightness 70%", client=c)
+        b.reply("down a bit", lambda s: None)
+        self.assertIn("] [Mirror now: brightness 70%] down a bit", c.calls[0]["messages"][0]["content"])
+        self.assertIn("control the mirror", c.calls[0]["system"])
+        self.assertTrue(c.calls[0]["tools"][0]["eager_input_streaming"])
+
+    def test_unknown_tool_is_not_run(self):
+        use = NS(type="tool_use", id="t9", name="run_shell", input={"cmd": "reboot"})
+        c = FakeClient([([], text_msg("tool_use", [use])), (["I can't do that."], text_msg())])
+        ran = []
+        b = Brain(CFG, "k", print, tools=[{"name": "set_brightness"}], run_tool=lambda n, a: ran.append(n), client=c)
+        b.reply("reboot", lambda s: None)
+        self.assertEqual(ran, [])
+        self.assertTrue(c.calls[1]["messages"][-1]["content"][0]["is_error"])
+
+    def test_no_tools_no_command_prompt(self):
+        c = FakeClient([(["Hi."], text_msg())])
+        Brain(CFG, "k", print, client=c).reply("hi", lambda s: None)
+        self.assertNotIn("control the mirror", c.calls[0]["system"])

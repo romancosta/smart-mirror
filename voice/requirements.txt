@@ -1,0 +1,11 @@
+# Installed into voice/.venv by scripts/setup-voice.sh. openwakeword itself is installed with --no-deps
+# (its tflite-runtime dependency has no build for this Python; the ONNX models it ships are used instead).
+anthropic>=2.19,<3
+requests>=2.32,<3
+numpy>=2.2,<3
+onnxruntime>=1.20,<2
+scipy>=1.14,<2
+scikit-learn>=1.6,<2
+tqdm>=4.66,<5
+# custom wake word ("Hey Mirror", made in the Picovoice Console; needs a free AccessKey)
+pvporcupine>=4,<5
