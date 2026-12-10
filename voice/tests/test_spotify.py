@@ -130,7 +130,7 @@ class ClientTest(unittest.TestCase):
             sp.finish_turn()
         self.assertEqual(http.sent[-1][:2], ("PUT", "/me/player/play"))
         self.assertTrue(sp.playing)
-        self.assertFalse(sp.active is False)
+        self.assertTrue(sp.active)
 
     def test_new_music_waits_for_the_answer(self):
         sp, http = self.client([Resp(200, {"artists": SEARCH["artists"]}),
@@ -144,12 +144,13 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(http.sent[-1][3], {"context_uri": "spotify:artist:r"})
 
     def test_pause_cancels_resume(self):
-        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204)])
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204)])
         sp.playing = True
         sp.hush()
-        sp.pause()
+        self.assertEqual(sp.pause(), "Paused.")  # "Hey Mirror, pause": already paused by the wake word
         sp.finish_turn()
-        self.assertEqual(len(http.sent), 3)  # devices, pause (hush), pause (command): nothing resumed
+        self.assertEqual(len(http.sent), 2)  # devices, pause (hush): no second pause, nothing resumed
+        self.assertFalse(sp.active)
 
 
 class MicWithMusicTest(unittest.TestCase):

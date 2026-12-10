@@ -223,7 +223,9 @@ class Spotify:
         self.playing = True
 
     def pause(self) -> str:
-        self._hushed, self._after = False, None
+        was_hushed, self._hushed, self._after = self._hushed, False, None
+        if was_hushed:  # already paused by the wake word: pausing again fails ("Nothing is playing."); just don't resume
+            return "Paused."
         try:
             self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
         except SpotifyError:
