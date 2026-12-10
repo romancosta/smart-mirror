@@ -309,7 +309,7 @@ const config = {
 			config: {
 				location: `${SITE.locationName}, Florida`,
 				timezone: SITE.timezone,
-				wakeWord: "auto", // "Hey Mirror" once set up (scripts/setup-voice.sh --wake-word), until then "hey_jarvis"
+				wakeWord: "auto", // "Hey Mirror" (bundled model); "hey_jarvis" or another built-in name to switch
 				customSensitivity: 0.5, // "Hey Mirror": raise (e.g. 0.65) if it misses you, lower if it wakes up on its own
 				wakeThreshold: 0.5, // "Hey Jarvis": raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
 				followUpSeconds: 6, // after an answer, listen this long for a follow-up without the wake word (0 = off)
