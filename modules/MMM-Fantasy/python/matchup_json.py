@@ -15,6 +15,23 @@ import hashlib
 import json
 import os
 import sys
+import urllib.request
+
+
+def live_get(cached_get):
+    """fbgm's espn._get, minus the on-disk copy of live data. With FRESH set, fbgm refetches every live (ttl'd)
+    response on each run and never reads its saved copy back, yet still rewrites ~17 MB of JSON to the SD card per
+    refresh. Live responses are fetched straight from ESPN here and never written; finished days and past seasons
+    (ttl=None, never change) still go through fbgm's cache, so they are fetched once and kept."""
+    def get(url, headers=None, ttl=300):
+        if ttl is None:
+            return cached_get(url, headers, ttl)
+        req = urllib.request.Request(url, headers={"Accept": "application/json", **(headers or {})})
+        if os.environ.get("ESPN_S2") and os.environ.get("SWID"):  # same cookies fbgm sends for a private league
+            req.add_header("Cookie", f"espn_s2={os.environ['ESPN_S2']}; SWID={os.environ['SWID']}")
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    return get
 
 
 def record(lg, tid):
@@ -92,6 +109,7 @@ def main(argv=None):
         espn._get = replay
     else:
         espn.FRESH = True  # scores change by the minute; never serve the 5-minute cache
+        espn._get = live_get(espn._get)
 
     try:
         lg = League(dt.date.fromisoformat(a.today) if a.today else None)
