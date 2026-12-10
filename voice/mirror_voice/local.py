@@ -79,7 +79,8 @@ def ordinal(n: int) -> str:
 
 
 class LocalRouter:
-    def __init__(self, tools, run_tool, status=None, timezone: str = "UTC", now=None):
+    def __init__(self, tools, run_tool, status=None, timezone: str = "UTC", now=None, music=None):
+        self.music = music
         self.tools = {t["name"]: t for t in (tools or [])}
         self.run_tool, self.status = run_tool, status
         self.tz = ZoneInfo(timezone or "UTC")
@@ -145,6 +146,8 @@ class LocalRouter:
         if has("play_animation"):
             self.rules.append((c(r"(?:play|show|do|run)(?: me)? (?:an? |some )?(?:random |fun |stick figure )?(?:animation|trick)"),
                                lambda m: self._set("play_animation", {"name": "random"})))
+        if music:
+            self._music_rules(c)
         self.rules += [
             (c(r"(?:what time is it|what time is it here|whats the time|what is the time|tell me the time|"
                r"do you have the time|the time)"), self._time),
@@ -154,6 +157,49 @@ class LocalRouter:
         ]
         if status:
             self.rules.append((c(r"(?:whats|what is) the (?P<k>brightness|volume)(?: level| setting)?"), self._level))
+
+    def _music_rules(self, c):
+        SONG = r"(?: song| track| music| spotify)?"
+        self.rules += [
+            (c(rf"(?:pause|stop)(?: the)?{SONG}"), lambda m: self._music(self.music.pause)),
+            (c(rf"(?:resume|unpause|continue)(?: the)?{SONG}|keep playing|play(?: the)? music|play spotify"),
+             lambda m: self._music(self.music.resume)),
+            (c(rf"(?:skip|next)(?: the)?(?: song| track)?|(?:play )?the next (?:song|track)|skip (?:this|that)(?: song| track)?"),
+             lambda m: self._music(self.music.skip)),
+            (c(r"(?:previous|last|go back)(?: song| track)?|(?:play )?the (?:previous|last) (?:song|track)|go back a song"),
+             lambda m: self._music(lambda: self.music.skip(True))),
+            (c(r"(?:what song is this|whats playing|what is playing|whats this song|what is this song|who sings this|"
+               r"what song is playing|whats this|what song is that)"), lambda m: self._music(self.music.now_playing)),
+            (c(rf"(?:turn )?(?:the )?music (?:volume )?(?P<d>up|down){Q}"), self._music_rel),
+            (c(rf"(?:turn )?(?:the )?(?:music|spotify) (?:volume )?(?P<d>louder|quieter|softer){Q}"), self._music_rel),
+            (c(rf"(?:set |make |put |turn )?(?:the )?(?:music|spotify) volume (?:to |at )?{NUM}"), self._music_abs),
+            (c(r"play (?P<q>.+?)(?: on spotify)?"), self._music_play),
+        ]
+
+    def _music(self, fn):
+        from .spotify import SpotifyError
+        try:
+            return fn()
+        except SpotifyError as e:
+            return str(e)
+
+    def _music_rel(self, m):
+        delta = step(m.groupdict().get("q")) * (1 if m.group("d") in ("up", "louder") else -1)
+        return self._music(lambda: self.music.change_volume(delta))
+
+    def _music_abs(self, m):
+        n = words_to_number(m.group("n"))
+        return None if n is None or not 0 <= n <= 100 else self._music(lambda: self.music.set_volume(n))
+
+    def _music_play(self, m):
+        q = re.sub(r"^(?:(?:me|some|something|any|a|an|the|my|songs?|music|tracks?|albums?|artists?|bands?|by)\b ?)+", "",
+                   m.group("q")).strip()
+        if not q or re.search(r"\b(animation|trick|sound|chime|game|video|movie|sports?|joke|news|fantasy)\b", m.group("q")):
+            return None
+        by = re.fullmatch(r"(?P<t>.+?) by (?P<a>.+)", q)
+        if by and not re.fullmatch(r"(?:songs?|music|tracks?)", by.group("t")):
+            return self._music(lambda: self.music.play(by.group("t"), by.group("a")))
+        return self._music(lambda: self.music.play(q))
 
     # ---- entry point ----------------------------------------------------------------------------------------
     def handle(self, heard: str):
