@@ -26,6 +26,8 @@ ask_secret () {
 	if [ -n "${!var:-}" ]; then return 0; fi
 	if [ "${ASSUME_YES:-0}" = "1" ] || [ ! -t 0 ]; then printf -v "$var" '%s' ""; return 0; fi
 	read -r -s -p "$prompt: " reply; echo
+	# Terminals can wrap a paste in invisible markers (ESC[200~ ... ESC[201~) and add spaces or a carriage return: drop them.
+	reply="${reply//$'\e[200~'/}"; reply="${reply//$'\e[201~'/}"; reply="${reply//[[:space:]]/}"
 	printf -v "$var" '%s' "$reply"
 }
 
