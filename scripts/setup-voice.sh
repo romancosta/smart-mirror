@@ -119,7 +119,7 @@ if [ "$MODE" = "--keys" ] || [ -z "$OLD_ELEVEN" ]; then
 fi
 if [ "$MODE" = "--keys" ] || [ -z "$OLD_VOICE" ]; then
 	CONFIG_VOICE="$(sed -n 's/^[[:space:]]*voiceId: "\([A-Za-z0-9]*\)".*/\1/p' "$REPO_DIR/config/config.js" | head -n1)"
-	ask VOICE_ID_NEW "ElevenLabs Voice ID (Enter to keep this one)" "${OLD_VOICE:-$CONFIG_VOICE}"
+	ask VOICE_ID_NEW "ElevenLabs Voice ID (Enter to keep this one)" "${OLD_VOICE:-${CONFIG_VOICE:-onwK4e9ZLuTAKqWW03F9}}"
 fi
 A_KEY="${ANTHROPIC_API_KEY_NEW:-$OLD_ANTHROPIC}"; E_KEY="${ELEVENLABS_API_KEY_NEW:-$OLD_ELEVEN}"; V_ID="${VOICE_ID_NEW:-$OLD_VOICE}"
 [ -n "$A_KEY" ] && [ -n "$E_KEY" ] || die "Both keys are needed. Run this script again when you have them."
