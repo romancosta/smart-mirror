@@ -72,7 +72,8 @@ class Assistant:
         self.music = music
         if self.music is None and self.cfg.get("music"):
             from .spotify import Spotify
-            sp = Spotify({"deviceName": self.cfg["musicDeviceName"]}, protocol.log)
+            sp = Spotify({"deviceName": self.cfg["musicDeviceName"]}, protocol.log,
+                         on_state=lambda state: protocol.emit("music", **state))
             if sp.ready:
                 self.music = sp
                 sp.watch()

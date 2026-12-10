@@ -19,6 +19,10 @@ Module.register("MMM-Voice", {
 
 	socketNotificationReceived (n, msg) {
 		if (n !== "VOICE_EVENT" || !msg) return;
+		if (msg.event === "music") { // Spotify state: shown by MMM-NowPlaying
+			this.sendNotification("MUSIC_STATE", msg);
+			return;
+		}
 		if (msg.event === "heard") {
 			this.heard = msg.text || "";
 		} else if (msg.event === "state") {

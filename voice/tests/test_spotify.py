@@ -153,6 +153,42 @@ class ClientTest(unittest.TestCase):
         self.assertFalse(sp.active)
 
 
+ITEM = {"name": "Creep", "artists": [{"name": "Radiohead"}], "duration_ms": 238000,
+        "album": {"images": [{"url": "big", "width": 640}, {"url": "mid", "width": 300}, {"url": "tiny", "width": 64}]}}
+
+
+class CardTest(unittest.TestCase):
+    def setUp(self):
+        self.sent = []
+        self.sp = Spotify({}, lambda *_: None, token_file="/nonexistent", on_state=self.sent.append)
+
+    def test_card_shows_while_playing_and_hides_when_paused(self):
+        self.sp.playing = True
+        self.sp._publish(ITEM, 5000)
+        self.assertEqual(self.sent[-1], {"visible": True, "playing": True, "title": "Creep", "artist": "Radiohead",
+                                         "art": "mid", "duration": 238000, "progress": 5000})
+        self.sp.playing = False
+        self.sp._publish(ITEM, 5000)
+        self.assertFalse(self.sent[-1]["visible"])
+
+    def test_card_stays_while_music_is_paused_only_for_the_chat(self):
+        self.sp.playing, self.sp._hushed = False, True
+        self.sp._publish(ITEM, 9000)
+        self.assertTrue(self.sent[-1]["visible"])
+
+    def test_steady_playback_is_not_resent(self):
+        self.sp.playing = True
+        self.sp._publish(ITEM, 5000)
+        self.sp._publish(ITEM, 5100)  # about what the clock predicts
+        self.assertEqual(len(self.sent), 1)
+        self.sp._publish(ITEM, 90000)  # the user skipped ahead
+        self.assertEqual(len(self.sent), 2)
+
+    def test_nothing_playing(self):
+        self.sp._publish({}, 0)
+        self.assertFalse(self.sent[-1]["visible"])
+
+
 class MicWithMusicTest(unittest.TestCase):
     def test_music_does_not_deafen_the_mic(self):
         from unittest import mock

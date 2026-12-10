@@ -71,9 +71,12 @@ def pick(found: dict, query: str, artist: str | None = None):
 
 
 class Spotify:
-    def __init__(self, cfg: dict | None = None, log=print, token_file: str = TOKEN_FILE, session=None):
+    def __init__(self, cfg: dict | None = None, log=print, token_file: str = TOKEN_FILE, session=None, on_state=None):
         cfg = cfg or {}
         self.log, self.token_file = log, token_file
+        self.on_state = on_state  # called with what the now-playing card on the screen shows (see _publish)
+        self._published = (None, 0.0)  # (what was last sent, when)
+        self._fast_until = 0.0  # poll quickly until then (just after music was started)
         self.http = session or requests.Session()
         self.device_name = cfg.get("deviceName", "Mirror")
         self.lock = threading.Lock()
@@ -166,6 +169,25 @@ class Spotify:
         self.title = f"{item['name']} by {item['artists'][0]['name']}" if item.get("artists") else item.get("name", "")
         if dev.get("name") == self.device_name and dev.get("volume_percent") is not None:
             self.volume = dev["volume_percent"]
+        self._publish(item, s.get("progress_ms") or 0)
+
+    def _publish(self, item: dict, progress: int):
+        """Tell the screen what to show: the card appears while music plays here (or is paused only while the mirror
+        talks), and goes away when it's paused or stopped. Sent when something changes, and every 30 s as a heartbeat."""
+        if not self.on_state:
+            return
+        images = (item.get("album") or {}).get("images") or []
+        art = next((i["url"] for i in reversed(images) if (i.get("width") or 0) >= 200), images[0]["url"] if images else None)
+        state = {"visible": bool((self.playing or self._hushed) and item.get("name")), "playing": self.playing,
+                 "title": item.get("name", ""), "artist": ", ".join(a["name"] for a in item.get("artists") or []),
+                 "art": art, "duration": item.get("duration_ms") or 0, "progress": progress}
+        last, at = self._published
+        now = time.monotonic()
+        same = last and all(last[k] == state[k] for k in ("visible", "playing", "title", "art")) \
+            and abs(last["progress"] + (now - at) * 1000 * last["playing"] - progress) < 2500
+        if not same or now - at > 30:
+            self._published = (state, now)
+            self.on_state(state)
 
     def watch(self, every: float = 5.0):
         """Keep `playing` fresh in the background: the microphone logic needs it."""
@@ -178,7 +200,7 @@ class Spotify:
                     pass
                 except Exception as e:  # noqa: BLE001 (never let this thread die)
                     self.log(f"spotify watch: {e}")
-                time.sleep(every)
+                time.sleep(1.5 if time.monotonic() < self._fast_until else every)
         threading.Thread(target=loop, daemon=True).start()
 
     def status_line(self) -> str:
@@ -221,6 +243,7 @@ class Spotify:
         time.sleep(0.4)
         self._call("PUT", "/me/player/play", params={"device_id": dev}, body=body)
         self.playing = True
+        self._fast_until = time.monotonic() + 10  # show the card within a couple of seconds
 
     def pause(self) -> str:
         was_hushed, self._hushed, self._after = self._hushed, False, None
@@ -233,6 +256,7 @@ class Spotify:
                 return "Nothing is playing."
             raise
         self.playing = False
+        self._fast_until = time.monotonic() + 10  # hide the card within a couple of seconds
         return "Paused."
 
     def resume(self) -> str:
@@ -250,6 +274,7 @@ class Spotify:
     def _skip(self, back: bool):
         self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": self._device()})
         self.playing = True
+        self._fast_until = time.monotonic() + 10
 
     def set_volume(self, percent: int) -> str:
         percent = max(0, min(100, int(percent)))
@@ -279,6 +304,7 @@ class Spotify:
         try:
             self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
             self._hushed, self.playing = True, False
+            self._fast_until = 0.0
         except SpotifyError:
             pass
 
