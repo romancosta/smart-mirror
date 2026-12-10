@@ -15,7 +15,7 @@ from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mi
 from .speech import TTS_RATE, ElevenLabs, SpeechError
 
 FRAME_S = FRAME / RATE
-DEFAULT_VOICE = "EXAVITQu4vr4xnSDxMaL"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
+DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
