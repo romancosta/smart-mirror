@@ -21,12 +21,30 @@ ask () {
 }
 
 # ask_secret VAR "Question" — hidden input, empty allowed; skipped when non-interactive or already set.
+# For keys and tokens: whatever a paste brings along that no key contains (spaces, a carriage return from a Windows
+# terminal, terminal paste markers) is dropped, and the length is shown so you can tell the paste arrived.
 ask_secret () {
 	local var="$1" prompt="$2" reply=""
 	if [ -n "${!var:-}" ]; then return 0; fi
 	if [ "${ASSUME_YES:-0}" = "1" ] || [ ! -t 0 ]; then printf -v "$var" '%s' ""; return 0; fi
 	read -r -s -p "$prompt: " reply; echo
+	reply="$(clean_secret "$reply")"
+	if [ -n "$reply" ]; then echo "  (got it: ${#reply} characters)"; else echo "  (nothing pasted)"; fi
 	printf -v "$var" '%s' "$reply"
+}
+
+# clean_secret TEXT — TEXT without bracketed-paste markers, whitespace or control characters.
+clean_secret () {
+	local s="$1"
+	s="${s//$'\e[200~'/}"; s="${s//$'\e[201~'/}"
+	printf '%s' "$s" | tr -d '[:space:][:cntrl:]'
+}
+
+# describe_secret TEXT — what's wrong with a key, without showing it: its length and the odd characters' kinds.
+describe_secret () {
+	local s="$1" odd
+	odd="$(printf '%s' "$s" | tr -d 'A-Za-z0-9_-' | LC_ALL=C od -An -c | tr -s ' \n' ' ' | sed 's/^ //; s/ $//')"
+	printf '%s characters; unexpected: %s' "${#s}" "${odd:-none}"
 }
 
 # managed_block FILE TAG  (block text on stdin) — insert or replace a marked block; everything else is untouched.

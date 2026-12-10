@@ -70,7 +70,7 @@ if [ "$MODE" = "--wake-word" ]; then
 	ask_secret PV_KEY "Paste your Picovoice AccessKey (typing is hidden; Enter to keep the saved one)"
 	PV_KEY="${PV_KEY:-$(get_key PICOVOICE_ACCESS_KEY)}"
 	[ -n "$PV_KEY" ] || die "The AccessKey is needed (Picovoice Console → AccessKey)."
-	[[ "$PV_KEY" =~ ^[A-Za-z0-9+/=_-]+$ ]] || die "That AccessKey has unexpected characters (paste it again, without spaces)."
+	[[ "$PV_KEY" =~ ^[A-Za-z0-9+/=_-]+$ ]] || die "That AccessKey has characters a key can't have ($(describe_secret "$PV_KEY")). Copy it again, then re-run with --wake-word."
 	if ! out="$(cd "$VOICE_DIR" && PV_KEY="$PV_KEY" PPN="$PPN" "$PY" -I -c '
 import os, pvporcupine
 try:
@@ -123,7 +123,9 @@ if [ "$MODE" = "--keys" ] || [ -z "$OLD_VOICE" ]; then
 fi
 A_KEY="${ANTHROPIC_API_KEY_NEW:-$OLD_ANTHROPIC}"; E_KEY="${ELEVENLABS_API_KEY_NEW:-$OLD_ELEVEN}"; V_ID="${VOICE_ID_NEW:-$OLD_VOICE}"
 [ -n "$A_KEY" ] && [ -n "$E_KEY" ] || die "Both keys are needed. Run this script again when you have them."
-[[ "$A_KEY$E_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || die "A key has unexpected characters (paste it again, without spaces)."
+[[ "$A_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || die "The Anthropic key has characters a key can't have ($(describe_secret "$A_KEY")). Copy it again (only the key, no quotes), then run: $0 --keys"
+[[ "$E_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || die "The ElevenLabs key has characters a key can't have ($(describe_secret "$E_KEY")). Copy it again (only the key, no quotes), then run: $0 --keys"
+[[ "$A_KEY" == sk-ant-* ]] || warn "The Anthropic key doesn't start with sk-ant- like they normally do (pasted into the wrong question?). Checking it anyway."
 [[ -z "$V_ID" || "$V_ID" =~ ^[A-Za-z0-9]{10,40}$ ]] || die "That Voice ID doesn't look right (it's about 20 letters and numbers)."
 
 # Check each key (headers go through a private temp file, so keys never show up in the process list).
