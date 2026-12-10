@@ -44,7 +44,6 @@ DEFAULTS = {
     "language": "en",
     "music": True,  # Spotify on the mirror's speaker (needs scripts/setup-music.sh); not set up = ignored
     "musicDeviceName": "Mirror",  # the speaker's name in Spotify
-    "musicDuckPercent": 20,  # music volume while you talk to the mirror
     "musicWakeThreshold": 0.65,  # wake-word sensitivity while music plays (the mic hears the music too): higher = fewer false wake-ups
 }
 
@@ -73,7 +72,7 @@ class Assistant:
         self.music = music
         if self.music is None and self.cfg.get("music"):
             from .spotify import Spotify
-            sp = Spotify({"deviceName": self.cfg["musicDeviceName"], "duckPercent": self.cfg["musicDuckPercent"]}, protocol.log)
+            sp = Spotify({"deviceName": self.cfg["musicDeviceName"]}, protocol.log)
             if sp.ready:
                 self.music = sp
                 sp.watch()
@@ -123,11 +122,17 @@ class Assistant:
 
     def muted(self) -> bool:
         # Spotify playing is not a reason to go deaf (that would make "Hey Mirror, pause" impossible): only the
-        # mirror's own voice and its other sounds are ignored. The music itself is turned down while you talk.
+        # mirror's own voice is ignored. The music itself is paused while you talk.
         music_on = bool(self.music and self.music.playing)
         if self.speaker.busy or (not music_on and playback_active(self.cfg["speakerCard"])):
             return True
         return time.monotonic() - self.speaker.stopped_at < self.cfg["echoTailMs"] / 1000
+
+    def _wait_speaker_free(self, timeout: float = 2.0):
+        """Spotify lets go of the speaker a moment after it's paused."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and playback_active(self.cfg["speakerCard"]):
+            time.sleep(0.1)
 
     def drain(self):
         while not self.frames.empty():
@@ -142,7 +147,8 @@ class Assistant:
             protocol.state("idle")
             self.wait_for_wake()
             if self.music:
-                threading.Thread(target=self.music.duck, daemon=True).start()
+                self.music.hush()  # the jack serves one program at a time: music pauses until the chat is over
+                self._wait_speaker_free()
             try:
                 self.converse()
             except Exception as e:  # one bad turn must never take the assistant down
@@ -152,7 +158,7 @@ class Assistant:
                 time.sleep(2)
             self.speaker.finish()
             if self.music:
-                self.music.unduck()
+                self.music.finish_turn()
 
     def wait_for_wake(self):
         dirty = True
@@ -212,7 +218,7 @@ class Assistant:
                 return
             protocol.emit("heard", text=heard)
             protocol.log(f"heard: {heard}")
-            if self.music and self.music.playing and re.fullmatch(r"\W*(?:stop|pause)\W*", heard, re.I):
+            if self.music and self.music.active and re.fullmatch(r"\W*(?:stop|pause)\W*", heard, re.I):
                 heard = "pause"  # "stop" while music plays means the music
             elif DISMISS.match(heard):
                 self._chime(rising=False)
@@ -222,7 +228,7 @@ class Assistant:
                 said = self.answer(heard)
             protocol.log(f"said: {said}")
             self._log_usage(heard)
-            if not self.cfg["followUpSeconds"] or (self.music and self.music.playing):  # music would be heard as questions
+            if not self.cfg["followUpSeconds"] or (self.music and self.music.active):  # music would be heard as questions
                 return
             self.drain()  # whatever the mic caught while the speakers were talking
             first = False
