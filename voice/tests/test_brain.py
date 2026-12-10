@@ -40,7 +40,7 @@ class BrainTest(unittest.TestCase):
         self.assertEqual(got, ["It's seventy-eight degrees out.", "Sunny all afternoon."])
         self.assertEqual(said, "It's seventy-eight degrees out. Sunny all afternoon.")
         call = c.calls[0]
-        self.assertEqual(call["model"], "claude-opus-5-5")
+        self.assertEqual(call["model"], "claude-sonnet-5-5")
         self.assertEqual(call["output_config"], {"effort": "low"})
         self.assertEqual(call["fallbacks"], "default")
         self.assertNotIn("tools", call)
