@@ -123,7 +123,9 @@ if [ "$MODE" = "--keys" ] || [ -z "$OLD_VOICE" ]; then
 fi
 A_KEY="${ANTHROPIC_API_KEY_NEW:-$OLD_ANTHROPIC}"; E_KEY="${ELEVENLABS_API_KEY_NEW:-$OLD_ELEVEN}"; V_ID="${VOICE_ID_NEW:-$OLD_VOICE}"
 [ -n "$A_KEY" ] && [ -n "$E_KEY" ] || die "Both keys are needed. Run this script again when you have them."
-[[ "$A_KEY$E_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || die "A key has unexpected characters (paste it again, without spaces)."
+for _k in A_KEY E_KEY; do
+	[[ "${!_k}" =~ ^[A-Za-z0-9_-]+$ ]] || die "The $([ "$_k" = A_KEY ] && echo Anthropic || echo ElevenLabs) key has unexpected characters (paste it again, or copy only the key itself)."
+done
 [[ -z "$V_ID" || "$V_ID" =~ ^[A-Za-z0-9]{10,40}$ ]] || die "That Voice ID doesn't look right (it's about 20 letters and numbers)."
 
 # Check each key (headers go through a private temp file, so keys never show up in the process list).
