@@ -337,10 +337,15 @@ def login(client_id: str, pasted_url: str | None = None, verifier: str | None = 
 
 
 if __name__ == "__main__":
-    import getpass
     import sys
     if sys.argv[1:2] == ["login"]:
-        cid = getpass.getpass("Spotify app Client ID (hidden): ").strip() if not os.environ.get("SPOTIFY_CLIENT_ID") \
-            else os.environ["SPOTIFY_CLIENT_ID"]
-        sys.exit(0 if re.fullmatch(r"[0-9a-f]{32}", cid) and login(cid) else 1)
+        # The Client ID is not a secret (this sign-in uses PKCE, no client secret), so it is shown while pasting:
+        # a hidden prompt made a bad paste impossible to spot.
+        cid = os.environ.get("SPOTIFY_CLIENT_ID") or input("Paste the Client ID from your Spotify app's Settings: ")
+        cid = cid.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{32}", cid):
+            print("That isn't a Client ID: it should be 32 letters and numbers (0-9, a-f). Copy the Client ID, "
+                  "not the Client secret, and run this again.")
+            sys.exit(1)
+        sys.exit(0 if login(cid) else 1)
     print("usage: python -m mirror_voice.spotify login")
