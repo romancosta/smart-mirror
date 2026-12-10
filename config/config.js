@@ -314,10 +314,11 @@ const config = {
 				micGain: 75, // % of the USB mic volume, set at every start (0 = leave it alone); raise if it barely hears you
 				wakeThreshold: 0.5, // raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
 				followUpSeconds: 6, // after an answer, listen this long for a follow-up without the wake word (0 = off)
-				model: "claude-opus-5-5",
+				model: "claude-sonnet-5-5", // Sonnet: about half the price of Opus 5.5 per word
 				effort: "low", // low = quickest answers
 				webSearch: true, // lets it look up news, scores, hours… (about 1¢ per search)
 				commands: true, // lets it change the mirror like the phone remote does ("dim the screen a bit", "show the Heat")
+				localCommands: true, // simple commands, the time and the date are handled on the Pi with no Claude (false = always ask Claude)
 				voiceId: "onwK4e9ZLuTAKqWW03F9", // ElevenLabs voice: Daniel, a built-in "Default" voice (free plan OK; Voice Library voices need a paid plan). null = the one saved by setup-voice.sh
 				ttsModel: "eleven_flash_v2_5",
 				bottom: 60 // px from the bottom of the screen

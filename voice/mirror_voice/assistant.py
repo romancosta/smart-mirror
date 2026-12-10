@@ -3,19 +3,24 @@
 Plain USB mic, no echo cancelling: so the mic is ignored whenever anything plays on the speakers (this voice, a game
 sound, ...) and for a moment after, and the wake-word detector is reset before it listens again.
 """
+import json
+import os
 import queue
 import re
 import threading
 import time
+from datetime import datetime
 
 import numpy as np
 
 from . import protocol
 from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mic, set_mic_gain
+from .local import LocalRouter
 from .speech import TTS_RATE, ElevenLabs, SpeechError
 
 FRAME_S = FRAME / RATE
 DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
+USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-usage.jsonl")  # data/ is not in git
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
@@ -46,7 +51,7 @@ class SetupError(RuntimeError):
 
 class Assistant:
     def __init__(self, cfg: dict, keys: dict, *, mic=None, wake=None, vad=None, speech=None, brain=None, speaker=None,
-                 tools=None, run_tool=None):
+                 tools=None, run_tool=None, router=None):
         self.cfg = {**DEFAULTS, **cfg}
         if not brain and not keys.get("ANTHROPIC_API_KEY"):
             raise SetupError("no Anthropic key: run ~/smart-mirror/scripts/setup-voice.sh")
@@ -82,6 +87,9 @@ class Assistant:
             brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool,
                           status=self._mirror_status if tools else None)
         self.brain = brain
+        if router is None and self.cfg.get("localCommands", True) and tools:
+            router = LocalRouter(tools, run_tool, status=self._mirror_status, timezone=self.cfg.get("timezone"))
+        self.router = router
         self.frames: queue.Queue = queue.Queue(maxsize=int(20 / FRAME_S))
 
     # ---- microphone -------------------------------------------------------------------------------------------
@@ -180,12 +188,49 @@ class Assistant:
             if DISMISS.match(heard):
                 self._chime(rising=False)
                 return
-            said = self.answer(heard)
+            said = self.local_answer(heard)
+            if said is None:
+                said = self.answer(heard)
             protocol.log(f"said: {said}")
+            self._log_usage(heard)
             if not self.cfg["followUpSeconds"]:
                 return
             self.drain()  # whatever the mic caught while the speakers were talking
             first = False
+
+    def local_answer(self, heard: str):
+        """Commands, the time and the date are answered here: no Claude, and a saved phrase when it was said before."""
+        if not self.router:
+            return None
+        said = self.router.handle(heard)
+        if said is None:
+            return None
+        protocol.log(f"handled locally: {heard!r}")
+        protocol.emit("reply", text=said)
+        protocol.state("speaking")
+        try:
+            for pcm in self.speech.speak(said, cache=True):
+                self.speaker.open(TTS_RATE)
+                self.speaker.write(pcm)
+        finally:
+            self.speaker.finish()
+        return said
+
+    def _log_usage(self, heard: str):
+        """One line per question: what Claude and ElevenLabs were asked to do (also appended to data/voice-usage.jsonl)."""
+        try:
+            c, v = self.brain.take_usage(), self.speech.take_usage()
+        except (AttributeError, TypeError):  # a stand-in without counters
+            return
+        protocol.log(f"usage: claude {c['calls']} calls, in {c['input']} (+{c['cached']} cached, {c['written']} cache-written), "
+                     f"out {c['output']}, web searches {c['searches']} | voice {v['chars']} chars"
+                     f"{' (+%d saved phrases, free)' % v['cached_phrases'] if v.get('cached_phrases') else ''}"
+                     f" | speech-to-text {v['stt_seconds']} s{' | handled locally' if not c['calls'] else ''}")
+        try:
+            with open(USAGE_LOG, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "claude": c, "elevenlabs": v}) + "\n")
+        except OSError:
+            pass
 
     def answer(self, heard: str) -> str:
         """Claude writes, the voice speaks each sentence as soon as it's complete."""
@@ -198,7 +243,7 @@ class Assistant:
                 if failed:
                     continue
                 try:
-                    for pcm in self.speech.speak(s, prev):
+                    for pcm in self.speech.speak(s, prev, cache=(not prev and len(s) <= 70)):
                         if not talking:  # one playback for the whole reply: no gaps or clicks between sentences
                             self.speaker.open(TTS_RATE)
                             protocol.state("speaking")

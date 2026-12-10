@@ -33,7 +33,7 @@ class FakeSpeech:
     def __init__(self, heard="what's the weather", fail_voice=False):
         self.heard, self.fail_voice, self.spoken = heard, fail_voice, []
     def transcribe(self, pcm): return self.heard
-    def speak(self, text, previous_text=""):
+    def speak(self, text, previous_text="", cache=False):
         if self.fail_voice:
             raise SpeechError("voice: quota")
         self.spoken.append(text)
@@ -72,7 +72,26 @@ def events(fn):
     return [json.loads(line) for line in out.getvalue().splitlines()]
 
 
+class FakeRouter:
+    def __init__(self, reply): self.reply, self.heard = reply, []
+    def handle(self, heard): self.heard.append(heard); return self.reply
+
+
 class AssistantTest(unittest.TestCase):
+    def test_local_answer_skips_claude(self):
+        a = make()
+        a.router = FakeRouter("Screen off.")
+        events(a.converse)
+        self.assertEqual(a.brain.asked, [])
+        self.assertEqual(a.speech.spoken, ["Screen off."])
+        self.assertEqual(a.speaker.opened, 1)
+
+    def test_unmatched_goes_to_claude(self):
+        a = make()
+        a.router = FakeRouter(None)
+        events(a.converse)
+        self.assertEqual(a.brain.asked, ["what's the weather"])
+
     def test_full_turn(self):
         a = make()
         ev = events(a.converse)
