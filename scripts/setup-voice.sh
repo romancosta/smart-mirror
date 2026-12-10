@@ -152,5 +152,5 @@ set_key ANTHROPIC_API_KEY "$A_KEY"
 set_key ELEVENLABS_API_KEY "$E_KEY"
 set_key ELEVENLABS_VOICE_ID "$V_ID"
 log "Keys saved to $KEYS_FILE (only you can read it)"
-if [ -f "$REPO_DIR/data/wake-word.ppn" ] && [ -n "$(get_key PICOVOICE_ACCESS_KEY)" ]; then WAKE="your wake phrase"; else WAKE="\"Hey Jarvis\" (your own phrase: $0 --wake-word)"; fi
+if [ -f "$REPO_DIR/data/wake-word.ppn" ] && [ -n "$(get_key PICOVOICE_ACCESS_KEY)" ]; then WAKE="your wake phrase"; else WAKE="\"Hey Mirror\""; fi
 restart_mirror "Say $WAKE and ask something."

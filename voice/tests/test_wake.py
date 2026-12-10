@@ -33,10 +33,13 @@ class WakeTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile(suffix=".ppn") as f:
             with mock.patch.object(wake, "Porcupine", lambda key, path, s: ("porcupine", key, path, s)), \
                     mock.patch.object(wake, "OpenWakeWord", lambda name: ("oww", name)):
-                self.assertEqual(wake.choose({}, {}, f.name), ("oww", "hey_jarvis"))  # no key yet
-                self.assertEqual(wake.choose({}, {"PICOVOICE_ACCESS_KEY": "k"}, f.name), ("porcupine", "k", f.name, 0.5))
+                self.assertEqual(wake.choose({}, {}, f.name, "/nope.onnx"), ("oww", "hey_jarvis"))  # no key yet
+                self.assertEqual(wake.choose({}, {"PICOVOICE_ACCESS_KEY": "k"}, f.name, f.name), ("porcupine", "k", f.name, 0.5))
                 self.assertEqual(wake.choose({"wakeWord": "alexa"}, {"PICOVOICE_ACCESS_KEY": "k"}, f.name), ("oww", "alexa"))
-                self.assertEqual(wake.choose({}, {"PICOVOICE_ACCESS_KEY": "k"}, "/nope.ppn"), ("oww", "hey_jarvis"))
+                self.assertEqual(wake.choose({}, {"PICOVOICE_ACCESS_KEY": "k"}, "/nope.ppn", "/nope.onnx"), ("oww", "hey_jarvis"))
+                self.assertEqual(wake.choose({}, {}, "/nope.ppn", f.name), ("oww", f.name))  # bundled Hey Mirror
+                self.assertEqual(wake.choose({"wakeWord": "hey_mirror"}, {}, f.name, f.name), ("oww", f.name))
+                self.assertEqual(wake.choose({"wakeWord": "alexa"}, {}, f.name, f.name), ("oww", "alexa"))
                 with self.assertRaises(RuntimeError):
                     wake.choose({"wakeWord": "custom"}, {}, f.name)
 
