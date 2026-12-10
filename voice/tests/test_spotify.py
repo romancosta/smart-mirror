@@ -119,13 +119,20 @@ class ClientTest(unittest.TestCase):
         self.assertIn("pick Mirror", msg)
 
     def test_duck_and_restore(self):
-        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204),
-                                Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204)])
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204)])
         sp.playing, sp.volume = True, 70
         sp.duck()
         self.assertEqual(http.sent[1][2]["volume_percent"], 20)
         sp.unduck()
-        self.assertEqual(http.sent[3][2]["volume_percent"], 70)
+        self.assertEqual(http.sent[2][2]["volume_percent"], 70)
+
+    def test_unduck_before_duck_leaves_volume_alone(self):
+        sp, http = self.client([])
+        sp.playing, sp.volume = True, 70
+        sp.unduck()  # a chat that ended before the slow duck call ran
+        sp._want_duck = False  # what unduck() sets; a late duck() thread must then do nothing
+        self.assertEqual(http.sent, [])
+        self.assertIsNone(sp._ducked_from)
 
 
 class MicWithMusicTest(unittest.TestCase):

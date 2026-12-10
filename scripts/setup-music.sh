@@ -49,6 +49,7 @@ CONF
 	sudo systemctl enable raspotify > /dev/null 2>&1 || true
 	sudo systemctl restart raspotify
 	sleep 3
+	sudo journalctl -u raspotify -n 40 --no-pager 2> /dev/null | grep -qi "permission denied" && warn "The Spotify speaker can't save its sign-in (permission denied). Tell Claude; the speaker may disappear from Spotify after a reboot."
 	systemctl is-active --quiet raspotify || warn "The Spotify speaker didn't start. Look at: sudo journalctl -u raspotify -n 30"
 fi
 

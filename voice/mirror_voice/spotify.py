@@ -84,6 +84,8 @@ class Spotify:
         self.title = ""
         self.volume: int | None = None
         self._ducked_from: int | None = None
+        self._want_duck = False
+        self._duck_lock = threading.Lock()
         self.device_id: str | None = None
 
     # ---- sign-in ----------------------------------------------------------------------------------------------
@@ -145,6 +147,8 @@ class Spotify:
             self.log(f"spotify {method} {path}: {r.status_code} {reason}")
             if reason == "PREMIUM_REQUIRED" or (r.status_code == 403 and "premium" in r.text.lower()):
                 raise SpotifyError("Spotify Premium is needed for that.")
+            if r.status_code == 404:
+                self.device_id = None
             if r.status_code == 404 and reason == "NO_ACTIVE_DEVICE":
                 raise SpotifyError("The mirror's speaker isn't ready in Spotify. Open the Spotify app and pick Mirror once.")
             if r.status_code == 429:
@@ -185,6 +189,8 @@ class Spotify:
 
     # ---- commands (each returns a sentence to say) ---------------------------------------------------------------
     def _device(self) -> str:
+        if self.device_id:  # cached: one fewer round trip per command; forgotten if Spotify stops knowing it
+            return self.device_id
         devices = self._call("GET", "/me/player/devices").get("devices") or []
         for d in devices:
             if d.get("name") == self.device_name:
@@ -207,7 +213,12 @@ class Spotify:
         return f"Playing {name}."
 
     def pause(self) -> str:
-        self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
+        try:
+            self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
+        except SpotifyError:
+            if not self.playing:
+                return "Nothing is playing."
+            raise
         self.playing = False
         return "Paused."
 
@@ -238,27 +249,34 @@ class Spotify:
 
     # ---- quieter while the assistant listens ------------------------------------------------------------------------
     def duck(self):
-        """Wake word heard: turn the music down so the microphone can hear you."""
-        if not self.playing or self._ducked_from is not None or not self.ready:
+        """Wake word heard: turn the music down so the microphone can hear you. Safe to call from a thread: if
+        unduck() ran first (a very short chat), this does nothing."""
+        self._want_duck = True
+        if not self.playing or not self.ready:
             return
-        try:
-            cur = self.volume if self.volume is not None else 50
-            if cur <= self.duck_to:
+        with self._duck_lock:
+            if not self._want_duck or self._ducked_from is not None:
                 return
-            self._call("PUT", "/me/player/volume", params={"volume_percent": self.duck_to, "device_id": self._device()})
-            self._ducked_from = cur
-        except SpotifyError:
-            pass
+            try:
+                cur = self.volume if self.volume is not None else 50
+                if cur <= self.duck_to:
+                    return
+                self._call("PUT", "/me/player/volume", params={"volume_percent": self.duck_to, "device_id": self._device()})
+                self._ducked_from = cur
+            except SpotifyError:
+                pass
 
     def unduck(self):
-        if self._ducked_from is None:
-            return
-        back, self._ducked_from = self._ducked_from, None
-        try:
-            self._call("PUT", "/me/player/volume", params={"volume_percent": back, "device_id": self._device()})
-            self.volume = back
-        except SpotifyError:
-            pass
+        self._want_duck = False
+        with self._duck_lock:
+            if self._ducked_from is None:
+                return
+            back, self._ducked_from = self._ducked_from, None
+            try:
+                self._call("PUT", "/me/player/volume", params={"volume_percent": back, "device_id": self._device()})
+                self.volume = back
+            except SpotifyError:
+                pass
 
     # ---- tools for Claude (anything beyond the simple spoken commands) ---------------------------------------
     TOOLS = [
