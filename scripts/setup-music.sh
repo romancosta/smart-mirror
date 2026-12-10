@@ -23,9 +23,9 @@ restart_mirror () {
 }
 
 if [ "$MODE" != "--login" ]; then
-	log "Letting several sounds play at once (music plus the voice)"
 	sudo true
-	SUDO=sudo write_asound_conf /etc/asound.conf
+	# One program at a time uses the jack (sharing it hangs on this Pi): the voice assistant pauses the music while it talks.
+	grep -q mirror_dmix /etc/asound.conf 2> /dev/null && SUDO=sudo write_asound_conf /etc/asound.conf
 
 	if ! dpkg -s raspotify > /dev/null 2>&1; then
 		log "Installing raspotify (the Spotify speaker program)"

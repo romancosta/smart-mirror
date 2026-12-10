@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from mirror_voice.local import LocalRouter
 from mirror_voice.spotify import Spotify, SpotifyError, norm, pick
@@ -109,8 +110,7 @@ class ClientTest(unittest.TestCase):
         sp, http = self.client([Resp(200, {"artists": SEARCH["artists"]}),
                                 Resp(200, {"devices": [{"name": "Mirror", "id": "dev1"}]}), Resp(204)])
         self.assertEqual(sp.play("radiohead"), "Playing Radiohead.")
-        self.assertEqual(http.sent[-1], ("PUT", "/me/player/play", {"device_id": "dev1"}, {"context_uri": "spotify:artist:r"}))
-        self.assertTrue(sp.playing)
+        self.assertIsNotNone(sp._after)
 
     def test_no_device_is_explained(self):
         sp, _ = self.client([Resp(200, {"artists": SEARCH["artists"]}), Resp(200, {"devices": []})])
@@ -118,21 +118,38 @@ class ClientTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("pick Mirror", msg)
 
-    def test_duck_and_restore(self):
-        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204)])
-        sp.playing, sp.volume = True, 70
-        sp.duck()
-        self.assertEqual(http.sent[1][2]["volume_percent"], 20)
-        sp.unduck()
-        self.assertEqual(http.sent[2][2]["volume_percent"], 70)
+    def test_hush_then_resume_after_the_answer(self):
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204),
+                                Resp(204), Resp(204)])
+        sp.playing = True
+        sp.hush()
+        self.assertEqual(http.sent[1][:2], ("PUT", "/me/player/pause"))
+        self.assertFalse(sp.playing)
+        self.assertTrue(sp.active)
+        with mock.patch("time.sleep"):
+            sp.finish_turn()
+        self.assertEqual(http.sent[-1][:2], ("PUT", "/me/player/play"))
+        self.assertTrue(sp.playing)
+        self.assertFalse(sp.active is False)
 
-    def test_unduck_before_duck_leaves_volume_alone(self):
-        sp, http = self.client([])
-        sp.playing, sp.volume = True, 70
-        sp.unduck()  # a chat that ended before the slow duck call ran
-        sp._want_duck = False  # what unduck() sets; a late duck() thread must then do nothing
-        self.assertEqual(http.sent, [])
-        self.assertIsNone(sp._ducked_from)
+    def test_new_music_waits_for_the_answer(self):
+        sp, http = self.client([Resp(200, {"artists": SEARCH["artists"]}),
+                                Resp(200, {"devices": [{"name": "Mirror", "id": "dev1"}]}), Resp(204), Resp(204)])
+        sp._hushed = True  # music was paused for this chat
+        self.assertEqual(sp.play("radiohead"), "Playing Radiohead.")
+        self.assertNotIn("/me/player/play", [x[1] for x in http.sent])  # nothing started while the mirror is still talking
+        with mock.patch("time.sleep"):
+            sp.finish_turn()
+        self.assertEqual([x[:2] for x in http.sent[-2:]], [("PUT", "/me/player"), ("PUT", "/me/player/play")])
+        self.assertEqual(http.sent[-1][3], {"context_uri": "spotify:artist:r"})
+
+    def test_pause_cancels_resume(self):
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204)])
+        sp.playing = True
+        sp.hush()
+        sp.pause()
+        sp.finish_turn()
+        self.assertEqual(len(http.sent), 3)  # devices, pause (hush), pause (command): nothing resumed
 
 
 class MicWithMusicTest(unittest.TestCase):

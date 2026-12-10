@@ -318,7 +318,6 @@ const config = {
 				effort: "low", // low = quickest answers
 				webSearch: true, // lets it look up news, scores, hours… (about 1¢ per search)
 				music: true, // Spotify on the mirror's speaker ("Hey Mirror, play Radiohead"); needs scripts/setup-music.sh and Spotify Premium, ignored until then
-				musicDuckPercent: 20, // music volume while you talk to the mirror
 				musicWakeThreshold: 0.65, // wake-word bar while music plays (the mic hears it too): lower if it misses you, raise if it wakes by itself
 				commands: true, // lets it change the mirror like the phone remote does ("dim the screen a bit", "show the Heat")
 				localCommands: true, // simple commands, the time and the date are handled on the Pi with no Claude (false = always ask Claude)

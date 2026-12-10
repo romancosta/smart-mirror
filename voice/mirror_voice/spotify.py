@@ -76,16 +76,16 @@ class Spotify:
         self.log, self.token_file = log, token_file
         self.http = session or requests.Session()
         self.device_name = cfg.get("deviceName", "Mirror")
-        self.duck_to = int(cfg.get("duckPercent", 20))
         self.lock = threading.Lock()
         self.auth = self._load()
         self.token, self.token_until = None, 0.0
         self.playing = False  # last known: refreshed every few seconds by watch()
         self.title = ""
         self.volume: int | None = None
-        self._ducked_from: int | None = None
-        self._want_duck = False
-        self._duck_lock = threading.Lock()
+        # The jack can serve one program at a time: while the mirror talks, the music is paused (raspotify then lets go
+        # of the speaker), and whatever should start playing starts only after the spoken answer (finish_turn).
+        self._hushed = False  # we paused the music for this chat: resume it afterwards
+        self._after = None  # what to start once the answer has been spoken
         self.device_id: str | None = None
 
     # ---- sign-in ----------------------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ class Spotify:
         dev = s.get("device") or {}
         self.playing = bool(s.get("is_playing")) and dev.get("name") == self.device_name
         self.title = f"{item['name']} by {item['artists'][0]['name']}" if item.get("artists") else item.get("name", "")
-        if dev.get("name") == self.device_name and dev.get("volume_percent") is not None and self._ducked_from is None:
+        if dev.get("name") == self.device_name and dev.get("volume_percent") is not None:
             self.volume = dev["volume_percent"]
 
     def watch(self, every: float = 5.0):
@@ -208,11 +208,22 @@ class Spotify:
         if not got:
             return f"I couldn't find {query}{' by ' + artist if artist else ''} on Spotify."
         _, name, body = got
-        self._call("PUT", "/me/player/play", params={"device_id": self._device()}, body=body)
-        self.playing, self.title = True, name
+        self._device()  # fail now (and say why) if the Mirror speaker isn't visible in Spotify
+        self._hushed = False
+        self._after = lambda: self._start(body)
+        self.title = name
         return f"Playing {name}."
 
+    def _start(self, body: dict | None = None):
+        """Make the Mirror speaker the active Spotify player (taking over from the phone), then play."""
+        dev = self._device()
+        self._call("PUT", "/me/player", body={"device_ids": [dev], "play": False})
+        time.sleep(0.4)
+        self._call("PUT", "/me/player/play", params={"device_id": dev}, body=body)
+        self.playing = True
+
     def pause(self) -> str:
+        self._hushed, self._after = False, None
         try:
             self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
         except SpotifyError:
@@ -223,19 +234,25 @@ class Spotify:
         return "Paused."
 
     def resume(self) -> str:
-        self._call("PUT", "/me/player/play", params={"device_id": self._device()})
-        self.playing = True
+        self._device()
+        self._hushed = False
+        self._after = lambda: self._start(None)
         return "Playing."
 
     def skip(self, back: bool = False) -> str:
+        self._device()
+        self._hushed = False
+        self._after = lambda: self._skip(back)
+        return "Going back." if back else "Skipping."
+
+    def _skip(self, back: bool):
         self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": self._device()})
         self.playing = True
-        return "Going back." if back else "Skipping."
 
     def set_volume(self, percent: int) -> str:
         percent = max(0, min(100, int(percent)))
         self._call("PUT", "/me/player/volume", params={"volume_percent": percent, "device_id": self._device()})
-        self.volume, self._ducked_from = percent, None
+        self.volume = percent
         return f"Music volume {percent} percent."
 
     def change_volume(self, delta: int) -> str:
@@ -243,40 +260,40 @@ class Spotify:
             self.refresh()
         return self.set_volume((self.volume if self.volume is not None else 50) + delta)
 
+    @property
+    def active(self) -> bool:
+        """Music is playing, or was paused only while we talk (it carries on afterwards), or is about to start."""
+        return self.playing or self._hushed or self._after is not None
+
     def now_playing(self) -> str:
         self.refresh()
-        return f"This is {self.title}." if self.playing and self.title else "Nothing is playing."
+        return f"This is {self.title}." if (self.playing or self._hushed) and self.title else "Nothing is playing."
 
     # ---- quieter while the assistant listens ------------------------------------------------------------------------
-    def duck(self):
-        """Wake word heard: turn the music down so the microphone can hear you. Safe to call from a thread: if
-        unduck() ran first (a very short chat), this does nothing."""
-        self._want_duck = True
+    def hush(self):
+        """Wake word heard: pause the music so the microphone and the mirror's voice have the speaker to themselves."""
         if not self.playing or not self.ready:
             return
-        with self._duck_lock:
-            if not self._want_duck or self._ducked_from is not None:
-                return
-            try:
-                cur = self.volume if self.volume is not None else 50
-                if cur <= self.duck_to:
-                    return
-                self._call("PUT", "/me/player/volume", params={"volume_percent": self.duck_to, "device_id": self._device()})
-                self._ducked_from = cur
-            except SpotifyError:
-                pass
+        try:
+            self._call("PUT", "/me/player/pause", params={"device_id": self._device()})
+            self._hushed, self.playing = True, False
+        except SpotifyError:
+            pass
 
-    def unduck(self):
-        self._want_duck = False
-        with self._duck_lock:
-            if self._ducked_from is None:
-                return
-            back, self._ducked_from = self._ducked_from, None
-            try:
-                self._call("PUT", "/me/player/volume", params={"volume_percent": back, "device_id": self._device()})
-                self.volume = back
-            except SpotifyError:
-                pass
+    def finish_turn(self):
+        """The chat is over and the answer has been spoken: start what was asked for, or carry on where the music was."""
+        after, self._after = self._after, None
+        if after is None and self._hushed:
+            after = lambda: self._start(None)
+        self._hushed = False
+        if after is None:
+            return
+        try:
+            after()
+        except SpotifyError as e:
+            self.log(f"spotify: couldn't start the music ({e})")
+        except Exception as e:  # noqa: BLE001
+            self.log(f"spotify: couldn't start the music ({type(e).__name__}: {e})")
 
     # ---- tools for Claude (anything beyond the simple spoken commands) ---------------------------------------
     TOOLS = [
