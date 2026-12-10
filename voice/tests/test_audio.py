@@ -18,6 +18,12 @@ class AudioTest(unittest.TestCase):
     def test_no_usb_mic(self):
         self.assertIsNone(find_usb_mic(CARDS.split(" 2 [")[0]))
 
+    def test_mic_control(self):
+        from mirror_voice.audio import mic_control
+        self.assertEqual(mic_control("Simple mixer control 'Mic',0\nSimple mixer control 'Auto Gain Control',0"), "Mic")
+        self.assertEqual(mic_control("Simple mixer control 'Headphone',0\nSimple mixer control 'Capture',0"), "Capture")
+        self.assertIsNone(mic_control("Simple mixer control 'Headphone',0"))
+
     def test_chime_is_short_pcm(self):
         pcm = chime(24000)
         self.assertEqual(len(pcm) % 2, 0)

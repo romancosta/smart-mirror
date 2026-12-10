@@ -33,6 +33,33 @@ def resolve_mic(setting: str) -> str:
     return found
 
 
+def mic_control(scontrols_text: str) -> str | None:
+    """The microphone volume control's name from `amixer scontrols` output (e.g. "Mic"), or None."""
+    names = re.findall(r"Simple mixer control '([^']+)'", scontrols_text)
+    for want in ("mic", "capture"):
+        for n in names:
+            if want in n.lower():
+                return n
+    return None
+
+
+def set_mic_gain(device: str, percent: int) -> str:
+    """Set the USB mic's capture volume (it can arrive at 0, which hears nothing). Returns a note for the log."""
+    m = re.search(r"CARD=([^,]+)", device)
+    card = m.group(1) if m else None
+    if not card or not 0 < percent <= 100:
+        return "mic volume left as is"
+    try:
+        out = subprocess.run(["amixer", "-c", card, "scontrols"], capture_output=True, text=True, timeout=5).stdout
+        ctl = mic_control(out)
+        if not ctl:
+            return "mic has no volume control"
+        subprocess.run(["amixer", "-c", card, "sset", ctl, f"{percent}%", "cap"], capture_output=True, timeout=5, check=True)
+        return f"mic volume set to {percent}%"
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"couldn't set mic volume ({e})"
+
+
 def playback_active(card: str) -> bool:
     """True while anything (this assistant, a game sound, ...) is playing on the speakers' sound card."""
     for path in glob.glob(f"/proc/asound/{card}/pcm*p/sub*/status"):

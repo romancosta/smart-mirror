@@ -11,7 +11,7 @@ import time
 import numpy as np
 
 from . import protocol
-from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mic
+from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mic, set_mic_gain
 from .speech import TTS_RATE, ElevenLabs, SpeechError
 
 FRAME_S = FRAME / RATE
@@ -20,6 +20,7 @@ DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?
 
 DEFAULTS = {
     "wakeWord": "auto",  # your custom phrase once set up (setup-voice.sh --wake-word), else "hey_jarvis"
+    "micGain": 75,  # % of the USB mic's volume, set at every start (0 = leave it alone); raise if it barely hears you
     "wakeThreshold": 0.5,  # built-in wake words, 0-1: higher = fewer false wake-ups, but say it more clearly
     "customSensitivity": 0.5,  # custom wake word, 0-1: higher = wakes more easily
     "mic": "auto",  # first USB microphone; or an ALSA name like "plughw:CARD=Device,DEV=0"
@@ -52,7 +53,11 @@ class Assistant:
         if not speech and not keys.get("ELEVENLABS_API_KEY"):
             raise SetupError("no ElevenLabs key: run ~/smart-mirror/scripts/setup-voice.sh")
         try:
-            self.mic = mic or Mic(resolve_mic(self.cfg["mic"]))
+            if mic is None:
+                device = resolve_mic(self.cfg["mic"])
+                protocol.log(set_mic_gain(device, self.cfg["micGain"]))
+                mic = Mic(device)
+            self.mic = mic
         except RuntimeError as e:
             raise SetupError(str(e)) from None
         self.speaker = speaker or Speaker(self.cfg["speaker"])
@@ -138,6 +143,8 @@ class Assistant:
         audio, started, quiet, t = [], False, 0.0, 0.0
         while True:
             frame = self.frames.get()
+            if self.muted():  # the chime or any other sound from the speakers: don't hear it
+                frame = np.zeros_like(frame)
             t += FRAME_S
             audio.append(frame)
             if self.vad.predict(frame, frame_size=640) >= self.cfg["voiceThreshold"]:

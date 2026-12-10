@@ -311,7 +311,8 @@ const config = {
 				timezone: SITE.timezone,
 				wakeWord: "auto", // "Hey Mirror" (bundled model); "hey_jarvis" or another built-in name to switch
 				customSensitivity: 0.5, // "Hey Mirror": raise (e.g. 0.65) if it misses you, lower if it wakes up on its own
-				wakeThreshold: 0.5, // "Hey Jarvis": raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
+				micGain: 75, // % of the USB mic volume, set at every start (0 = leave it alone); raise if it barely hears you
+				wakeThreshold: 0.5, // raise (e.g. 0.6) if it wakes up on its own; lower if it misses you
 				followUpSeconds: 6, // after an answer, listen this long for a follow-up without the wake word (0 = off)
 				model: "claude-opus-5-5",
 				effort: "low", // low = quickest answers
