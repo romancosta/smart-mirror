@@ -60,6 +60,13 @@ class BrainTest(unittest.TestCase):
         self.assertEqual(said, "Screen off.")
         self.assertEqual([m["role"] for m in b.history], ["user", "assistant", "user", "assistant"])
 
+    def test_two_part_request_goes_back_to_claude(self):
+        use = NS(type="tool_use", id="t1", name="screen", input={})
+        c = FakeClient([([], text_msg("tool_use", [use])), (["Done, both."], text_msg())])
+        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (True, "Screen off."), client=c)
+        b.reply("turn off the screen and show the Heat", lambda s: None)
+        self.assertEqual(len(c.calls), 2)
+
     def test_tool_ok_after_claude_spoke_adds_nothing(self):
         use = NS(type="tool_use", id="t1", name="screen", input={})
         c = FakeClient([(["Okay, turning the screen off."], text_msg("tool_use", [use]))])
