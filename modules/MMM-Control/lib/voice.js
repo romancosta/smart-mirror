@@ -39,7 +39,7 @@ function tools (c) {
 				{ team: { type: "string", enum: tables.map((x) => x.name) }, table: { type: "string", enum: [...new Set(tables.flatMap((x) => x.standings.map((s) => s.label)))] } }));
 		}
 	}
-	if (c.fantasy) t.push(tool("show_fantasy", "Expand the fantasy football matchup on the mirror for a minute, or close it.", { show: bool("true = expand, false = close") }));
+	if (c.fantasy) t.push(tool("show_fantasy", "Expand the fantasy basketball (NBA) matchup on the mirror for a minute, or close it. This is the only fantasy league on the mirror: there is no fantasy football. Use it for any request about \"fantasy\", \"my fantasy team\" or \"my matchup\".", { show: bool("true = expand, false = close") }));
 	if (c.volume) t.push(tool("set_volume", `Set the speaker volume, 0-100 percent. Relative requests: "a bit" = about 10 points from the current level.`, { percent: { type: "integer" } }));
 	if (c.soundEvents.length) t.push(tool("set_game_sounds", "Turn the game and fantasy sound cues on or off.", { on: bool("true = on") }));
 	if (c.eggEnabled) {
@@ -52,7 +52,7 @@ function tools (c) {
 /** One line of the mirror's current state, so "a bit brighter" has a starting point. */
 function status (c) {
 	const s = c.state();
-	const open = s.detail ? (s.detail.fantasy ? "fantasy matchup" : (c.team(s.detail.team) || {}).name) : "none";
+	const open = s.detail ? (s.detail.fantasy ? "fantasy basketball matchup" : (c.team(s.detail.team) || {}).name) : "none";
 	const parts = [
 		`brightness ${s.brightness}%`,
 		s.sounds.volume === null ? null : `volume ${s.sounds.volume}%`,
