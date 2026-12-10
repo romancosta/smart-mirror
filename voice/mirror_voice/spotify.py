@@ -240,11 +240,14 @@ class Spotify:
         return "Playing."
 
     def skip(self, back: bool = False) -> str:
+        self._device()
         self._hushed = False
-        dev = self._device()
-        self._after = lambda: (self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": dev}),
-                               setattr(self, "playing", True))
+        self._after = lambda: self._skip(back)
         return "Going back." if back else "Skipping."
+
+    def _skip(self, back: bool):
+        self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": self._device()})
+        self.playing = True
 
     def set_volume(self, percent: int) -> str:
         percent = max(0, min(100, int(percent)))
