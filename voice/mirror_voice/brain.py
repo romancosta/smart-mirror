@@ -1,11 +1,13 @@
 """The conversation with Claude: streamed, so the first sentence can be spoken while the rest is still being written."""
 import json
+import re
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import anthropic
 
+from .local import speakable
 from .text import SentenceSplitter
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -43,6 +45,7 @@ class Brain:
         self.names = {t["name"] for t in self.tools}
         self.status = status
         self.usage = self._blank_usage()
+        self.canned: set = set()  # lines the mirror itself wrote (command results): safe to save as audio and replay
         if cfg.get("webSearch", True):
             loc = {"type": "approximate", "timezone": cfg.get("timezone") or "UTC"}
             if cfg.get("location"):
@@ -117,10 +120,12 @@ class Brain:
             if msg.stop_reason == "tool_use" and uses and self.run_tool:  # (max_tokens / refusal: never run a cut-off call)
                 results = [self._tool_result(b) for b in uses]
                 messages.append({"role": "user", "content": results})
-                if self.cfg.get("localConfirm", True) and not any(r.get("is_error") for r in results):
+                multi = re.search(r"\b(and|then|also|after that)\b", heard.lower())  # maybe more steps to come
+                if self.cfg.get("localConfirm", True) and not multi and not any(r.get("is_error") for r in results):
                     # Everything worked: say what the mirror reported instead of paying for another model call
-                    line = " ".join(r["content"] for r in results) if not spoken else ""
+                    line = " ".join(speakable(r["content"]) for r in results) if not spoken else ""
                     if line:
+                        self.canned.add(line)
                         say([line])
                     messages.append({"role": "assistant", "content": [{"type": "text", "text": line or " ".join(spoken) or "Done."}]})
                     break

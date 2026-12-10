@@ -243,7 +243,7 @@ class Assistant:
                 if failed:
                     continue
                 try:
-                    for pcm in self.speech.speak(s, prev, cache=(not prev and len(s) <= 70)):
+                    for pcm in self.speech.speak(s, prev, cache=s in getattr(self.brain, "canned", ())):
                         if not talking:  # one playback for the whole reply: no gaps or clicks between sentences
                             self.speaker.open(TTS_RATE)
                             protocol.state("speaking")

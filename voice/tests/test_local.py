@@ -5,8 +5,8 @@ from mirror_voice.local import LocalRouter, normalize, words_to_number
 TOOLS = [{"name": n, "input_schema": {"type": "object", "properties": {}}} for n in
          ("set_screen_power", "set_brightness", "set_volume", "set_qr_code", "set_news", "show_fantasy", "play_animation")]
 TOOLS.append({"name": "show_team", "input_schema": {"type": "object", "properties": {
-    "team": {"type": "string", "enum": ["Miami Heat", "Miami Dolphins", "Miami Hurricanes"]}}}})
-STATUS = "brightness 60%; volume 40%; stocks NVDA; news on; expanded panel Miami Heat; remote QR hidden"
+    "team": {"type": "string", "enum": ["Heat", "Canes", "Dolphins"]}}}})
+STATUS = "brightness 60%; volume 40%; stocks NVDA; news on; expanded panel Heat; remote QR hidden"
 
 
 class FakeNow:
@@ -58,15 +58,22 @@ class LocalTest(unittest.TestCase):
         self.assertEqual(self.ask("play an animation")[1], [("play_animation", {"name": "random"})])
 
     def test_teams(self):
-        self.assertEqual(self.ask("show the Heat")[1], [("show_team", {"team": "Miami Heat", "show": True})])
-        self.assertEqual(self.ask("pull up the Miami Dolphins game")[1], [("show_team", {"team": "Miami Dolphins", "show": True})])
-        self.assertEqual(self.ask("show me the canes")[1], [("show_team", {"team": "Miami Hurricanes", "show": True})])
-        self.assertIsNone(self.ask("show Miami")[0])  # fits three teams: not ours to guess
+        self.assertEqual(self.ask("show the Heat")[1], [("show_team", {"team": "Heat", "show": True})])
+        self.assertEqual(self.ask("pull up the Miami Dolphins game")[1], [("show_team", {"team": "Dolphins", "show": True})])
+        self.assertEqual(self.ask("show me the canes")[1], [("show_team", {"team": "Canes", "show": True})])
+        self.assertEqual(self.ask("open the Miami Heat")[1], [("show_team", {"team": "Heat", "show": True})])
+        self.assertIsNone(self.ask("show Miami")[0])  # fits several teams: not ours to guess
         self.assertIsNone(self.ask("show me nvidia")[0])
 
     def test_close_what_is_open(self):
-        self.assertEqual(self.ask("close the panel")[1], [("show_team", {"team": "Miami Heat", "show": False})])
+        self.assertEqual(self.ask("close the panel")[1], [("show_team", {"team": "Heat", "show": False})])
         self.assertEqual(self.ask("close it", status="brightness 60%; expanded panel none")[0], "Nothing is open.")
+
+    def test_speakable_and_full_names(self):
+        from mirror_voice.local import speakable
+        self.assertEqual(speakable("Fantasy matchup on the mirror for 60 s."), "Fantasy matchup on the mirror for 60 seconds.")
+        self.assertEqual(speakable("QR code hidden (or you turn it back on)."), "QR code hidden.")
+        self.assertEqual(speakable("Volume 40%."), "Volume 40 percent.")
 
     def test_time_and_date(self):
         self.assertEqual(self.ask("What time is it?")[0], "It's 8:45 PM.")

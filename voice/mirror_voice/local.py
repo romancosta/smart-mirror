@@ -25,6 +25,11 @@ NUM = (r"(?P<n>\d+|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|elev
 SHOWING = ("show", "display", "pull up", "bring up", "put up", "open", "expand")
 
 
+# Team names in config.js are short ("Heat", "Canes"): the ways people also say them
+KNOWN_ALIASES = {"heat": {"miami heat"}, "dolphins": {"miami dolphins", "fins"},
+                 "canes": {"hurricanes", "miami hurricanes", "miami canes"}}
+
+
 def normalize(text: str) -> str:
     t = text.lower().replace("’", "'")
     t = re.sub(r"(?<=\w)-(?=\w)", "", t)  # wi-fi -> wifi
@@ -52,6 +57,14 @@ def words_to_number(s: str) -> int | None:
             n += ONES[parts[1]]
         return n
     return None
+
+
+def speakable(text: str) -> str:
+    """Controller messages are written for a screen: make them read well aloud."""
+    t = re.sub(r"\s*\([^)]*\)", "", text)
+    t = re.sub(r"(\d+) s\b", r"\1 seconds", t)
+    t = re.sub(r"(\d+)\s*%", r"\1 percent", t)
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def step(q: str | None) -> int:
@@ -159,7 +172,7 @@ class LocalRouter:
     # ---- helpers --------------------------------------------------------------------------------------------
     def _set(self, name: str, args: dict) -> str:
         ok, text = self.run_tool(name, args)
-        return text if isinstance(text, str) and text else ("Done." if ok else "That didn't work.")
+        return speakable(text) if isinstance(text, str) and text else ("Done." if ok else "That didn't work.")
 
     def _status(self) -> str:
         if not self.status:
@@ -217,8 +230,7 @@ class LocalRouter:
             low = normalize(name)
             words = low.split()
             aliases = {low, *(" ".join(words[i:]) for i in range(1, len(words)))}
-            if "hurricanes" in low:
-                aliases.add("canes")
+            aliases |= KNOWN_ALIASES.get(low, set())
             for a in aliases:
                 out.setdefault(a, set()).add(name)
         return out
