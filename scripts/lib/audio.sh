@@ -31,9 +31,21 @@ write_asound_conf () {
 	${SUDO:-} tee "$file" > /dev/null <<CONF
 # Written by smart-mirror install.sh: the mirror's speakers are on the Pi's 3.5 mm jack.
 # The card is chosen by NAME ("$AUDIO_CARD"), not number: numbers change when HDMI audio appears or disappears.
+# dmix lets several programs play at once (the voice, game sounds, and Spotify's music) on the one jack.
 pcm.!default {
 	type plug
-	slave.pcm "hw:CARD=$AUDIO_CARD,DEV=0"
+	slave.pcm "mirror_dmix"
+}
+pcm.mirror_dmix {
+	type dmix
+	ipc_key 5978
+	ipc_perm 0666
+	slave {
+		pcm "hw:CARD=$AUDIO_CARD,DEV=0"
+		rate 48000
+		period_size 1024
+		buffer_size 8192
+	}
 }
 ctl.!default {
 	type hw

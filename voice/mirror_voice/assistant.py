@@ -42,6 +42,10 @@ DEFAULTS = {
     "ttsModel": "eleven_flash_v2_5",
     "sttModel": "scribe_v3",
     "language": "en",
+    "music": True,  # Spotify on the mirror's speaker (needs scripts/setup-music.sh); not set up = ignored
+    "musicDeviceName": "Mirror",  # the speaker's name in Spotify
+    "musicDuckPercent": 20,  # music volume while you talk to the mirror
+    "musicWakeThreshold": 0.65,  # wake-word sensitivity while music plays (the mic hears the music too): higher = fewer false wake-ups
 }
 
 
@@ -51,7 +55,7 @@ class SetupError(RuntimeError):
 
 class Assistant:
     def __init__(self, cfg: dict, keys: dict, *, mic=None, wake=None, vad=None, speech=None, brain=None, speaker=None,
-                 tools=None, run_tool=None, router=None):
+                 tools=None, run_tool=None, router=None, music=None):
         self.cfg = {**DEFAULTS, **cfg}
         if not brain and not keys.get("ANTHROPIC_API_KEY"):
             raise SetupError("no Anthropic key: run ~/smart-mirror/scripts/setup-voice.sh")
@@ -66,6 +70,13 @@ class Assistant:
         except RuntimeError as e:
             raise SetupError(str(e)) from None
         self.speaker = speaker or Speaker(self.cfg["speaker"])
+        self.music = music
+        if self.music is None and self.cfg.get("music"):
+            from .spotify import Spotify
+            sp = Spotify({"deviceName": self.cfg["musicDeviceName"], "duckPercent": self.cfg["musicDuckPercent"]}, protocol.log)
+            if sp.ready:
+                self.music = sp
+                sp.watch()
         if wake is None:
             from .wake import choose  # heavy imports: only on the Pi
             try:
@@ -84,11 +95,18 @@ class Assistant:
             tools = tools if tools is not None else self.cfg.get("mirrorTools") or []
             if tools and run_tool is None:
                 run_tool = self._mirror_command
-            brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool,
-                          status=self._mirror_status if tools else None)
+            status = self._mirror_status if tools else None
+            if self.music:  # play_music / control_music for the requests the local rules don't understand
+                from .spotify import Spotify
+                mirror_run, mirror_names = run_tool, {t["name"] for t in tools}
+                run_tool = lambda n, a: mirror_run(n, a) if n in mirror_names else self.music.run_tool(n, a)
+                tools = [*tools, *Spotify.TOOLS]
+                mirror_status = status
+                status = lambda: "; ".join(x for x in ((mirror_status() if mirror_status else ""), self.music.status_line()) if x)
+            brain = Brain(self.cfg, keys["ANTHROPIC_API_KEY"], protocol.log, tools=tools, run_tool=run_tool, status=status)
         self.brain = brain
         if router is None and self.cfg.get("localCommands", True) and tools:
-            router = LocalRouter(tools, run_tool, status=self._mirror_status, timezone=self.cfg.get("timezone"))
+            router = LocalRouter(tools, run_tool, status=self._mirror_status, timezone=self.cfg.get("timezone"), music=self.music)
         self.router = router
         self.frames: queue.Queue = queue.Queue(maxsize=int(20 / FRAME_S))
 
@@ -104,7 +122,10 @@ class Assistant:
             self.frames.put(frame)
 
     def muted(self) -> bool:
-        if self.speaker.busy or playback_active(self.cfg["speakerCard"]):
+        # Spotify playing is not a reason to go deaf (that would make "Hey Mirror, pause" impossible): only the
+        # mirror's own voice and its other sounds are ignored. The music itself is turned down while you talk.
+        music_on = bool(self.music and self.music.playing)
+        if self.speaker.busy or (not music_on and playback_active(self.cfg["speakerCard"])):
             return True
         return time.monotonic() - self.speaker.stopped_at < self.cfg["echoTailMs"] / 1000
 
@@ -120,6 +141,8 @@ class Assistant:
         while True:
             protocol.state("idle")
             self.wait_for_wake()
+            if self.music:
+                threading.Thread(target=self.music.duck, daemon=True).start()
             try:
                 self.converse()
             except Exception as e:  # one bad turn must never take the assistant down
@@ -128,6 +151,8 @@ class Assistant:
                 self._sorry()
                 time.sleep(2)
             self.speaker.finish()
+            if self.music:
+                self.music.unduck()
 
     def wait_for_wake(self):
         dirty = True
@@ -140,7 +165,9 @@ class Assistant:
                 self.wake.reset()
                 dirty = False
             score = self.wake.predict(frame)
-            if score >= self.cfg["wakeThreshold"]:
+            bar = max(self.cfg["wakeThreshold"], self.cfg["musicWakeThreshold"]) if self.music and self.music.playing \
+                else self.cfg["wakeThreshold"]
+            if score >= bar:
                 protocol.log(f"wake word ({score:.2f})")
                 self.wake.reset()
                 return
@@ -185,7 +212,9 @@ class Assistant:
                 return
             protocol.emit("heard", text=heard)
             protocol.log(f"heard: {heard}")
-            if DISMISS.match(heard):
+            if self.music and self.music.playing and re.fullmatch(r"\W*(?:stop|pause)\W*", heard, re.I):
+                heard = "pause"  # "stop" while music plays means the music
+            elif DISMISS.match(heard):
                 self._chime(rising=False)
                 return
             said = self.local_answer(heard)
@@ -193,7 +222,7 @@ class Assistant:
                 said = self.answer(heard)
             protocol.log(f"said: {said}")
             self._log_usage(heard)
-            if not self.cfg["followUpSeconds"]:
+            if not self.cfg["followUpSeconds"] or (self.music and self.music.playing):  # music would be heard as questions
                 return
             self.drain()  # whatever the mic caught while the speakers were talking
             first = False
