@@ -122,7 +122,7 @@ class Brain:
                     line = " ".join(r["content"] for r in results) if not spoken else ""
                     if line:
                         say([line])
-                    messages.append({"role": "assistant", "content": [{"type": "text", "text": line or " ".join(spoken)}]})
+                    messages.append({"role": "assistant", "content": [{"type": "text", "text": line or " ".join(spoken) or "Done."}]})
                     break
                 continue
             if msg.stop_reason == "refusal" and not spoken:
