@@ -3,10 +3,13 @@
 Plain USB mic, no echo cancelling: so the mic is ignored whenever anything plays on the speakers (this voice, a game
 sound, ...) and for a moment after, and the wake-word detector is reset before it listens again.
 """
+import json
+import os
 import queue
 import re
 import threading
 import time
+from datetime import datetime
 
 import numpy as np
 
@@ -16,6 +19,7 @@ from .speech import TTS_RATE, ElevenLabs, SpeechError
 
 FRAME_S = FRAME / RATE
 DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
+USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-usage.jsonl")  # data/ is not in git
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
@@ -182,10 +186,25 @@ class Assistant:
                 return
             said = self.answer(heard)
             protocol.log(f"said: {said}")
+            self._log_usage(heard)
             if not self.cfg["followUpSeconds"]:
                 return
             self.drain()  # whatever the mic caught while the speakers were talking
             first = False
+
+    def _log_usage(self, heard: str):
+        """One line per question: what Claude and ElevenLabs were asked to do (also appended to data/voice-usage.jsonl)."""
+        try:
+            c, v = self.brain.take_usage(), self.speech.take_usage()
+        except (AttributeError, TypeError):  # a stand-in without counters
+            return
+        protocol.log(f"usage: claude {c['calls']} calls, in {c['input']} (+{c['cached']} cached, {c['written']} cache-written), "
+                     f"out {c['output']}, web searches {c['searches']} | voice {v['chars']} chars | speech-to-text {v['stt_seconds']} s")
+        try:
+            with open(USAGE_LOG, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "claude": c, "elevenlabs": v}) + "\n")
+        except OSError:
+            pass
 
     def answer(self, heard: str) -> str:
         """Claude writes, the voice speaks each sentence as soon as it's complete."""

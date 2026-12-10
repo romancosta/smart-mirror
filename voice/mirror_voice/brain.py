@@ -42,6 +42,7 @@ class Brain:
         self.tools = [{**t, "eager_input_streaming": True} for t in (tools or [])]
         self.names = {t["name"] for t in self.tools}
         self.status = status
+        self.usage = self._blank_usage()
         if cfg.get("webSearch", True):
             loc = {"type": "approximate", "timezone": cfg.get("timezone") or "UTC"}
             if cfg.get("location"):
@@ -56,6 +57,27 @@ class Brain:
         idle = time.monotonic() - self.last > self.cfg.get("memoryMinutes", 5) * 60
         if idle or len(self.history) > self.cfg.get("maxHistoryMessages", 40):
             self.history = []
+
+    @staticmethod
+    def _blank_usage() -> dict:
+        return {"calls": 0, "input": 0, "cached": 0, "written": 0, "output": 0, "searches": 0}
+
+    def _count(self, msg):
+        u = getattr(msg, "usage", None)
+        if u is None:
+            return
+        n = lambda v: v if isinstance(v, int) else 0
+        self.usage["calls"] += 1
+        self.usage["input"] += n(getattr(u, "input_tokens", 0))
+        self.usage["cached"] += n(getattr(u, "cache_read_input_tokens", 0))
+        self.usage["written"] += n(getattr(u, "cache_creation_input_tokens", 0))
+        self.usage["output"] += n(getattr(u, "output_tokens", 0))
+        self.usage["searches"] += n(getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0))
+
+    def take_usage(self) -> dict:
+        """Claude usage since the last call (every model call of the turn added up), then start over."""
+        u, self.usage = self.usage, self._blank_usage()
+        return u
 
     def reply(self, heard: str, on_sentence) -> str:
         """Ask Claude; on_sentence(text) is called for each finished sentence. Returns everything that was said."""
@@ -86,6 +108,7 @@ class Brain:
                 for delta in stream.text_stream:
                     say(splitter.feed(delta))
                 msg = stream.get_final_message()
+            self._count(msg)
             say(splitter.flush())
             messages.append({"role": "assistant", "content": msg.content})
             if msg.stop_reason == "pause_turn":

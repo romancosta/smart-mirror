@@ -41,6 +41,11 @@ class ElevenLabs:
         self.voice_id, self.tts_model, self.stt_model, self.language, self.timeout = voice_id, tts_model, stt_model, language, timeout
         self.http = requests.Session()
         self.http.headers["xi-api-key"] = key
+        self.chars, self.stt_seconds = 0, 0.0  # what this turn has used so far (see take_usage)
+
+    def take_usage(self) -> dict:
+        u, (self.chars, self.stt_seconds) = {"chars": self.chars, "stt_seconds": round(self.stt_seconds, 1)}, (0, 0.0)
+        return u
 
     def transcribe(self, pcm: np.ndarray) -> str:
         data = {"model_id": self.stt_model, "tag_audio_events": "false"}
@@ -53,6 +58,7 @@ class ElevenLabs:
             raise SpeechError(f"speech-to-text: no connection ({type(e).__name__})") from None
         if r.status_code != 200:
             raise _explain(r, "speech-to-text")
+        self.stt_seconds += len(pcm) / 16000
         return (r.json().get("text") or "").strip()
 
     def speak(self, text: str, previous_text: str = ""):
@@ -68,6 +74,7 @@ class ElevenLabs:
         with r:
             if r.status_code != 200:
                 raise _explain(r, "voice")
+            self.chars += len(text)
             odd = b""
             for chunk in r.iter_content(chunk_size=4096):
                 chunk = odd + chunk

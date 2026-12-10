@@ -75,6 +75,20 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class UsageTest(unittest.TestCase):
+    def test_usage_adds_up_all_calls(self):
+        u = NS(input_tokens=100, cache_read_input_tokens=900, cache_creation_input_tokens=0, output_tokens=20,
+               server_tool_use=NS(web_search_requests=1))
+        m = text_msg(); m.usage = u
+        c = FakeClient([(["Hi."], m), (["Again."], m)])
+        b = Brain(CFG, "k", print, client=c)
+        b.reply("a", lambda s: None)
+        b.reply("b", lambda s: None)
+        got = b.take_usage()
+        self.assertEqual((got["calls"], got["input"], got["cached"], got["output"], got["searches"]), (2, 200, 1800, 40, 2))
+        self.assertEqual(b.take_usage()["calls"], 0)
+
+
 class CommandsTest(unittest.TestCase):
     def test_status_and_command_prompt(self):
         c = FakeClient([(["Done."], text_msg())])
