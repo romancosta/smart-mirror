@@ -31,6 +31,7 @@ module.exports = NodeHelper.create({
 				log: Log,
 				onEvent: (msg) => {
 					if (msg.event === "state") this.last = msg;
+					if (msg.event === "music") this.lastMusic = msg;
 					this.sendSocketNotification("VOICE_EVENT", msg);
 				},
 				onCommand: async ({ name, args }) => {
@@ -47,7 +48,10 @@ module.exports = NodeHelper.create({
 	},
 
 	socketNotificationReceived (notification) {
-		if (notification === "VOICE_INIT") this.sendSocketNotification("VOICE_EVENT", this.last); // page (re)loaded
+		if (notification === "VOICE_INIT") { // page (re)loaded
+			this.sendSocketNotification("VOICE_EVENT", this.last);
+			if (this.lastMusic) this.sendSocketNotification("VOICE_EVENT", this.lastMusic);
+		}
 	},
 
 	stop () {

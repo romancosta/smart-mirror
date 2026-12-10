@@ -88,6 +88,13 @@ const config = {
 			}
 		},
 		{
+			// Album art, title, artist and progress while Spotify plays on the mirror (see scripts/setup-music.sh); hidden otherwise.
+			// Fed by the voice assistant's Spotify updates, so it costs nothing extra. enabled: false = never show it.
+			module: "MMM-NowPlaying",
+			position: "top_left",
+			config: { enabled: true, width: 430, artSize: 104 }
+		},
+		{
 			module: "weather",
 			position: "top_right",
 			classes: "wx-current",
