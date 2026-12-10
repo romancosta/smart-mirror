@@ -1,11 +1,15 @@
 """ElevenLabs: speech-to-text (Scribe) and natural text-to-speech, over plain HTTPS."""
+import hashlib
 import io
+import os
 import wave
 
 import numpy as np
 import requests
 
 API = "https://api.elevenlabs.io/v1"
+CACHE_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "tts-cache")  # data/ is not in git
+CACHE_MAX_FILES = 400
 TTS_RATE = 24000  # pcm_24000: raw 16-bit mono, streams straight into aplay (works on every plan)
 
 
@@ -41,10 +45,11 @@ class ElevenLabs:
         self.voice_id, self.tts_model, self.stt_model, self.language, self.timeout = voice_id, tts_model, stt_model, language, timeout
         self.http = requests.Session()
         self.http.headers["xi-api-key"] = key
-        self.chars, self.stt_seconds = 0, 0.0  # what this turn has used so far (see take_usage)
+        self.chars, self.stt_seconds, self.cached_phrases = 0, 0.0, 0  # what this turn has used so far (see take_usage)
 
     def take_usage(self) -> dict:
-        u, (self.chars, self.stt_seconds) = {"chars": self.chars, "stt_seconds": round(self.stt_seconds, 1)}, (0, 0.0)
+        u = {"chars": self.chars, "stt_seconds": round(self.stt_seconds, 1), "cached_phrases": self.cached_phrases}
+        self.chars, self.stt_seconds, self.cached_phrases = 0, 0.0, 0
         return u
 
     def transcribe(self, pcm: np.ndarray) -> str:
@@ -61,8 +66,36 @@ class ElevenLabs:
         self.stt_seconds += len(pcm) / 16000
         return (r.json().get("text") or "").strip()
 
-    def speak(self, text: str, previous_text: str = ""):
-        """Yields raw PCM (24 kHz, 16-bit mono) as it arrives."""
+    def _cache_path(self, text: str) -> str:
+        key = hashlib.sha1(f"{self.voice_id}|{self.tts_model}|{text}".encode()).hexdigest()
+        return os.path.join(CACHE_DIR, f"{key}.pcm")
+
+    def speak(self, text: str, previous_text: str = "", cache: bool = False):
+        """Yields raw PCM (24 kHz, 16-bit mono) as it arrives. cache=True: a fixed phrase, paid for once and replayed after."""
+        path = self._cache_path(text) if cache else None
+        if path and os.path.isfile(path):
+            self.cached_phrases += 1
+            with open(path, "rb") as f:
+                while chunk := f.read(8192):
+                    yield chunk
+            return
+        kept = [] if path else None
+        for chunk in self._speak(text, previous_text):
+            if kept is not None:
+                kept.append(chunk)
+            yield chunk
+        if kept:
+            try:
+                os.makedirs(CACHE_DIR, exist_ok=True)
+                if len(os.listdir(CACHE_DIR)) < CACHE_MAX_FILES:
+                    tmp = f"{path}.tmp"
+                    with open(tmp, "wb") as f:
+                        f.write(b"".join(kept))
+                    os.replace(tmp, path)
+            except OSError:
+                pass
+
+    def _speak(self, text: str, previous_text: str = ""):
         body = {"text": text, "model_id": self.tts_model}
         if previous_text:
             body["previous_text"] = previous_text[-500:]  # keeps the tone even across sentences

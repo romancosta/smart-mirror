@@ -33,7 +33,7 @@ class FakeSpeech:
     def __init__(self, heard="what's the weather", fail_voice=False):
         self.heard, self.fail_voice, self.spoken = heard, fail_voice, []
     def transcribe(self, pcm): return self.heard
-    def speak(self, text, previous_text=""):
+    def speak(self, text, previous_text="", cache=False):
         if self.fail_voice:
             raise SpeechError("voice: quota")
         self.spoken.append(text)

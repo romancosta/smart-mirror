@@ -47,17 +47,37 @@ class BrainTest(unittest.TestCase):
         self.assertTrue(call["messages"][0]["content"].endswith("] weather?"))
         self.assertEqual(len(b.history), 2)
 
-    def test_tool_round_trip(self):
+    def test_tool_ok_needs_no_second_model_call(self):
         use = NS(type="tool_use", id="t1", name="screen", input={"power": "off"})
-        c = FakeClient([(["Okay, turning the screen off."], text_msg("tool_use", [use])), ([], text_msg())])
+        c = FakeClient([([], text_msg("tool_use", [use]))])
         ran = []
-        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (ran.append((n, a)) or True, "done"), client=c)
+        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (ran.append((n, a)) or True, "Screen off."), client=c)
+        got = []
+        said = b.reply("turn off the screen", got.append)
+        self.assertEqual(ran, [("screen", {"power": "off"})])
+        self.assertEqual(got, ["Screen off."])  # the mirror's own result, spoken without another request
+        self.assertEqual(len(c.calls), 1)
+        self.assertEqual(said, "Screen off.")
+        self.assertEqual([m["role"] for m in b.history], ["user", "assistant", "user", "assistant"])
+
+    def test_tool_ok_after_claude_spoke_adds_nothing(self):
+        use = NS(type="tool_use", id="t1", name="screen", input={})
+        c = FakeClient([(["Okay, turning the screen off."], text_msg("tool_use", [use]))])
+        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (True, "Screen off."), client=c)
         got = []
         b.reply("turn off the screen", got.append)
-        self.assertEqual(ran, [("screen", {"power": "off"})])
         self.assertEqual(got, ["Okay, turning the screen off."])
+        self.assertEqual(len(c.calls), 1)
+
+    def test_tool_error_goes_back_to_claude(self):
+        use = NS(type="tool_use", id="t1", name="screen", input={})
+        c = FakeClient([([], text_msg("tool_use", [use])), (["That didn't work."], text_msg())])
+        b = Brain(CFG, "k", print, tools=[{"name": "screen"}], run_tool=lambda n, a: (False, "No such team."), client=c)
+        got = []
+        b.reply("x", got.append)
         result = c.calls[1]["messages"][-1]["content"][0]
-        self.assertEqual((result["tool_use_id"], result["content"], result["is_error"]), ("t1", "done", False))
+        self.assertEqual((result["tool_use_id"], result["content"], result["is_error"]), ("t1", "No such team.", True))
+        self.assertEqual(got, ["That didn't work."])
 
     def test_refusal_says_something(self):
         c = FakeClient([([], text_msg("refusal"))])

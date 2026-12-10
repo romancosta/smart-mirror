@@ -99,7 +99,7 @@ class Brain:
 
         for _ in range(6):  # model turns: text, tool calls, and the answer after them
             splitter = SentenceSplitter()
-            kwargs = dict(model=self.cfg.get("model", "claude-opus-5-5"), max_tokens=8000, system=self.system,
+            kwargs = dict(model=self.cfg.get("model", "claude-sonnet-5-5"), max_tokens=8000, system=self.system,
                           messages=messages, output_config={"effort": self.cfg.get("effort", "low")},
                           betas=[FALLBACK_BETA], fallbacks="default", cache_control={"type": "ephemeral"})
             if self.tools:
@@ -115,7 +115,15 @@ class Brain:
                 continue
             uses = [b for b in msg.content if b.type == "tool_use"]
             if msg.stop_reason == "tool_use" and uses and self.run_tool:  # (max_tokens / refusal: never run a cut-off call)
-                messages.append({"role": "user", "content": [self._tool_result(b) for b in uses]})
+                results = [self._tool_result(b) for b in uses]
+                messages.append({"role": "user", "content": results})
+                if self.cfg.get("localConfirm", True) and not any(r.get("is_error") for r in results):
+                    # Everything worked: say what the mirror reported instead of paying for another model call
+                    line = " ".join(r["content"] for r in results) if not spoken else ""
+                    if line:
+                        say([line])
+                    messages.append({"role": "assistant", "content": [{"type": "text", "text": line or " ".join(spoken)}]})
+                    break
                 continue
             if msg.stop_reason == "refusal" and not spoken:
                 say(["Sorry, I can't help with that one."])
