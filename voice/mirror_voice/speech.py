@@ -41,8 +41,8 @@ def to_wav(pcm: np.ndarray, rate: int = 16000) -> bytes:
 
 
 class ElevenLabs:
-    def __init__(self, key: str, voice_id: str, tts_model: str, stt_model: str, language: str = "en", timeout: float = 20):
-        self.voice_id, self.tts_model, self.stt_model, self.language, self.timeout = voice_id, tts_model, stt_model, language, timeout
+    def __init__(self, key: str, voice_id: str, tts_model: str, stt_model: str, language: str = "en", timeout: float = 25):
+        self.voice_id, self.tts_model, self.stt_model, self.language, self.timeout = voice_id, tts_model, stt_model, language, (5, timeout)
         self.http = requests.Session()
         self.http.headers["xi-api-key"] = key
         self.chars, self.stt_seconds, self.cached_phrases = 0, 0.0, 0  # what this turn has used so far (see take_usage)
@@ -56,11 +56,15 @@ class ElevenLabs:
         data = {"model_id": self.stt_model, "tag_audio_events": "false"}
         if self.language:
             data["language_code"] = self.language
-        try:
-            r = self.http.post(f"{API}/speech-to-text", data=data,
-                               files={"file": ("speech.wav", to_wav(pcm), "audio/wav")}, timeout=self.timeout)
-        except requests.RequestException as e:
-            raise SpeechError(f"speech-to-text: no connection ({type(e).__name__})") from None
+        wav = to_wav(pcm)
+        for attempt in (1, 2):  # a slow or dropped connection gets one more try before giving up
+            try:
+                r = self.http.post(f"{API}/speech-to-text", data=data, files={"file": ("speech.wav", wav, "audio/wav")}, timeout=self.timeout)
+                break
+            except requests.RequestException as e:
+                if attempt == 2:
+                    what = "ElevenLabs didn't answer in time" if isinstance(e, requests.Timeout) else "couldn't reach ElevenLabs"
+                    raise SpeechError(f"speech-to-text: {what} ({type(e).__name__}); check the Pi's internet") from None
         if r.status_code != 200:
             raise _explain(r, "speech-to-text")
         self.stt_seconds += len(pcm) / 16000

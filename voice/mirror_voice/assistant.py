@@ -182,23 +182,30 @@ class Assistant:
     def listen(self, start_timeout: float):
         """Record until a pause after speech. None if nobody started talking in time."""
         self.vad.reset_states()
-        audio, started, quiet, t = [], False, 0.0, 0.0
+        audio, first, last, quiet, t = [], None, None, 0.0, 0.0
         while True:
             frame = self.frames.get()
-            if self.muted():  # the chime or any other sound from the speakers: don't hear it
-                frame = np.zeros_like(frame)
             t += FRAME_S
             audio.append(frame)
             if self.vad.predict(frame, frame_size=640) >= self.cfg["voiceThreshold"]:
-                started, quiet = True, 0.0
-            elif started:
+                first = len(audio) - 1 if first is None else first
+                last, quiet = len(audio) - 1, 0.0
+            elif first is not None:
                 quiet += FRAME_S
-            if started and quiet * 1000 >= self.cfg["endSilenceMs"]:
-                return np.concatenate(audio)
-            if not started and t >= start_timeout:
+            if first is not None and quiet * 1000 >= self.cfg["endSilenceMs"]:
+                return self._clip(audio, first, last, t)
+            if first is None and t >= start_timeout:
                 return None
             if t >= self.cfg["maxListenSeconds"]:
-                return np.concatenate(audio) if started else None
+                protocol.log("kept listening until the time limit (a noisy room, or voiceThreshold too low?)")
+                return self._clip(audio, first, last, t) if first is not None else None
+
+    @staticmethod
+    def _clip(audio, first, last, heard_for):
+        """Only the speech plus a little margin: a smaller upload and a faster transcript."""
+        clip = np.concatenate(audio[max(0, first - 5):last + 8])
+        protocol.log(f"recorded {heard_for:.1f} s, sending {len(clip) / RATE:.1f} s")
+        return clip
 
     def converse(self):
         first = True
