@@ -1,6 +1,7 @@
 """ElevenLabs: speech-to-text (Scribe) and natural text-to-speech, over plain HTTPS."""
 import hashlib
 import io
+import time
 import os
 import wave
 
@@ -40,12 +41,29 @@ def to_wav(pcm: np.ndarray, rate: int = 16000) -> bytes:
     return out.getvalue()
 
 
+IDLE_REFRESH_S = 20  # a connection idle longer than this is replaced before use
+
+
 class ElevenLabs:
     def __init__(self, key: str, voice_id: str, tts_model: str, stt_model: str, language: str = "en", timeout: float = 25):
         self.voice_id, self.tts_model, self.stt_model, self.language, self.timeout = voice_id, tts_model, stt_model, language, (5, timeout)
-        self.http = requests.Session()
-        self.http.headers["xi-api-key"] = key
+        self.key = key
+        self.http, self.last_used = None, 0.0
+        self.fresh()
         self.chars, self.stt_seconds, self.cached_phrases = 0, 0.0, 0  # what this turn has used so far (see take_usage)
+
+    def fresh(self):
+        """A new connection pool. The router (or ElevenLabs) silently drops idle kept-alive connections, and the next
+        request on a dropped one hangs until it times out: so never reuse a connection that has been idle."""
+        if self.http is not None:
+            self.http.close()
+        self.http = requests.Session()
+        self.http.headers["xi-api-key"] = self.key
+
+    def _ready(self):
+        if time.monotonic() - self.last_used > IDLE_REFRESH_S:
+            self.fresh()
+        self.last_used = time.monotonic()
 
     def take_usage(self) -> dict:
         u = {"chars": self.chars, "stt_seconds": round(self.stt_seconds, 1), "cached_phrases": self.cached_phrases}
@@ -57,9 +75,15 @@ class ElevenLabs:
         if self.language:
             data["language_code"] = self.language
         wav = to_wav(pcm)
-        for attempt in (1, 2):  # a slow or dropped connection gets one more try before giving up
+        for attempt in (1, 2):  # a slow or dropped connection gets one more try, on a fresh connection
+            if attempt == 1:
+                self._ready()
+            else:
+                self.fresh()
             try:
-                r = self.http.post(f"{API}/speech-to-text", data=data, files={"file": ("speech.wav", wav, "audio/wav")}, timeout=self.timeout)
+                r = self.http.post(f"{API}/speech-to-text", data=data, files={"file": ("speech.wav", wav, "audio/wav")},
+                                   timeout=(self.timeout[0], 15 if attempt == 1 else self.timeout[1]))
+                self.last_used = time.monotonic()
                 break
             except requests.RequestException as e:
                 if attempt == 2:
@@ -103,11 +127,16 @@ class ElevenLabs:
         body = {"text": text, "model_id": self.tts_model}
         if previous_text:
             body["previous_text"] = previous_text[-500:]  # keeps the tone even across sentences
-        try:
-            r = self.http.post(f"{API}/text-to-speech/{self.voice_id}/stream", params={"output_format": f"pcm_{TTS_RATE}"},
-                               json=body, stream=True, timeout=self.timeout)
-        except requests.RequestException as e:
-            raise SpeechError(f"voice: no connection ({type(e).__name__})") from None
+        self._ready()
+        for attempt in (1, 2):  # nothing has been played yet, so a dropped connection can safely be retried
+            try:
+                r = self.http.post(f"{API}/text-to-speech/{self.voice_id}/stream", params={"output_format": f"pcm_{TTS_RATE}"},
+                                   json=body, stream=True, timeout=self.timeout)
+                break
+            except requests.RequestException as e:
+                if attempt == 2:
+                    raise SpeechError(f"voice: no connection ({type(e).__name__})") from None
+                self.fresh()
         with r:
             if r.status_code != 200:
                 raise _explain(r, "voice")
