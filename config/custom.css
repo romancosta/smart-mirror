@@ -43,6 +43,12 @@ html, body { background: #000 !important; cursor: none !important; }
 .wx-current .normal.medium:has(.wi-strong-wind) { display: none; }
 .weather table.medium td { padding: 2px 10px; font-size: 28px; }
 
+/* 5-day forecast: high first, then low (MM default is low, high). */
+.weather .weather-forecast {
+	--weather-forecast-max-temp-order: 3;
+	--weather-forecast-min-temp-order: 4;
+}
+
 /* 5-day forecast: config sets absoluteDates (weekday names on every row, no "Tomorrow");
  * relabel only the first row (today) as "Today". */
 .weather .weather-forecast .weather-forecast-row:first-child .day { font-size: 0; }

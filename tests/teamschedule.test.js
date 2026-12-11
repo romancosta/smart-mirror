@@ -292,3 +292,79 @@ test("config: the four teams with verified ESPN ids, friendlies on for Man Utd",
 	assert.equal(m.config.teams[0].includeFriendlies, true);
 	assert.equal(m.config.timeZone, "America/New_York");
 });
+
+// ---------------------------------------------------------------- live scores (schedule endpoint has none)
+function rawGame ({ id = "9001", date = "2026-12-11T00:30:00Z", state = "in", detail = "2:29 - 3rd", usScore = null, themScore = null, league } = {}) {
+	return {
+		id, date, league,
+		competitions: [{
+			status: { period: 3, displayClock: "2:29", type: { state, completed: state === "post", name: "STATUS_IN_PROGRESS", shortDetail: detail } },
+			competitors: [
+				{ homeAway: "home", team: { id: "14", abbreviation: "MIA", displayName: "Miami Heat" }, score: usScore },
+				{ homeAway: "away", team: { id: "5", abbreviation: "CLE", displayName: "Cleveland Cavaliers", shortDisplayName: "Cavaliers" }, score: themScore }
+			]
+		}]
+	};
+}
+function summaryOf ({ us = "101", them = "63", detail = "41.2 - 3rd", state = "in", period = 3 } = {}) {
+	return { header: { competitions: [{
+		status: { period, displayClock: "41.2", type: { state, completed: state === "post", name: "STATUS_IN_PROGRESS", shortDetail: detail } },
+		competitors: [
+			{ id: "14", team: { id: "14" }, score: us, winner: state === "post" ? Number(us) > Number(them) : undefined },
+			{ id: "5", team: { id: "5" }, score: them }
+		]
+	}] } };
+}
+
+test("live game: score comes from the game summary, not the schedule's empty score", async () => {
+	const calls = [];
+	const fetchImpl = mockFetch([
+		[/summary\?event=9001/, summaryOf()],
+		[/seasontype=2/, { events: [rawGame()] }]
+	], calls);
+	const now = new Date("2026-12-11T02:20:00Z");
+	const { events } = await espn.fetchTeamEvents(TEAMS.heat, { fetchImpl, now });
+	const ev = events.find((e) => e.id === "9001");
+	assert.equal(ev.usScore, "101");
+	assert.equal(ev.themScore, "63");
+	assert.equal(ev.statusDetail, "41.2 - 3rd");
+	assert.equal(ev.clock, 41.2);
+	assert.ok(calls.some((u) => u.endsWith("/basketball/nba/summary?event=9001")));
+	const row = sum.summarizeTeam(TEAMS.heat, events, now, OPTS);
+	assert.equal(row.live.score, "101–63");
+});
+
+test("live game: a failed summary keeps the schedule's version; finished games with scores skip the lookup", async () => {
+	const calls = [];
+	const fetchImpl = mockFetch([
+		[/summary/, new Error("boom")],
+		[/seasontype=2/, { events: [rawGame(), rawGame({ id: "9000", date: "2026-12-08T00:30:00Z", state: "post", detail: "Final", usScore: "110", themScore: "138" })] }]
+	], calls);
+	const now = new Date("2026-12-11T02:20:00Z");
+	const { events } = await espn.fetchTeamEvents(TEAMS.heat, { fetchImpl, now });
+	assert.equal(events.find((e) => e.id === "9001").statusDetail, "2:29 - 3rd");
+	assert.equal(calls.filter((u) => /summary/.test(u)).length, 1);
+});
+
+test("live game: soccer 'all' looks up the summary under the game's own competition", async () => {
+	const calls = [];
+	const soccer = { name: "Man Utd", sport: "soccer", league: "all", id: "14" };
+	const fetchImpl = mockFetch([
+		[/soccer\/eng\.1\/summary\?event=9001/, summaryOf({ us: "2", them: "1", detail: "67'", period: 2 })],
+		[/schedule$/, { events: [rawGame({ league: { abbreviation: "Premier League", slug: "eng.1" } })] }]
+	], calls);
+	const now = new Date("2026-12-11T01:30:00Z");
+	const { events } = await espn.fetchTeamEvents(soccer, { fetchImpl, now });
+	assert.equal(events[0].usScore, "2");
+	assert.equal(events[0].themScore, "1");
+});
+
+test("needsLiveDetail: live, past kickoff still 'pre', or recently final without a score", () => {
+	const now = new Date("2026-12-11T02:00:00Z");
+	const base = { date: "2026-12-11T00:30:00Z", timeValid: true, usScore: null, themScore: null };
+	assert.equal(espn.needsLiveDetail({ ...base, state: "in" }, now), true);
+	assert.equal(espn.needsLiveDetail({ ...base, state: "pre" }, now), true);
+	assert.equal(espn.needsLiveDetail({ ...base, state: "pre", date: "2026-12-12T00:30:00Z" }, now), false);
+	assert.equal(espn.needsLiveDetail({ ...base, state: "post" }, now), true);
+	assert.equal(espn.needsLiveDetail({ ...base, state: "post", usScore: "1", themScore: "2" }, now), false);
+});

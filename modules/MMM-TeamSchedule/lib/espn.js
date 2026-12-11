@@ -88,6 +88,7 @@ function normalizeEvent (raw, teamId) {
 			rank: rank && rank > 0 && rank < 99 ? rank : null
 		},
 		league: raw.league ? (raw.league.abbreviation || raw.league.shortName || raw.league.name || null) : null,
+		leagueSlug: raw.league && raw.league.slug ? raw.league.slug : null, // e.g. "eng.1" (soccer "all" needs it for live lookups)
 		seasonYear: raw.season && raw.season.year,
 		seasonTypeId: raw.seasonType ? Number(raw.seasonType.type ?? raw.seasonType.id) : null,
 		seasonTypeName: raw.seasonType ? raw.seasonType.name : null,
@@ -124,6 +125,65 @@ function seasonYearOf (responses) {
 	return y;
 }
 
+/**
+ * Games whose schedule entry may lack a current score: live, past kickoff but not yet flipped to live,
+ * or finished without a score yet. The team schedule endpoint leaves live scores empty (shown as 0-0).
+ */
+function needsLiveDetail (ev, now = new Date()) {
+	const start = new Date(ev.date).getTime();
+	const t = now.getTime();
+	if (ev.state === "in") return true;
+	if (ev.state === "pre") return ev.timeValid && start <= t && t - start <= 6 * 3600e3;
+	return ev.state === "post" && t - start <= 8 * 3600e3 && (ev.usScore === null || ev.themScore === null);
+}
+
+/** Overlay score + status from an ESPN game summary (header.competitions[0]) onto a normalised event. */
+function applySummary (ev, summary, teamId) {
+	const comp = summary && summary.header && summary.header.competitions && summary.header.competitions[0];
+	if (!comp || !Array.isArray(comp.competitors)) return ev;
+	const us = comp.competitors.find((c) => String(c.team && c.team.id) === String(teamId) || String(c.id) === String(teamId));
+	const them = comp.competitors.find((c) => c !== us);
+	if (!us || !them) return ev;
+	const status = comp.status || {};
+	const st = status.type || {};
+	const out = { ...ev };
+	if (st.state) {
+		out.state = st.state;
+		out.completed = Boolean(st.completed);
+		out.statusName = st.name || out.statusName;
+		out.statusDetail = st.shortDetail || st.detail || out.statusDetail;
+	}
+	if (Number.isFinite(Number(status.period))) out.period = Number(status.period);
+	const clock = clockSeconds(status);
+	if (clock !== null) out.clock = clock;
+	const usScore = scoreOf(us);
+	const themScore = scoreOf(them);
+	if (usScore !== null) out.usScore = usScore;
+	if (themScore !== null) out.themScore = themScore;
+	if (typeof us.winner === "boolean") out.usWinner = us.winner;
+	if (typeof them.winner === "boolean") out.themWinner = them.winner;
+	return out;
+}
+
+/**
+ * Refresh live games from the per-game summary endpoint (the schedule endpoint has no live score).
+ * Fail soft per game: on error the schedule's version is kept.
+ */
+async function overlayLive (team, events, { fetchImpl, base, now, timeoutMs }) {
+	const root = (base || DEFAULT_BASE).replace(/\/$/, "");
+	return Promise.all(events.map(async (ev) => {
+		if (!needsLiveDetail(ev, now)) return ev;
+		const league = team.league === "all" ? ev.leagueSlug : team.league;
+		if (!league) return ev;
+		try {
+			const summary = await getJson(`${root}/${team.sport}/${league}/summary?event=${ev.id}`, fetchImpl, timeoutMs);
+			return applySummary(ev, summary, team.id);
+		} catch {
+			return ev;
+		}
+	}));
+}
+
 async function getJson (url, fetchImpl, timeoutMs) {
 	const res = await fetchImpl(url, {
 		headers: { Accept: "application/json", "User-Agent": "MagicMirror-TeamSchedule/1.0" },
@@ -150,7 +210,8 @@ async function fetchTeamEvents (team, { fetchImpl = globalThis.fetch, base, now 
 		const next = await Promise.all(buildUrls(team, { base, season: seasonYear + 1 }).map((u) => getJson(u, fetchImpl, timeoutMs)));
 		events = mergeEvents([...responses, ...next], team.id);
 	}
+	events = await overlayLive(team, events, { fetchImpl, base, now, timeoutMs });
 	return { events, seasonYear, probedNextSeason };
 }
 
-module.exports = { DEFAULT_BASE, LEAGUE_SEASON_TYPES, buildUrls, normalizeEvent, mergeEvents, seasonYearOf, fetchTeamEvents, clockSeconds };
+module.exports = { DEFAULT_BASE, LEAGUE_SEASON_TYPES, buildUrls, normalizeEvent, mergeEvents, seasonYearOf, fetchTeamEvents, clockSeconds, needsLiveDetail, applySummary };
