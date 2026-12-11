@@ -185,6 +185,8 @@ class Assistant:
         audio, first, last, quiet, t = [], None, None, 0.0, 0.0
         while True:
             frame = self.frames.get()
+            if self.muted():  # the chime or any other sound from the speakers: don't hear it
+                frame = np.zeros_like(frame)
             t += FRAME_S
             audio.append(frame)
             if self.vad.predict(frame, frame_size=640) >= self.cfg["voiceThreshold"]:
