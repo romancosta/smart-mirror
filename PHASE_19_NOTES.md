@@ -31,3 +31,8 @@
 - `tests/voice.test.js`: the process supervisor (not-set-up, JSON relay, restart backoff, no restart on setup errors, command replies).
 - `tests/voice-commands.test.js`: the allowlist and its strict schemas, the status line, every tool against a real `Controller` (clamping, stock quote checks, unknown team/table/animation, refusing unknown tools), and the bus.
 - Not tested here: a real mic, the speakers and live API calls. That needs the Pi and Ro's keys.
+
+## Follow-up: pauses and music (2026-12-11)
+- **Cut-offs:** end-of-speech was 0.8 s of quiet. It's now 1.8 s (`endSilenceMs`), the longest recording is 30 s, and once you've started talking a quieter moment (60% of the start bar) still counts as speech, so a trailing word or a breath doesn't end the question.
+- **Wrong song:** a clipped "play La Funda by Michael" was handled by the local Spotify shortcut (no Claude call) and Spotify's search always returns something. `pick()` now only accepts a result whose name resembles what was heard (exact, contained, or ≥ 0.8 similar), otherwise "I couldn't find …".
+- **Nothing played:** raspotify's librespot 0.8.0 rejects a bare track (`context is not available`, surfaced by the Web API as 403). Tracks now play inside their album (`context_uri` + `offset`). When starting the music fails after "Playing …" was said, the mirror now says so.

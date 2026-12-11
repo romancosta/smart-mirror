@@ -33,8 +33,8 @@ DEFAULTS = {
     "speaker": "default",
     "startTimeout": 5,  # s to start talking after the wake word
     "followUpSeconds": 6,  # after a reply, keep listening this long for a follow-up (no wake word needed); 0 = off
-    "endSilenceMs": 800,  # this much quiet = you've finished speaking
-    "maxListenSeconds": 15,
+    "endSilenceMs": 1800,  # this much quiet = you've finished speaking (a normal pause to think is fine)
+    "maxListenSeconds": 30,
     "echoTailMs": 350,  # keep ignoring the mic this long after the speakers go quiet
     "voiceThreshold": 0.5,  # 0-1 speech detector sensitivity
     "chimes": True,
@@ -159,7 +159,9 @@ class Assistant:
                 time.sleep(2)
             self.speaker.finish()
             if self.music:
-                self.music.finish_turn()
+                problem = self.music.finish_turn()  # starts the music that was asked for, after the answer was spoken
+                if problem:  # "Playing X" was already said: if it then fails, say so instead of staying silent
+                    self._say(problem)
 
     def wait_for_wake(self):
         dirty = True
@@ -189,7 +191,9 @@ class Assistant:
                 frame = np.zeros_like(frame)
             t += FRAME_S
             audio.append(frame)
-            if self.vad.predict(frame, frame_size=640) >= self.cfg["voiceThreshold"]:
+            # Once you've started, quieter moments (trailing words, a breath) still count as speech: no cut-offs mid-sentence.
+            bar = self.cfg["voiceThreshold"] * (1 if first is None else 0.6)
+            if self.vad.predict(frame, frame_size=640) >= bar:
                 first = len(audio) - 1 if first is None else first
                 last, quiet = len(audio) - 1, 0.0
             elif first is not None:
@@ -328,6 +332,17 @@ class Assistant:
     def _chime(self, rising: bool):
         if self.cfg["chimes"]:
             self.speaker.play(chime(TTS_RATE, rising=rising), TTS_RATE)
+
+    def _say(self, text: str):
+        try:
+            for i, pcm in enumerate(self.speech.speak(text)):
+                if i == 0:
+                    self.speaker.open(TTS_RATE)
+                self.speaker.write(pcm)
+            self.speaker.finish()
+        except Exception as e:
+            protocol.log(f"couldn't say '{text}': {e}")
+            self._chime(rising=False)
 
     def _sorry(self):
         try:

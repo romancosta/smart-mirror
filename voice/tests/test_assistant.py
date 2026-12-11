@@ -130,6 +130,20 @@ class AssistantTest(unittest.TestCase):
         audio = a.listen(5)
         self.assertEqual(len(audio), 1280 * (3 + 5))  # 3 speech frames + 5 quiet frames (400 ms)
 
+    def test_a_thinking_pause_does_not_end_the_question(self):
+        # speech, 1.3 s of quiet (16 frames), more speech, then a real pause: one recording with both parts
+        a = make(vad=FakeVad({1, 2, 3} | {20, 21, 22}))
+        audio = a.listen(5)
+        self.assertEqual(len(audio), 1280 * 29)  # both parts, ending 8 frames (a short margin) after the last speech frame
+
+    def test_quieter_trailing_words_still_count_as_speech(self):
+        class Soft(FakeVad):
+            def predict(self, frame, frame_size=640):
+                self.i += 1
+                return {1: 0.9, 2: 0.9, 3: 0.35, 4: 0.35}.get(self.i, 0.1)  # 0.35 is below the start bar but fine mid-speech
+        a = make(vad=Soft(set()), cfg={"endSilenceMs": 400})
+        self.assertEqual(len(a.listen(5)), 1280 * (4 + 5))  # frame 4 was kept as speech; the pause is counted from there
+
     def test_missing_keys(self):
         with self.assertRaises(SetupError):
             Assistant({}, {}, mic=object(), wake=object(), vad=object(), speaker=FakeSpeaker())
