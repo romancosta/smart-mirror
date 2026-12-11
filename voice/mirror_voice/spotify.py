@@ -4,6 +4,7 @@ The Pi runs raspotify (a "Spotify Connect" speaker named "Mirror", see scripts/s
 what to play through the Spotify Web API. The one-time sign-in (`python -m mirror_voice.spotify login`) saves a
 refresh token in data/spotify.json (owner-only, never committed). Needs a Spotify Premium account.
 """
+import difflib
 import json
 import os
 import re
@@ -32,41 +33,61 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s.replace("'", ""))).strip()
 
 
+def similar(a: str, b: str) -> bool:
+    """Is a heard title close enough to a search result's name to be what was asked for? (Both already norm()ed.)"""
+    if not a or not b:
+        return False
+    if a == b or (len(a) >= 4 and a in b) or (len(b) >= 4 and b in a):
+        return True
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
 def pick(found: dict, query: str, artist: str | None = None):
-    """From one search answer, choose what to play: (what it is, spoken name, {"context_uri"|"uris": ...}) or None."""
+    """From one search answer, choose what to play: (what it is, spoken name, {"context_uri"|"uris": ...}) or None.
+    Spotify's search always returns *something*, so a result is only used when its name resembles what was said:
+    a garbled request gets "I couldn't find that", not a random song."""
     items = lambda k: [x for x in ((found.get(k) or {}).get("items") or []) if x]
     q = norm(query)
     artists, tracks, albums, lists = items("artists"), items("tracks"), items("albums"), items("playlists")
+    def track(t):
+        # librespot 0.8 (raspotify) refuses a bare track ("context is not available"): play it inside its album instead
+        album_uri = (t.get("album") or {}).get("uri")
+        body = {"context_uri": album_uri, "offset": {"uri": t["uri"]}} if album_uri else {"uris": [t["uri"]]}
+        return "track", f"{t['name']} by {t['artists'][0]['name']}", body
+    album = lambda al: ("album", f"{al['name']} by {al['artists'][0]['name']}", {"context_uri": al["uri"]})
     if artist:  # "<song> by <artist>"
         a = norm(artist)
+        by = lambda x: any(a in norm(y.get("name")) or norm(y.get("name")) in a for y in x.get("artists", []))
         for t in tracks:
-            if any(a in norm(x.get("name")) or norm(x.get("name")) in a for x in t.get("artists", [])):
-                return "track", f"{t['name']} by {t['artists'][0]['name']}", {"uris": [t["uri"]]}
+            if by(t) and similar(q, norm(t.get("name"))):
+                return track(t)
         for al in albums:
-            if any(a in norm(x.get("name")) for x in al.get("artists", [])):
-                return "album", f"{al['name']} by {al['artists'][0]['name']}", {"context_uri": al["uri"]}
+            if by(al) and similar(q, norm(al.get("name"))):
+                return album(al)
         return None
     for a in artists:
         if norm(a["name"]) == q:
             return "artist", a["name"], {"context_uri": a["uri"]}
     for t in tracks:
         if norm(t["name"]) == q:
-            return "track", f"{t['name']} by {t['artists'][0]['name']}", {"uris": [t["uri"]]}
+            return track(t)
     for al in albums:
         if norm(al["name"]) == q:
-            return "album", f"{al['name']} by {al['artists'][0]['name']}", {"context_uri": al["uri"]}
+            return album(al)
     if artists and (norm(artists[0]["name"]) in q or q in norm(artists[0]["name"])):
         return "artist", artists[0]["name"], {"context_uri": artists[0]["uri"]}
-    if tracks:
-        t = tracks[0]
-        return "track", f"{t['name']} by {t['artists'][0]['name']}", {"uris": [t["uri"]]}
-    if albums:
-        al = albums[0]
-        return "album", f"{al['name']} by {al['artists'][0]['name']}", {"context_uri": al["uri"]}
-    if lists:
-        return "playlist", lists[0]["name"], {"context_uri": lists[0]["uri"]}
-    if artists:
-        return "artist", artists[0]["name"], {"context_uri": artists[0]["uri"]}
+    for t in tracks:
+        if similar(q, norm(t["name"])):
+            return track(t)
+    for al in albums:
+        if similar(q, norm(al["name"])):
+            return album(al)
+    for pl in lists:  # a mood or genre ("chill") finds a playlist with that word in its name
+        if similar(q, norm(pl["name"])):
+            return "playlist", pl["name"], {"context_uri": pl["uri"]}
+    for a in artists:
+        if similar(q, norm(a["name"])):
+            return "artist", a["name"], {"context_uri": a["uri"]}
     return None
 
 
@@ -156,7 +177,7 @@ class Spotify:
                 raise SpotifyError("The mirror's speaker isn't ready in Spotify. Open the Spotify app and pick Mirror once.")
             if r.status_code == 429:
                 raise SpotifyError("Spotify is busy, try again in a moment.")
-            raise SpotifyError("Spotify said no.")
+            raise SpotifyError("Spotify wouldn't do that.")
         return r.json() if r.content else {}
 
     # ---- state ------------------------------------------------------------------------------------------------
@@ -315,13 +336,16 @@ class Spotify:
             after = lambda: self._start(None)
         self._hushed = False
         if after is None:
-            return
+            return None
         try:
             after()
         except SpotifyError as e:
             self.log(f"spotify: couldn't start the music ({e})")
+            return f"Sorry, I couldn't start the music. {e}"
         except Exception as e:  # noqa: BLE001
             self.log(f"spotify: couldn't start the music ({type(e).__name__}: {e})")
+            return "Sorry, I couldn't start the music."
+        return None
 
     # ---- tools for Claude (anything beyond the simple spoken commands) ---------------------------------------
     TOOLS = [

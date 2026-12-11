@@ -25,9 +25,22 @@ class PickTest(unittest.TestCase):
         self.assertIsNone(pick(SEARCH, "creep", "nobody"))
 
     def test_fallbacks(self):
-        self.assertEqual(pick(SEARCH, "chill")[0], "track")
+        self.assertEqual(pick(SEARCH, "chill")[0], "playlist")  # a mood finds a playlist, never an unrelated song
         self.assertEqual(pick({"playlists": SEARCH["playlists"]}, "chill")[1], "Chill Vibes")
         self.assertIsNone(pick({}, "x"))
+
+    def test_a_garbled_request_finds_nothing_rather_than_something_else(self):
+        found = {"tracks": {"items": [{"name": "Fundamenta tenet mundi II", "uri": "spotify:track:f", "artists": [{"name": "Michael Praetorius"}]},
+                                      {"name": "La promesa", "uri": "spotify:track:p", "artists": [{"name": "Melendi"}]}]}}
+        self.assertIsNone(pick(found, "la funda", "michael"))  # right artist, wrong song
+        self.assertIsNone(pick(found, "la poom"))
+        self.assertEqual(pick(found, "la promesa")[1], "La promesa by Melendi")
+        self.assertEqual(pick(found, "la promesa", "melendi")[1], "La promesa by Melendi")
+
+    def test_a_track_plays_inside_its_album(self):
+        found = {"tracks": {"items": [{"name": "Creep", "uri": "spotify:track:c", "album": {"uri": "spotify:album:pablo"},
+                                       "artists": [{"name": "Radiohead"}]}]}}
+        self.assertEqual(pick(found, "creep")[2], {"context_uri": "spotify:album:pablo", "offset": {"uri": "spotify:track:c"}})
 
     def test_norm(self):
         self.assertEqual(norm("Don't Stop (Remastered) & Go!"), "dont stop and go")
