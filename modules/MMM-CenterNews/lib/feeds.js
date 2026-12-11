@@ -1,5 +1,7 @@
-/* Turn parsed feed items into ranking input: tag source/sports/local, drop opinion pieces, old items, filler. */
+/* Turn parsed feed items into ranking input: tag source/sports/local, drop opinion pieces, betting promos, old items, filler. */
 "use strict";
+
+const { isPromo } = require("./promo");
 
 const SPORTS_RE = /\b(sports?|nfl|nba|mlb|nhl|mls|ncaa|soccer|football|basketball|baseball|hockey|tennis|golf|olympic)/i;
 const SKIP_RE = /\b(opinion|editorial|op-ed|commentary|podcast|on this day|horoscope|crossword|quiz|full episode)\b/i;
@@ -18,6 +20,7 @@ function prepare (items, feed, { now = new Date(), maxAgeHours = 24 } = {}) {
 		const cats = i.categories.map((c) => c.toLowerCase());
 		if (only.length && !cats.some((c) => only.includes(c))) return false;
 		if (skip.length && cats.some((c) => skip.includes(c))) return false;
+		if (isPromo(i.title, i.link, i.categories)) return false;
 		if (SKIP_RE.test(i.title) || /\/opinion\//i.test(i.link) || cats.some((c) => SKIP_RE.test(c))) return false;
 		if (i.date && (now - i.date > maxAgeHours * 3600e3 || i.date - now > 3600e3)) return false;
 		return i.title.split(" ").length >= 4;
