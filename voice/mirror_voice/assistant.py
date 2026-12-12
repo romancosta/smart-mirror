@@ -41,7 +41,7 @@ DEFAULTS = {
     "voiceId": None,  # None = the one saved by setup-voice.sh, else DEFAULT_VOICE
     "ttsModel": "eleven_flash_v2_5",
     "sttModel": "scribe_v3",
-    "language": "en",
+    "language": "",  # speech language; empty = detect it, so Spanish song names work inside English requests
     "music": True,  # Spotify on the mirror's speaker (needs scripts/setup-music.sh); not set up = ignored
     "musicDeviceName": "Mirror",  # the speaker's name in Spotify
     "musicWakeThreshold": 0.65,  # wake-word sensitivity while music plays (the mic hears the music too): higher = fewer false wake-ups
