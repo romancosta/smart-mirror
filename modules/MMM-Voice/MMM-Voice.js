@@ -54,8 +54,12 @@ Module.register("MMM-Voice", {
 		this.sub.className = "voice-heard";
 		root.append(pill, this.sub);
 		this.root = root;
+		// Both pieces live directly on <body>, so no region's layering or transform can put them behind (or mix them into) mirror text.
+		this.glow = document.createElement("div");
+		this.glow.className = "voice-glow";
+		document.body.append(this.glow, root);
 		this.render();
-		return root;
+		return document.createComment("MMM-Voice overlay is attached to body");
 	},
 
 	render () {
@@ -63,6 +67,7 @@ Module.register("MMM-Voice", {
 		const labels = { listening: "Listening…", thinking: "Thinking…", speaking: "Speaking", error: this.message || "Something went wrong" };
 		const shown = Object.hasOwn(labels, this.state);
 		this.root.className = `voice ${shown ? `on ${this.state}` : ""}`;
+		this.glow.className = `voice-glow${this.state === "listening" ? " on" : ""}`;
 		this.label.textContent = labels[this.state] || "";
 		const heard = this.config.showTranscript && this.heard && this.state !== "error" && shown ? `“${this.heard}”` : "";
 		this.sub.textContent = heard.length > 90 ? `${heard.slice(0, 88)}…”` : heard;
