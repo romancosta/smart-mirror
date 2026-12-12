@@ -291,6 +291,11 @@ const config = {
 			}
 		},
 		{
+			// Optional animated scene behind everything (beach, mountains, city, northern lights, desert), picked and dimmed on
+			// the phone page (Screen → Background). Off (plain black) until chosen. No screen position: it fills the screen.
+			module: "MMM-Backdrop"
+		},
+		{
 			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
 			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
 			// Small QR code to it left of the temperature, always on. A guest Wi-Fi QR (your image in data/) can be switched on beside it.

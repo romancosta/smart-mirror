@@ -1,0 +1,30 @@
+/* Full-screen scene behind every module. Dark and low-contrast on purpose: on a two-way mirror black stays a mirror. */
+.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 3s ease; }
+.backdrop > div { position: absolute; inset: 0; background: center bottom / cover no-repeat; }
+.backdrop [class] { will-change: transform, opacity; animation: var(--fx) ease-in-out infinite alternate; }
+
+.backdrop .twinkle { --fx: bd-fade 5s; }
+.backdrop .twinkle-alt { --fx: bd-fade 7s -3s; }
+.backdrop .shimmer { --fx: bd-shimmer 4s; }
+.backdrop .shimmer-alt { --fx: bd-shimmer 5s -2.5s; }
+.backdrop .wind { --fx: bd-wind 6s; transform-origin: center bottom; }
+.backdrop .drift { --fx: bd-drift 18s; }
+.backdrop .drift-alt { --fx: bd-drift 24s -12s; }
+.backdrop .ripple { --fx: bd-ripple 3s; transform-origin: center bottom; }
+.backdrop .flicker { --fx: bd-fade 9s; }
+.backdrop .flicker-alt { --fx: bd-fade 13s -6s; }
+.backdrop .aurora { --fx: bd-aurora 12s; }
+.backdrop .aurora-alt { --fx: bd-aurora 16s -8s; }
+.backdrop .meteor { animation: bd-meteor 14s linear infinite; opacity: 0; }
+
+@keyframes bd-fade { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes bd-shimmer { from { opacity: 1; transform: translateX(-10px); } to { opacity: 0.3; transform: translateX(10px); } }
+@keyframes bd-wind { from { transform: skewX(-0.8deg); } to { transform: skewX(1.2deg); } }
+@keyframes bd-drift { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
+@keyframes bd-ripple { from { transform: scaleY(1) translateX(-4px); } to { transform: scaleY(1.015) translateX(4px); } }
+@keyframes bd-aurora { from { opacity: 1; transform: translateX(-40px) scaleY(1); } to { opacity: 0.45; transform: translateX(40px) scaleY(1.08); } }
+@keyframes bd-meteor { /* one quick streak, then a long pause */
+	0%, 88% { opacity: 0; transform: translate(0, 0); }
+	90% { opacity: 1; }
+	95%, 100% { opacity: 0; transform: translate(-260px, 95px); }
+}

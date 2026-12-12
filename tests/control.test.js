@@ -39,7 +39,10 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, standings: { 360: 1 } });
+	assert.deepEqual(settings.sanitize({ background: { scene: "beach", level: 30 } }).background, { scene: "beach", level: 30 });
+	assert.deepEqual(settings.sanitize({ background: { scene: "../x", level: 5 } }).background, { scene: null, level: 50 });
+	assert.deepEqual(settings.sanitize({ background: { scene: "toString", level: 50.5 } }).background, { scene: null, level: 50 });
 	assert.deepEqual(settings.sanitize({ sounds: { enabled: false, volume: 40 } }).sounds, { enabled: false, volume: 40 });
 	assert.deepEqual(settings.sanitize({ sounds: { enabled: "no", play: "/etc/passwd", volume: 101 } }).sounds, { enabled: true, volume: null });
 	assert.equal(settings.sanitize({ sounds: { volume: "55; reboot" } }).sounds.volume, null);
@@ -163,6 +166,19 @@ test("controller: first run favours the config ticker; state lists the 4 teams w
 	assert.deepEqual(s.teams.map((t) => t.name), ["Man Utd", "Heat", "Canes", "Dolphins"]);
 	assert.deepEqual(s.teams[0].standings, ["Premier League", "Champions League"]);
 	assert.equal(s.news.enabled, false, "news is off by default");
+});
+
+test("controller: background scene and strength are checked, saved and sent to the mirror", () => {
+	assert.throws(() => controller().c.setBackground({ scene: "beach" }), /aren't set up/);
+	const { c, emitted, file } = controller({ backdrop: true });
+	assert.deepEqual(c.state().background.scenes.map((x) => x.name), ["beach", "mountains", "city", "aurora", "desert"]);
+	assert.equal(c.setBackground({ scene: "city" }).message, "City background.");
+	c.setBackground({ level: 35 });
+	assert.deepEqual(settings.load(file).background, { scene: "city", level: 35 });
+	assert.deepEqual(emitted.at(-1)[1].background, { scene: "city", level: 35 });
+	for (const bad of [{ scene: "space" }, { scene: "__proto__" }, { level: 5 }, { level: 101 }, { level: "50" }, {}]) assert.throws(() => c.setBackground(bad), /Unknown background|Bad/);
+	assert.equal(c.setBackground({ scene: null }).message, "Background off.");
+	assert.equal(settings.load(file).background.scene, null);
 });
 
 test("controller: a stock is added only after a live quote; bad format never reaches the network", async () => {

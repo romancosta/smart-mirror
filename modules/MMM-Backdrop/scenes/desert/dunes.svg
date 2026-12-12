@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMax slice">
+<defs></defs>
+<path d="M0 1420 C300 1330 620 1440 1080 1380 V1920 H0Z" fill="#2e1f1e"/><path d="M0 1560 C300 1470 520 1530 1080 1470 V1920 H0Z" fill="#1c1312"/>
+<path d="M760 1520 v-150 q0 -18 16 -18 q16 0 16 18 v150Z M760 1450 h-34 v-46 q0 -12 10 -12 q10 0 10 12 v30 h14Z M792 1430 h30 v-40 q0 -12 10 -12 q10 0 10 12 v56 h-50Z" fill="#0c0807"/>
+<path d="M0 1700 C300 1610 440 1700 1080 1640 V1920 H0Z" fill="#0b0807"/>
+</svg>

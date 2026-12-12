@@ -23,8 +23,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -70,6 +70,7 @@ class Controller {
 			egg: this.eggEnabled,
 			animations: this.eggEnabled ? ANIMATIONS : [],
 			brightness: this.brightness,
+			background: this.backdrop ? { ...s.background, scenes: Object.entries(settingsLib.SCENES).map(([name, d]) => ({ name, label: d.label })) } : null,
 			qr: this.qrVisible,
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible }
 		};
@@ -90,6 +91,7 @@ class Controller {
 			volume: (b) => this.setVolume(b),
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b),
+			background: (b) => this.setBackground(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -250,6 +252,19 @@ class Controller {
 			this.emit("CONTROL_ACTION", { kind: "team", action: "open", team: t.key, standings: choice, keepTimer: true, seconds: Math.ceil((this.detail.until - this.now()) / 1000) });
 		}
 		return {};
+	}
+
+	/** {scene: name | null (off)} and/or {level: 10-100}: the animated scene behind the modules (MMM-Backdrop). Saved. */
+	setBackground ({ scene, level }) {
+		if (!this.backdrop) throw userError("Backgrounds aren't set up on this mirror.", 404);
+		const bg = this.settings.background;
+		if (scene !== undefined && scene !== null && !Object.hasOwn(settingsLib.SCENES, scene)) throw userError("Unknown background.");
+		if (level !== undefined && !settingsLib.validLevel(level)) throw userError("Bad strength.");
+		if (scene === undefined && level === undefined) throw userError("Bad value.");
+		if (scene !== undefined) bg.scene = scene;
+		if (level !== undefined) bg.level = level;
+		this.persist();
+		return scene === undefined ? {} : { message: scene ? `${settingsLib.SCENES[scene].label} background.` : "Background off." };
 	}
 
 	/** The unmarked egg at the bottom of the phone page. */

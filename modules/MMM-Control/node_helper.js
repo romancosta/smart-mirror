@@ -77,6 +77,7 @@ module.exports = NodeHelper.create({
 			defaultSymbols: stockList({ symbol: "UNH", ...(stock && stock.config) }),
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
 			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
+			backdrop: Boolean(moduleConfig("MMM-Backdrop")),
 			soundEvents: moduleConfig("MMM-Sounds") ? soundsLib.EVENTS : [],
 			soundQuiet: quietText(moduleConfig("MMM-Sounds")),
 			testSound: (event) => new Promise((resolve) => { // answered by MMM-Sounds' helper over the in-process bus

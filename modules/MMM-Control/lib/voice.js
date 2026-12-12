@@ -5,6 +5,7 @@
 
 const { EventEmitter } = require("node:events");
 const { ANIMATIONS } = require("./controller");
+const { SCENES } = require("./settings");
 
 const KEY = Symbol.for("smart-mirror.voice.bus"); // MMM-Voice's helper asks, MMM-Control's helper answers
 globalThis[KEY] = globalThis[KEY] || new EventEmitter().setMaxListeners(5);
@@ -30,6 +31,10 @@ function tools (c) {
 		tool("hide_news_topic", "Hide (or stop hiding) news stories that mention a word or short phrase.",
 			{ word: { type: "string" }, hide: bool("true = hide stories with it, false = stop hiding them") })
 	];
+	if (c.backdrop) {
+		t.push(tool("set_background", "Show an animated scene behind everything on the mirror, or turn it off (plain black).",
+			{ scene: { type: "string", enum: ["off", ...Object.keys(SCENES)], description: Object.entries(SCENES).map(([k, d]) => `${k} = ${d.label}`).join("; ") } }));
+	}
 	if (c.teams.length) {
 		t.push(tool("show_team", "Expand a team's panel (next games, standings) on the mirror for a minute, or close it.",
 			{ team: { type: "string", enum: c.teams.map((x) => x.name) }, show: bool("true = expand, false = close") }));
@@ -60,6 +65,7 @@ function status (c) {
 		`news ${s.news.enabled ? "on" : "off"}${s.news.hide.length ? ` (hiding: ${s.news.hide.join(", ")})` : ""}`,
 		c.soundEvents.length ? `game sounds ${s.sounds.enabled ? "on" : "off"}` : null,
 		`expanded panel ${open}`,
+		s.background ? `background ${s.background.scene || "off"}` : null,
 		`remote QR ${s.qr ? "shown" : "hidden"}`,
 		s.wifi.available ? `guest Wi-Fi QR ${s.wifi.visible ? "shown" : "hidden"}` : null
 	];
@@ -110,6 +116,7 @@ async function run (c, name, a = {}) {
 			return { ok: true, message: `Volume is now ${v}%.` };
 		}
 		case "set_game_sounds": return say(await cmd.sounds({ enabled: a.on === true }), "Done.");
+		case "set_background": return say(await cmd.background({ scene: a.scene === "off" ? null : a.scene }), "Done.");
 		case "play_animation": {
 			if (a.name === "random") return say(await cmd.egg(), "Playing.");
 			return say(await cmd.animation({ name: a.name }), "Playing.");

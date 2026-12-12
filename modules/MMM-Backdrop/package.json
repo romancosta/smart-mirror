@@ -1,0 +1,7 @@
+{
+  "name": "mmm-backdrop",
+  "version": "1.0.0",
+  "description": "Animated background scenes for the smart mirror, picked from the phone page (no dependencies)",
+  "private": true,
+  "license": "MIT"
+}

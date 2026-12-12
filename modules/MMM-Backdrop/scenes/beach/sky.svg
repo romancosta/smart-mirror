@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1920"><stop offset="0" stop-color="#000"/><stop offset="0.45" stop-color="#000"/><stop offset="0.6" stop-color="#0c0a19"/><stop offset="0.68" stop-color="#251832"/><stop offset="0.705" stop-color="#4b2c3c"/><stop offset="0.7239583333333334" stop-color="#6e4040"/></linearGradient><linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1920"><stop offset="0.7239583333333334" stop-color="#2a1f2e"/><stop offset="0.8" stop-color="#121019"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#9a6248" stop-opacity="0.55"/><stop offset="1" stop-color="#9a6248" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1390" fill="url(#sky)"/>
+<ellipse cx="540" cy="1390" rx="520" ry="260" fill="url(#glow)"/>
+<circle cx="540" cy="1390" r="62" fill="#a06a4c"/>
+<rect y="1390" width="1080" height="530" fill="url(#sea)"/>
+</svg>

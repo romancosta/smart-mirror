@@ -18,7 +18,7 @@ function controller (over = {}) {
 	const emitted = [];
 	const c = new Controller({
 		config: { panelSeconds: 60, brightnessMin: 10, quoteChecksPerMinute: 10 }, defaultSymbols: ["UNH"], teams: TEAMS, fantasy: true,
-		soundEvents: ["tipoff"], eggEnabled: true, settingsFile: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "voice-")), "s.json"), log: quiet,
+		soundEvents: ["tipoff"], eggEnabled: true, backdrop: true, settingsFile: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "voice-")), "s.json"), log: quiet,
 		fetchQuote: async ({ symbol }) => { if (symbol === "ZZZZQ") throw new Error("no"); return { symbol, name: `${symbol} Corp`, assetClass: "stocks" }; },
 		volume: { set: async () => {}, get: async () => 40 },
 		emit: (n, p) => emitted.push([n, p]),
@@ -33,21 +33,21 @@ test("voice: tools are a fixed, strict allowlist built from what this mirror has
 	const { c } = controller();
 	const t = voice.tools(c);
 	assert.deepEqual(t.map((x) => x.name), ["set_screen_power", "set_brightness", "set_qr_code", "change_stocks", "set_news", "hide_news_topic",
-		"show_team", "set_standings_table", "show_fantasy", "set_volume", "set_game_sounds", "play_animation"]);
+		"set_background", "show_team", "set_standings_table", "show_fantasy", "set_volume", "set_game_sounds", "play_animation"]);
 	for (const x of t) {
 		assert.equal(x.strict, true);
 		assert.equal(x.input_schema.additionalProperties, false);
 		assert.deepEqual(x.input_schema.required, Object.keys(x.input_schema.properties));
 	}
 	assert.deepEqual(t.find((x) => x.name === "show_team").input_schema.properties.team.enum, ["Man Utd", "Heat", "Canes", "Dolphins"]);
-	const bare = controller({ teams: [], fantasy: false, soundEvents: [], eggEnabled: false, volume: null }).c;
+	const bare = controller({ backdrop: false, teams: [], fantasy: false, soundEvents: [], eggEnabled: false, volume: null }).c;
 	assert.deepEqual(voice.tools(bare).map((x) => x.name), ["set_screen_power", "set_brightness", "set_qr_code", "change_stocks", "set_news", "hide_news_topic"]);
 });
 
 test("voice: status line gives the starting point for relative changes", async () => {
 	const { c } = controller();
 	await voice.run(c, "set_brightness", { percent: 70 });
-	assert.match(voice.status(c), /^brightness 70%; volume 40%; stocks UNH; news off; game sounds on; expanded panel none; remote QR shown$/);
+	assert.match(voice.status(c), /^brightness 70%; volume 40%; stocks UNH; news off; game sounds on; expanded panel none; background off; remote QR shown$/);
 });
 
 test("voice: screen, brightness (clamped), QR", async () => {
@@ -97,6 +97,9 @@ test("voice: news, hidden topics, volume, sounds, animations; anything else is r
 	await voice.run(c, "play_animation", { name: "random" });
 	await assert.rejects(voice.run(c, "play_animation", { name: "../x" }), /Unknown animation/);
 	assert.deepEqual(actions(emitted).filter((a) => a.kind === "egg"), [{ kind: "egg", act: "moonwalk" }, { kind: "egg" }]);
+	assert.equal((await voice.run(c, "set_background", { scene: "aurora" })).message, "Northern lights background.");
+	await voice.run(c, "set_background", { scene: "off" });
+	assert.equal(c.settings.background.scene, null);
 	await assert.rejects(voice.run(c, "run_shell", { cmd: "reboot" }), /isn't something I can do/);
 });
 
@@ -104,7 +107,7 @@ test("voice: the bus answers catalog / status / command, errors become messages"
 	const { c } = controller();
 	voice.serve(c, quiet);
 	const ask = (...a) => new Promise((resolve) => voice.bus.emit(...a, resolve));
-	assert.equal((await ask("catalog")).length, 12);
+	assert.equal((await ask("catalog")).length, 13);
 	assert.match(await ask("status"), /^brightness 100%/);
 	assert.deepEqual(await ask("command", "set_brightness", { percent: 40 }), { ok: true, message: "Brightness is now 40%." });
 	assert.deepEqual(await ask("command", "show_team", { team: "Nope", show: true }), { ok: false, message: "I don't know that team." });
