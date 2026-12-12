@@ -1,0 +1,7 @@
+{
+  "name": "mmm-usage",
+  "version": "1.0.0",
+  "description": "API usage and limits for the smart mirror (no dependencies)",
+  "private": true,
+  "license": "MIT"
+}

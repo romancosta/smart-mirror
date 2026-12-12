@@ -33,7 +33,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -51,6 +51,9 @@ function dedupeWords (words) {
 }
 
 const validSeconds = (v) => Number.isInteger(v) && v >= PHOTO_SECONDS[0] && v <= PHOTO_SECONDS[1];
+/** Dollars for the usage reading: 0.01-100000, rounded to cents; anything else → null (not set). */
+const validDollars = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0.01 && v <= 100000 ? Math.round(v * 100) / 100 : null);
+const DATE_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const validLevel = (v) => Number.isInteger(v) && v >= LEVEL_MIN && v <= 100;
 
 /** Always returns a complete, valid settings object built only from fields that pass validation. */
@@ -89,6 +92,11 @@ function sanitize (raw) {
 		const keep = r.photo.keep && typeof r.photo.keep === "object" && !Array.isArray(r.photo.keep) ? r.photo.keep : {};
 		for (const [id, d] of Object.entries(keep)) if (PHOTO_ID_RE.test(id) && KEEP_DAYS.includes(d) && d !== DEFAULT_KEEP) out.photo.keep[id] = d;
 	}
+	if (r.usage && typeof r.usage === "object") {
+		out.usage.balance = validDollars(r.usage.balance);
+		out.usage.budget = validDollars(r.usage.budget);
+		out.usage.since = DATE_RE.test(String(r.usage.since)) ? r.usage.since : null;
+	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
 			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;
@@ -115,4 +123,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { SCENES, validLevel, validSeconds, PHOTO_SECONDS, KEEP_DAYS, DEFAULT_KEEP, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };
+module.exports = { SCENES, validDollars, DATE_RE, validLevel, validSeconds, PHOTO_SECONDS, KEEP_DAYS, DEFAULT_KEEP, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

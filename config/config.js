@@ -88,6 +88,15 @@ const config = {
 			}
 		},
 		{
+			// API usage, beside the temperature gauge: the limit you're closest to (Claude credit, monthly budget or
+			// ElevenLabs credits), as a percentage. Phone Info → API usage: enter the credit you loaded and open the
+			// full table (day/week/month/year/all time) in the middle of the screen. Claude cost is estimated from
+			// the voice assistant's logged token counts (data/voice-usage.jsonl); ElevenLabs credits come from its API.
+			module: "MMM-Usage",
+			position: "top_left",
+			config: { warnPct: 80, defaultModel: "claude-sonnet-5-5" }
+		},
+		{
 			// Album art, title, artist and progress while Spotify plays on the mirror (see scripts/setup-music.sh); hidden otherwise.
 			// Fed by the voice assistant's Spotify updates, so it costs nothing extra. enabled: false = never show it.
 			module: "MMM-NowPlaying",

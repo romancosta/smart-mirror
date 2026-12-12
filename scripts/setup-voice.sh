@@ -4,6 +4,8 @@
 #   ~/smart-mirror/scripts/setup-voice.sh --keys     enter new keys / a new voice (replaces the saved ones)
 #   ~/smart-mirror/scripts/setup-voice.sh --wake-word  use your own wake phrase ("Hey Mirror"): a Picovoice keyword file
 #                                                      copied to ~/smart-mirror/data/wake-word.ppn + your Picovoice AccessKey
+#   ~/smart-mirror/scripts/setup-voice.sh --usage-key  optional: an Anthropic Admin API key, so the usage reading shows
+#                                                      your organization's real Claude spend instead of an estimate
 #   ~/smart-mirror/scripts/setup-voice.sh --refresh  only refresh the Python packages (update.sh runs this)
 # Keys are saved ONLY in ~/smart-mirror/data/voice.env (readable by you alone, never committed) and are never printed.
 set -euo pipefail
@@ -41,7 +43,7 @@ if [ "$MODE" = "--refresh" ]; then
 	exit 0
 fi
 
-[ "$MODE" = "--keys" ] || install_python
+[ "$MODE" = "--keys" ] || [ "$MODE" = "--usage-key" ] || install_python
 
 get_key () { [ -f "$KEYS_FILE" ] && sed -n "s/^$1=//p" "$KEYS_FILE" | tail -n1 || true; }
 # set_key NAME VALUE: add or replace one line of data/voice.env (owner-only), keeping the others
@@ -56,6 +58,26 @@ restart_mirror () {
 		pm2 restart magicmirror --update-env > /dev/null && log "Mirror restarted. $1"
 	fi
 }
+
+# ---- Anthropic Admin API key (real spend for MMM-Usage) ---------------------------------------------------------
+if [ "$MODE" = "--usage-key" ]; then
+	ADMIN_KEY=""
+	ask_secret ADMIN_KEY "Paste your Anthropic Admin API key, sk-ant-admin... (typing is hidden; Enter alone removes the saved one)"
+	if [ -z "$ADMIN_KEY" ]; then set_key ANTHROPIC_ADMIN_KEY ""; log "Admin key removed: the usage reading estimates Claude spend."; restart_mirror ""; exit 0; fi
+	[[ "$ADMIN_KEY" =~ ^sk-ant-admin[A-Za-z0-9_-]+$ ]] || die "That isn't an Admin API key (it starts with sk-ant-admin). Create one at platform.claude.com/keys/admin-keys."
+	HDR="$(mktemp)"; chmod 600 "$HDR"; trap 'rm -f "$HDR"' EXIT
+	printf 'x-api-key: %s\nanthropic-version: 2026-10-21\nanthropic-beta: analytics-usage-cost-2026-08-24\n' "$ADMIN_KEY" > "$HDR"
+	code="$(curl -s -o /dev/null -w '%{http_code}' -H @"$HDR" "https://api.anthropic.com/v1/organizations/analytics/cost?starting_at=$(date -u +%Y-%m-01)T00:00:00Z" || echo 000)"
+	case "$code" in
+		200) log "Admin key works" ;;
+		401 | 403) die "Anthropic refused that key ($code). It must be an Admin key of your organization." ;;
+		*) warn "Couldn't check the key (answer $code); saving it anyway" ;;
+	esac
+	set_key ANTHROPIC_ADMIN_KEY "$ADMIN_KEY"
+	log "Saved to $KEYS_FILE (only you can read it)"
+	restart_mirror "The usage reading now shows your real Claude spend."
+	exit 0
+fi
 
 # ---- custom wake word -------------------------------------------------------------------------------------------
 if [ "$MODE" = "--wake-word" ]; then

@@ -67,7 +67,7 @@ button.on { background: var(--fg); color: #000; font-weight: 600; }
 .big-seg svg { width: 24px; height: 24px; }
 
 /* Inputs */
-input[type="text"], input[type="password"], select {
+input[type="text"], input[type="password"], input[type="date"], select {
 	font: inherit; font-size: 17px; min-height: 48px; padding: 10px 14px; border-radius: 12px;
 	border: 1px solid #2a2a2a; background: #0b0b0b; color: var(--fg); min-width: 0; width: 100%;
 }
@@ -176,3 +176,11 @@ label.button input { display: none; }
 .photo-confirm { display: flex; gap: 8px; margin: 10px 0; }
 .photo-confirm > button { flex: 1; }
 button.danger { background: #b3261e; color: #fff; font-weight: 600; }
+
+/* API usage card */
+.usage-limits { padding: 10px 0 0; }
+.usage-limit { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; margin-bottom: 12px; }
+.usage-limit .bar { grid-column: 1 / -1; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+.usage-limit .bar span { display: block; height: 100%; background: #ddd; }
+.usage-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 0 4px; }
+.usage-form button { grid-column: 1 / -1; min-height: 48px; }

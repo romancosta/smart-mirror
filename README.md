@@ -13,6 +13,7 @@ Pure black, white/grey text, clear centre for your reflection. Top-left: clock +
 | Today's high tides | NOAA CO-OPS station 8722979 Hollywood Beach (`modules/MMM-Tides`) | none |
 | Fantasy basketball: both scores, projected week finals, win probability | ESPN (public league) via your `fantasy-basketball-gm` model, run on the Pi (`modules/MMM-Fantasy`) | none |
 | Phone page: stock picker, team details, news toggle, screen on/off (`modules/MMM-Control`) | LAN only, optional PIN | none |
+| API usage: the limit closest to being reached (Claude balance, monthly budget, ElevenLabs credits) beside the temperature gauge; full table by day/week/month/year from the phone or by voice (`modules/MMM-Usage`) | Claude cost estimated from the voice assistant's own token log at list prices (`lib/pricing.js`); ElevenLabs plan API | the voice keys (optional Anthropic Admin key: `setup-voice.sh --usage-key`) |
 | Phone control (module show/hide) | MMM-Remote-Control, LAN only | none |
 
 Pinned versions (`versions.env`): MagicMirror v2.38.0, MMM-Remote-Control v6.2.0, Node 22, pm2 7.1.2, fantasy-basketball-gm commit `a6d301b`.

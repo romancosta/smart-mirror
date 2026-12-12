@@ -45,6 +45,7 @@ function tools (c) {
 		}
 	}
 	if (c.fantasy) t.push(tool("show_fantasy", "Expand the fantasy basketball (NBA) matchup on the mirror for a minute, or close it. This is the only fantasy league on the mirror: there is no fantasy football. Use it for any request about \"fantasy\", \"my fantasy team\" or \"my matchup\".", { show: bool("true = expand, false = close") }));
+	if (c.usage) t.push(tool("show_usage", "Expand the API usage table (Claude and ElevenLabs spend and credits, by day, week, month, year) on the mirror for a minute, or close it.", { show: bool("true = expand, false = close") }));
 	if (c.volume) t.push(tool("set_volume", `Set the speaker volume, 0-100 percent. Relative requests: "a bit" = about 10 points from the current level.`, { percent: { type: "integer" } }));
 	if (c.soundEvents.length) t.push(tool("set_game_sounds", "Turn the game and fantasy sound cues on or off.", { on: bool("true = on") }));
 	if (c.eggEnabled) {
@@ -110,6 +111,7 @@ async function run (c, name, a = {}) {
 			return { ok: true, message: `${t.name} panel shows the ${a.table} table.` };
 		}
 		case "show_fantasy": return say(await cmd.fantasy({ action: a.show ? "open" : "close" }), a.show ? "Fantasy matchup expanded." : "Closed.");
+		case "show_usage": return say(await cmd.usage({ action: a.show ? "open" : "close" }), a.show ? "Usage expanded." : "Closed.");
 		case "set_volume": {
 			const v = clampInt(a.percent, 0, 100);
 			await cmd.volume({ value: v });
