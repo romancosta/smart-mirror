@@ -15,6 +15,7 @@ const blank = () => ({ cost: 0, calls: 0, searches: 0, chars: 0, stt: 0 });
 const pad = (v) => String(v).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const money = (v) => `$${v.toFixed(2)}`;
+const shortDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** Claude cost and counts for one log line. Lines from before per-model counts were logged: the configured model. */
 function lineTotals (line, defaultModel) {
@@ -148,14 +149,17 @@ class Tracker {
 		const limits = [];
 		if (settings.balance > 0) {
 			const used = real && real.since !== null ? real.since : this.sum(settings.since).cost;
-			limits.push({ id: "credit", name: "Claude", label: "Claude credit", pct: used / settings.balance * 100, short: `${money(Math.max(0, settings.balance - used))} left`, text: `${real ? "" : "about "}${money(Math.max(0, settings.balance - used))} left (${money(settings.balance)}${settings.since ? ` on ${new Date(`${settings.since}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""})` });
+			limits.push({ id: "credit", name: "Claude", label: "Claude credit", pct: used / settings.balance * 100, short: `${money(Math.max(0, settings.balance - used))} left`, when: `of ${money(settings.balance)}`, text: `${real ? "" : "about "}${money(Math.max(0, settings.balance - used))} left (${money(settings.balance)}${settings.since ? ` on ${shortDate(new Date(`${settings.since}T12:00:00`))}` : ""})` });
 		}
-		if (settings.budget > 0) limits.push({ id: "budget", name: "Budget", label: "Monthly budget", pct: month / settings.budget * 100, short: `${money(month)} of ${money(settings.budget)}`, text: `${money(month)} of ${money(settings.budget)} this month` });
+		if (settings.budget > 0) {
+			const reset = shortDate(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+			limits.push({ id: "budget", name: "Budget", label: "Monthly budget", pct: month / settings.budget * 100, short: `${money(month)} of ${money(settings.budget)}`, when: `resets ${reset}`, text: `${money(month)} of ${money(settings.budget)} this month, resets ${reset}` });
+		}
 		if (this.voice && this.voice.limit > 0) {
 			const v = this.voice;
-			const reset = v.resetUnix ? new Date(v.resetUnix * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null;
+			const reset = v.resetUnix ? shortDate(new Date(v.resetUnix * 1000)) : null;
 			const k = (x) => (x >= 10000 ? `${Math.round(x / 1000)}k` : x.toLocaleString("en-US"));
-			limits.push({ id: "voice", name: "Voice", label: "ElevenLabs credits", pct: v.count / v.limit * 100, short: `${k(v.limit - v.count)} left`, text: `${v.count.toLocaleString("en-US")} of ${v.limit.toLocaleString("en-US")} used${reset ? `, resets ${reset}` : ""}` });
+			limits.push({ id: "voice", name: "Voice", label: "ElevenLabs credits", pct: v.count / v.limit * 100, short: `${k(v.limit - v.count)} left`, when: reset ? `resets ${reset}` : `of ${k(v.limit)}`, text: `${v.count.toLocaleString("en-US")} of ${v.limit.toLocaleString("en-US")} used${reset ? `, resets ${reset}` : ""}` });
 		}
 		for (const l of limits) l.pct = Math.round(l.pct * 10) / 10;
 		const top = limits.reduce((a, b) => (!a || b.pct > a.pct ? b : a), null);

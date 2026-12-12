@@ -68,6 +68,7 @@ Module.register("MMM-Usage", {
 			this.el("div", "us-pct", `${Math.round(top.pct)}%`, mini);
 			this.bar(top.pct, mini);
 			this.el("div", "us-sub", top.short, mini);
+			this.el("div", "us-when", top.when, mini); // when it resets, or the total for a balance that doesn't
 		} else { // no limit known yet: this month's estimated Claude spend
 			this.el("div", "us-name", "API", mini);
 			this.el("div", "us-pct", `$${d.month.toFixed(2)}`, mini);

@@ -62,6 +62,7 @@ test("tracker: limits — credit left since it was loaded, monthly budget, Eleve
 	const s = t.summary({ balance: 10, since: "2026-12-05", budget: 5 });
 	assert.deepEqual(s.limits.map((l) => [l.id, l.pct]), [["credit", 20], ["budget", 80], ["voice", 70]]);
 	assert.equal(s.top.id, "budget");
+	assert.deepEqual(s.limits.map((l) => l.when), ["of $10.00", "resets Jan 1", `resets ${new Date(1798000000 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`]);
 	assert.equal(s.limits[0].text, "about $8.00 left ($10.00 on Dec 5)");
 	assert.ok(!JSON.stringify(s).includes("secret"), "keys never reach the screen or phone");
 	await t.refreshVoice(); assert.equal(seen.length, 1, "at most every 15 minutes");

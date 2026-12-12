@@ -8,6 +8,7 @@
 .usage .us-name { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2; }
 .usage .us-pct { font-size: 24px; line-height: 1.1; color: var(--color-text); }
 .usage .us-sub { font-size: 12px; letter-spacing: 0.04em; line-height: 1.3; }
+.usage .us-when { font-size: 11px; letter-spacing: 0.04em; line-height: 1.2; color: #666; }
 .usage .warn .us-pct, .usage .warn .us-sub { color: var(--color-text-bright); }
 /* Bars are drawn with borders: custom.css keeps every module background transparent. */
 .usage .us-bar { position: relative; height: 0; border-top: 3px solid #333; margin: 4px 0; }
