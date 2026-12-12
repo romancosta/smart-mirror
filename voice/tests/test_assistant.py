@@ -33,10 +33,11 @@ class FakeSpeech:
     def __init__(self, heard="what's the weather", fail_voice=False):
         self.heard, self.fail_voice, self.spoken = heard, fail_voice, []
     def transcribe(self, pcm): return self.heard
-    def speak(self, text, previous_text="", cache=False):
+    def speak(self, text, previous_text="", cache=False, **voice):
         if self.fail_voice:
             raise SpeechError("voice: quota")
         self.spoken.append(text)
+        self.voices = getattr(self, "voices", []) + [voice]
         yield b"\x00\x00" * 10
 
 
@@ -113,6 +114,14 @@ class AssistantTest(unittest.TestCase):
         a.music = None
         events(a.wait_for_wake)
         self.assertEqual(next(a.wake.scores, "done"), "done")
+
+    def test_greeting_replaces_chime_and_spanish_gets_its_voice(self):
+        a = make(cfg={"greetings": ["¿Qué bola, asere?"], "spanishVoiceId": "es-voice"}, vad=FakeVad(set()))
+        a.drain = lambda: a.speech.spoken.append("<drained>")
+        events(a.converse)
+        self.assertEqual(a.speech.spoken[:2], ["¿Qué bola, asere?", "<drained>"])  # said, then the mic's copy dropped
+        self.assertEqual(a.speech.voices[0], {"model": "eleven_v4", "language": "es", "voice_id": "es-voice"})
+        self.assertEqual(a._greeting_voice("Hey, what's up?")["voice_id"], None)
 
     def test_nobody_talks(self):
         a = make(vad=FakeVad(set()))

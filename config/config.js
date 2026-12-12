@@ -340,6 +340,9 @@ const config = {
 				localCommands: true, // simple commands, the time and the date are handled on the Pi with no Claude (false = always ask Claude)
 				voiceId: "onwK4e9ZLuTAKqWW03F9", // ElevenLabs voice: Daniel, a built-in "Default" voice (free plan OK; Voice Library voices need a paid plan). null = the one saved by setup-voice.sh
 				ttsModel: "eleven_flash_v2_5",
+				// Said at random after the wake word, instead of the chime ([] = chime). Lines with ¿ ¡ ñ or accents use spanishVoiceId.
+				greetings: ["Hey, what's up?", "Yo, what's good?", "Hey! How can I help?", "¿Qué bola, asere?", "Dímelo.", "¿Qué hay, socio?"],
+				spanishVoiceId: null, // a native Spanish ElevenLabs voice for those lines (null = the voice above, with a slight accent)
 				bottom: 60 // px from the bottom of the screen
 			}
 		},
