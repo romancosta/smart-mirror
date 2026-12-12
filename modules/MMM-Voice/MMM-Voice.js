@@ -1,5 +1,6 @@
 /* MMM-Voice — a small pill at the bottom of the mirror while the voice assistant is busy:
  * pulsing ring = listening, three dots = thinking, moving bars = speaking. Hidden when idle.
+ * A blue glow pulses around the screen edge while listening.
  * The assistant itself runs in voice/ (Python), started by this module's node helper. */
 Module.register("MMM-Voice", {
 	defaults: {
@@ -54,12 +55,12 @@ Module.register("MMM-Voice", {
 		this.sub.className = "voice-heard";
 		root.append(pill, this.sub);
 		this.root = root;
-		// Both pieces live directly on <body>, so no region's layering or transform can put them behind (or mix them into) mirror text.
+		// On <body>, so no region can layer mirror text over them.
 		this.glow = document.createElement("div");
 		this.glow.className = "voice-glow";
 		document.body.append(this.glow, root);
 		this.render();
-		return document.createComment("MMM-Voice overlay is attached to body");
+		return document.createElement("div");
 	},
 
 	render () {
