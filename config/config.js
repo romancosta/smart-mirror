@@ -296,6 +296,11 @@ const config = {
 			module: "MMM-Backdrop"
 		},
 		{
+			// One photo sent from the phone page (Screen → Photo), shown in the empty band between the top widgets and the
+			// sports rows; it sizes itself to that band. Saved as ~/smart-mirror/data/photo.jpg (Remove deletes it).
+			module: "MMM-Photo"
+		},
+		{
 			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
 			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
 			// Small QR code to it left of the temperature, always on. A guest Wi-Fi QR (your image in data/) can be switched on beside it.

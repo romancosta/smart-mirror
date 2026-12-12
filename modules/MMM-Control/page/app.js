@@ -215,8 +215,63 @@ function render () {
 		if (document.activeElement !== $("bg-level")) $("bg-level").value = String(bg.level);
 		$("bg-level-val").textContent = `${$("bg-level").value}%`;
 	}
+	renderPhoto(state.photo);
 	$("wifi-group").hidden = !(state.wifi && state.wifi.available);
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
+}
+
+/** Photo card: thumbnail (fetched with the session cookie), Choose ↔ Replace, Remove. */
+function renderPhoto (p) {
+	$("photo-group").hidden = !p;
+	if (!p) return;
+	const thumb = $("photo-thumb");
+	thumb.hidden = !p.present;
+	if (p.present && thumb.dataset.v !== String(p.version)) { thumb.dataset.v = String(p.version); thumb.src = `/control/api/photo?v=${p.version}`; }
+	$("photo-pick-text").textContent = p.present ? "Replace" : "Choose photo";
+	$("photo-clear").hidden = !p.present;
+	$("photo-hint").hidden = p.present;
+}
+
+const PHOTO_MAX_SIDE = 1280; // px; the mirror shows it at most ~900 px tall
+/** Shrinks and re-encodes the picked image to a JPEG (also drops its location and other metadata). */
+async function shrinkPhoto (file) {
+	const url = URL.createObjectURL(file);
+	try {
+		const img = new Image();
+		img.src = url;
+		await img.decode(); // browsers apply the camera's rotation here
+		const k = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+		canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+		canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+		const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+		if (!blob) throw new Error();
+		return blob;
+	} catch { throw new Error("Couldn't read that image. Try another photo."); } finally { URL.revokeObjectURL(url); }
+}
+
+async function uploadPhoto (file) {
+	if (!file || busy) return;
+	if (!/^image\//.test(file.type || "image/")) { status("Pick a photo.", true); return; }
+	busy = true;
+	$("photo-pick").classList.add("busy");
+	status("Sending photo…");
+	try {
+		const blob = await shrinkPhoto(file);
+		const res = await fetch("/control/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": csrf }, body: blob, credentials: "same-origin" });
+		let data = {};
+		try { data = await res.json(); } catch { /* non-JSON error page */ }
+		if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
+		state = data; render();
+		status(data.message || "Photo on the mirror.");
+	} catch (e) {
+		status(e.message, true);
+	} finally {
+		busy = false;
+		$("photo-pick").classList.remove("busy");
+		$("photo-file").value = "";
+	}
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -262,6 +317,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("brightness").addEventListener("input", (e) => { $("brightness-val").textContent = `${e.currentTarget.value}%`; });
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
+	$("photo-file").addEventListener("change", (e) => uploadPhoto(e.currentTarget.files[0]));
+	$("photo-clear").addEventListener("click", (e) => run("photo", { action: "clear" }, e.currentTarget));
 	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
 	$("bg-level").addEventListener("input", (e) => { $("bg-level-val").textContent = `${e.currentTarget.value}%`; });
 	$("bg-level").addEventListener("change", (e) => run("background", { level: Number(e.currentTarget.value) }));

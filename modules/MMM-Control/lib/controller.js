@@ -23,8 +23,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -72,7 +72,8 @@ class Controller {
 			brightness: this.brightness,
 			background: this.backdrop ? { ...s.background, scenes: Object.entries(settingsLib.SCENES).map(([name, d]) => ({ name, label: d.label })) } : null,
 			qr: this.qrVisible,
-			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible }
+			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
+			photo: this.photo ? this.photo.info() : null
 		};
 	}
 
@@ -92,6 +93,7 @@ class Controller {
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b),
 			background: (b) => this.setBackground(b),
+			photo: (b) => this.photoAction(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -265,6 +267,23 @@ class Controller {
 		if (level !== undefined) bg.level = level;
 		this.persist();
 		return scene === undefined ? {} : { message: scene ? `${settingsLib.SCENES[scene].label} background.` : "Background off." };
+	}
+
+	/** A new photo from the phone (already a small JPEG): saved to data/, shown on the mirror. */
+	uploadPhoto (buf) {
+		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
+		this.photo.save(buf); // throws (415) on anything that isn't a JPEG
+		this.emit("CONTROL_PHOTO", { src: this.photo.dataUrl() });
+		return { message: "Photo on the mirror." };
+	}
+
+	/** {action: "clear"}: takes the photo off the mirror and deletes the file. */
+	photoAction ({ action }) {
+		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
+		if (action !== "clear") throw userError("Bad value.");
+		this.photo.clear();
+		this.emit("CONTROL_PHOTO", { src: null });
+		return { message: "Photo removed." };
 	}
 
 	/** The unmarked egg at the bottom of the phone page. */

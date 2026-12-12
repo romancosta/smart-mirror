@@ -14,6 +14,7 @@ const { fetchQuote } = require("../MMM-Stock/lib/sources");
 const { stockList } = require("../MMM-Stock/lib/list");
 const soundsBus = require("../MMM-Sounds/lib/bus");
 const { Volume } = require("./lib/volume");
+const { PhotoStore, MAX_BYTES: PHOTO_MAX } = require("./lib/photo");
 const voice = require("./lib/voice");
 const soundsLib = require("../MMM-Sounds/lib/detect");
 const soundDefaults = require("../MMM-Sounds/lib/defaults");
@@ -91,6 +92,7 @@ module.exports = NodeHelper.create({
 			},
 			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
 			wifiQr: () => wifiQrImage(),
+			photo: moduleConfig("MMM-Photo") ? (this.photo = new PhotoStore()) : null,
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
 		});
@@ -103,6 +105,7 @@ module.exports = NodeHelper.create({
 			commandLimiter: new RateLimiter(this.cfg.commandsPerMinute, 60 * 1000),
 			commands: this.controller.commands(),
 			state: () => this.controller.state(),
+			photo: this.photo ? { read: () => this.photo.read(), upload: (buf) => this.controller.uploadPhoto(buf), maxBytes: PHOTO_MAX } : null,
 			log: Log
 		});
 
@@ -119,6 +122,7 @@ module.exports = NodeHelper.create({
 		try {
 			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
 		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
+		if (this.photo) this.sendSocketNotification("CONTROL_PHOTO", { src: this.photo.dataUrl() }); // the photo from the phone, if any
 		this.sendSocketNotification("CONTROL_WIFI_QR", { src: wifiQrImage() }); // the guest Wi-Fi QR image, if you put one in data/
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "wifi", visible: this.controller.wifiVisible });
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", visible: this.controller.qrVisible }); // a reloaded page keeps the phone's choice

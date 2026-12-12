@@ -14,6 +14,7 @@ const { Security, RateLimiter, loadSecret, parsePin, COOKIE } = require(path.joi
 const { Controller, teamsFrom } = require(path.join(CTL, "lib", "controller"));
 const routes = require(path.join(CTL, "lib", "routes"));
 const net = require(path.join(CTL, "lib", "net"));
+const { PhotoStore, isJpeg, MAX_BYTES: PHOTO_MAX } = require(path.join(CTL, "lib", "photo"));
 const src = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "sources"));
 const { StockStore } = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "store"));
 const mmConfig = require(path.join(ROOT, "config", "config.js"));
@@ -323,11 +324,13 @@ async function server (t, { pin = "", ...over } = {}) {
 	let express;
 	try { express = require(path.join(ROOT, "MagicMirror", "node_modules", "express")); } catch { t.skip("run `npm run dev:setup` first"); return null; }
 	const app = express();
-	const { c } = controller(over);
+	const photo = new PhotoStore(path.join(tmp(), "photo.jpg"));
+	const { c, emitted } = controller({ ...over, photo });
 	routes.register(app, {
 		security: new Security({ secret: SECRET, pin, hostname: "mirror" }),
 		loginLimiter: new RateLimiter(5, 15 * 60e3), commandLimiter: new RateLimiter(over.commandsPerMinute || 60, 60e3),
-		commands: c.commands(), state: () => c.state(), log: quiet
+		commands: c.commands(), state: () => c.state(), log: quiet,
+		photo: { read: () => photo.read(), upload: (buf) => c.uploadPhoto(buf), maxBytes: PHOTO_MAX }
 	});
 	const srv = http.createServer(app);
 	await new Promise((r) => srv.listen(0, "127.0.0.1", r));
@@ -343,8 +346,67 @@ async function server (t, { pin = "", ...over } = {}) {
 		return { status: res.status, json, text, headers: res.headers };
 	};
 	const post = (cmd, body, csrf, headers = {}) => call(`/control/api/${cmd}`, { method: "POST", body, headers: { "content-type": "application/json", origin: base, "x-csrf-token": csrf, ...headers } });
-	return { base, call, post, controller: c };
+	const upload = (body, csrf, headers = {}) => fetch(`${base}/control/api/photo`, { method: "POST", body, headers: { cookie, "content-type": "image/jpeg", origin: base, "x-csrf-token": csrf, ...headers } })
+		.then(async (res) => ({ status: res.status, json: await res.json() }));
+	return { base, call, post, upload, controller: c, emitted, photo };
 }
+
+const fakeJpeg = (n = 4096) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n - 6, 1), Buffer.from([0xff, 0xd9])]);
+
+test("photo: only a complete JPEG of a sane size passes", () => {
+	assert.equal(isJpeg(fakeJpeg()), true);
+	assert.equal(isJpeg(Buffer.concat([fakeJpeg(), Buffer.alloc(8)])), true, "trailing padding is fine");
+	assert.equal(isJpeg(fakeJpeg(100)), false, "too small");
+	assert.equal(isJpeg(fakeJpeg(PHOTO_MAX + 10)), false, "too large");
+	const png = Buffer.concat([Buffer.from("\x89PNG\r\n\x1a\n", "latin1"), Buffer.alloc(4000)]);
+	assert.equal(isJpeg(png), false);
+	assert.equal(isJpeg(fakeJpeg().subarray(0, 3000)), false, "truncated");
+	assert.equal(isJpeg(Buffer.from("<svg onload=alert(1)>".padEnd(2000))), false);
+});
+
+test("routes: photo upload → saved, shown, thumbnail served; bad files and cross-site refused; remove deletes it", async (t) => {
+	const s = await server(t); if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	assert.deepEqual(json.photo, { present: false, version: 0 });
+	assert.equal((await s.call("/control/api/photo")).status, 404);
+
+	assert.equal((await s.upload(fakeJpeg(), json.csrf, { origin: "http://evil.example" })).status, 403);
+	assert.equal((await s.upload(fakeJpeg(), "wrong")).status, 403);
+	assert.equal((await s.upload(fakeJpeg(), json.csrf, { "content-type": "image/png" })).status, 415);
+	assert.equal((await s.upload(Buffer.alloc(4096, 1), json.csrf)).status, 415, "not a JPEG");
+	assert.equal((await s.upload(Buffer.alloc(PHOTO_MAX + 1, 1), json.csrf)).status, 413);
+	assert.equal(s.photo.info().present, false, "nothing saved");
+
+	const ok = await s.upload(fakeJpeg(), json.csrf);
+	assert.equal(ok.status, 200);
+	assert.equal(ok.json.photo.present, true);
+	const [n, p] = s.emitted.at(-1);
+	assert.equal(n, "CONTROL_PHOTO");
+	assert.match(p.src, /^data:image\/jpeg;base64,/);
+	const thumb = await fetch(`${s.base}/control/api/photo`);
+	assert.equal(thumb.status, 401, "thumbnail needs the session");
+	const mine = await s.call("/control/api/photo");
+	assert.equal(mine.status, 200);
+	assert.equal(mine.headers.get("content-type"), "image/jpeg");
+
+	const bad = await s.upload(Buffer.alloc(4096, 2), json.csrf);
+	assert.equal(bad.status, 415);
+	assert.equal(s.photo.info().present, true, "a bad upload leaves the old photo alone");
+
+	const rm = await s.post("photo", { action: "clear" }, json.csrf);
+	assert.equal(rm.status, 200);
+	assert.equal(rm.json.photo.present, false);
+	assert.deepEqual(s.emitted.at(-1), ["CONTROL_PHOTO", { src: null }]);
+	assert.equal(fs.existsSync(s.photo.file), false, "file deleted");
+	assert.equal((await s.post("photo", { action: "rm -rf" }, json.csrf)).status, 400);
+});
+
+test("routes: photo upload needs the PIN when one is set", async (t) => {
+	const s = await server(t, { pin: "2468" }); if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	assert.equal((await s.upload(fakeJpeg(), json.csrf)).status, 401);
+	assert.equal((await s.call("/control/api/photo")).status, 401);
+});
 
 test("routes: page is static, locked down by CSP, and contains no inline script or innerHTML", async (t) => {
 	const s = await server(t); if (!s) return;
