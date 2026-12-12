@@ -11,7 +11,7 @@ class CacheTest(unittest.TestCase):
         e = speech.ElevenLabs("k", "voice", "model", "stt")
         calls = []
 
-        def fake(text, previous_text=""):
+        def fake(text, previous_text="", *voice):
             calls.append(text)
             e.chars += len(text)
             yield b"\x01\x00" * 100
@@ -25,6 +25,8 @@ class CacheTest(unittest.TestCase):
             b"".join(e.speak("Not saved.", cache=False))
             self.assertEqual(calls.count("Not saved."), 2)
             self.assertEqual(len(os.listdir(d)), 1)
+            b"".join(e.speak("Screen off.", cache=True, voice_id="other", language="es"))  # another voice: its own copy
+            self.assertEqual(calls.count("Screen off."), 2)
 
 
 if __name__ == "__main__":

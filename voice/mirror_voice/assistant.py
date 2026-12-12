@@ -6,6 +6,7 @@ sound, ...) and for a moment after, and the wake-word detector is reset before i
 import json
 import os
 import queue
+import random
 import re
 import threading
 import time
@@ -21,6 +22,7 @@ from .speech import TTS_RATE, ElevenLabs, SpeechError
 FRAME_S = FRAME / RATE
 DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
 USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-usage.jsonl")  # data/ is not in git
+SPANISH = re.compile(r"[¿¡ñáéíóú]", re.I)  # a greeting with any of these is said by the Spanish voice
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
@@ -39,6 +41,9 @@ DEFAULTS = {
     "echoTailMs": 350,  # keep ignoring the mic this long after the speakers go quiet
     "voiceThreshold": 0.5,  # 0-1 speech detector sensitivity
     "chimes": True,
+    "greetings": [],  # one is said at random after the wake word, instead of the chime
+    "spanishVoiceId": None,  # voice for Spanish greetings (None = the main voice)
+    "greetingModel": "eleven_v4",  # greetings are saved after the first time, so the best model costs nothing extra
     "voiceId": None,  # None = the one saved by setup-voice.sh, else DEFAULT_VOICE
     "ttsModel": "eleven_flash_v2_5",
     "sttModel": "scribe_v3",
@@ -142,6 +147,7 @@ class Assistant:
 
     # ---- the loop ---------------------------------------------------------------------------------------------
     def run(self):
+        self._prepare_greetings()
         self.mic.open()
         threading.Thread(target=self._read_mic, daemon=True).start()
         protocol.log(f"listening for '{getattr(self.wake, 'name', '?')}' on {self.mic.device}")
@@ -219,8 +225,8 @@ class Assistant:
         first = True
         while True:
             protocol.state("listening", followUp=not first)
-            if first and self.cfg["chimes"]:
-                threading.Thread(target=self.speaker.play, args=(chime(TTS_RATE), TTS_RATE), daemon=True).start()
+            if first:
+                self._greet()
             audio = self.listen(self.cfg["startTimeout"] if first else self.cfg["followUpSeconds"])
             if audio is None:
                 if first:
@@ -330,21 +336,44 @@ class Assistant:
         r = protocol.request("_status", {}, timeout=3)
         return r["message"] if r["ok"] else ""
 
+    # ---- greetings --------------------------------------------------------------------------------------------
+    def _greeting_voice(self, text: str) -> dict:
+        es = bool(SPANISH.search(text))
+        return {"cache": True, "model": self.cfg["greetingModel"], "language": "es" if es else "en",
+                "voice_id": self.cfg["spanishVoiceId"] if es else None}
+
+    def _prepare_greetings(self):
+        """Fetch any greeting not saved yet, so the first wake-up answers at once."""
+        for text in self.cfg["greetings"]:
+            try:
+                for _ in self.speech.speak(text, **self._greeting_voice(text)):
+                    pass
+            except SpeechError as e:
+                protocol.log(f"couldn't prepare greeting '{text}': {e}")
+
+    def _greet(self):
+        if self.cfg["greetings"]:
+            text = random.choice(self.cfg["greetings"])
+            self._say(text, rising=True, **self._greeting_voice(text))  # if it can't be said: the usual chime
+            self.drain()  # the mic heard the greeting: drop it
+        elif self.cfg["chimes"]:
+            threading.Thread(target=self.speaker.play, args=(chime(TTS_RATE), TTS_RATE), daemon=True).start()
+
     # ---- small helpers ----------------------------------------------------------------------------------------
     def _chime(self, rising: bool):
         if self.cfg["chimes"]:
             self.speaker.play(chime(TTS_RATE, rising=rising), TTS_RATE)
 
-    def _say(self, text: str):
+    def _say(self, text: str, rising: bool = False, **voice):
         try:
-            for i, pcm in enumerate(self.speech.speak(text)):
+            for i, pcm in enumerate(self.speech.speak(text, **voice)):
                 if i == 0:
                     self.speaker.open(TTS_RATE)
                 self.speaker.write(pcm)
             self.speaker.finish()
         except Exception as e:
             protocol.log(f"couldn't say '{text}': {e}")
-            self._chime(rising=False)
+            self._chime(rising=rising)
 
     def _sorry(self):
         try:

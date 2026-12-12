@@ -94,13 +94,14 @@ class ElevenLabs:
         self.stt_seconds += len(pcm) / 16000
         return (r.json().get("text") or "").strip()
 
-    def _cache_path(self, text: str) -> str:
-        key = hashlib.sha1(f"{self.voice_id}|{self.tts_model}|{text}".encode()).hexdigest()
-        return os.path.join(CACHE_DIR, f"{key}.pcm")
+    def _cache_path(self, text: str, voice_id, model, language) -> str:
+        key = f"{voice_id or self.voice_id}|{model or self.tts_model}|{text}" + (f"|{language}" if language else "")
+        return os.path.join(CACHE_DIR, f"{hashlib.sha1(key.encode()).hexdigest()}.pcm")
 
-    def speak(self, text: str, previous_text: str = "", cache: bool = False):
-        """Yields raw PCM (24 kHz, 16-bit mono) as it arrives. cache=True: a fixed phrase, paid for once and replayed after."""
-        path = self._cache_path(text) if cache else None
+    def speak(self, text: str, previous_text: str = "", cache: bool = False, voice_id=None, model=None, language=None):
+        """Yields raw PCM (24 kHz, 16-bit mono) as it arrives. cache=True: a fixed phrase, paid for once and replayed after.
+        voice_id / model / language override the defaults for this phrase (language: e.g. "es")."""
+        path = self._cache_path(text, voice_id, model, language) if cache else None
         if path and os.path.isfile(path):
             self.cached_phrases += 1
             with open(path, "rb") as f:
@@ -108,7 +109,7 @@ class ElevenLabs:
                     yield chunk
             return
         kept = [] if path else None
-        for chunk in self._speak(text, previous_text):
+        for chunk in self._speak(text, previous_text, voice_id, model, language):
             if kept is not None:
                 kept.append(chunk)
             yield chunk
@@ -123,14 +124,16 @@ class ElevenLabs:
             except OSError:
                 pass
 
-    def _speak(self, text: str, previous_text: str = ""):
-        body = {"text": text, "model_id": self.tts_model}
+    def _speak(self, text: str, previous_text: str = "", voice_id=None, model=None, language=None):
+        body = {"text": text, "model_id": model or self.tts_model}
+        if language:
+            body["language_code"] = language
         if previous_text:
             body["previous_text"] = previous_text[-500:]  # keeps the tone even across sentences
         self._ready()
         for attempt in (1, 2):  # nothing has been played yet, so a dropped connection can safely be retried
             try:
-                r = self.http.post(f"{API}/text-to-speech/{self.voice_id}/stream", params={"output_format": f"pcm_{TTS_RATE}"},
+                r = self.http.post(f"{API}/text-to-speech/{voice_id or self.voice_id}/stream", params={"output_format": f"pcm_{TTS_RATE}"},
                                    json=body, stream=True, timeout=self.timeout)
                 break
             except requests.RequestException as e:
