@@ -37,6 +37,12 @@ class PickTest(unittest.TestCase):
         self.assertEqual(pick(found, "la promesa")[1], "La promesa by Melendi")
         self.assertEqual(pick(found, "la promesa", "melendi")[1], "La promesa by Melendi")
 
+    def test_spanish_names_heard_in_english(self):
+        found = {"tracks": {"items": [{"name": "LA FUNDA", "uri": "spotify:track:f", "artists": [{"name": "Myke Towers"}]},
+                                      {"name": "Corazón", "uri": "spotify:track:c", "artists": [{"name": "Maluma"}]}]}}
+        self.assertEqual(pick(found, "La Funda", "Mike Towers")[1], "LA FUNDA by Myke Towers")
+        self.assertEqual(pick(found, "corazon", "maluma")[1], "Corazón by Maluma")
+
     def test_a_track_plays_inside_its_album(self):
         found = {"tracks": {"items": [{"name": "Creep", "uri": "spotify:track:c", "album": {"uri": "spotify:album:pablo"},
                                        "artists": [{"name": "Radiohead"}]}]}}
@@ -44,6 +50,7 @@ class PickTest(unittest.TestCase):
 
     def test_norm(self):
         self.assertEqual(norm("Don't Stop (Remastered) & Go!"), "dont stop and go")
+        self.assertEqual(norm("Canción Bonita"), "cancion bonita")
 
 
 class FakeSpotify:
@@ -144,6 +151,14 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(http.sent[-1][:2], ("PUT", "/me/player/play"))
         self.assertTrue(sp.playing)
         self.assertTrue(sp.active)
+
+    def test_a_reply_that_is_not_json_is_fine(self):
+        class Text(Resp):
+            def json(self): raise ValueError("not json")
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Text(200)])
+        sp.playing = True
+        sp.hush()  # used to raise JSONDecodeError and stop the assistant
+        self.assertFalse(sp.playing)
 
     def test_new_music_waits_for_the_answer(self):
         sp, http = self.client([Resp(200, {"artists": SEARCH["artists"]}),

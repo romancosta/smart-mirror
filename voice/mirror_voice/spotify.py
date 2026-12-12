@@ -11,6 +11,7 @@ import re
 import secrets
 import threading
 import time
+import unicodedata
 from base64 import urlsafe_b64encode
 from hashlib import sha256
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -29,7 +30,8 @@ class SpotifyError(Exception):
 
 
 def norm(s: str) -> str:
-    s = re.sub(r"\([^)]*\)|\[[^]]*\]", " ", (s or "").lower().replace("&", " and "))
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()  # canción -> cancion, not cancin
+    s = re.sub(r"\([^)]*\)|\[[^]]*\]", " ", s.lower().replace("&", " and "))
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s.replace("'", ""))).strip()
 
 
@@ -57,7 +59,7 @@ def pick(found: dict, query: str, artist: str | None = None):
     album = lambda al: ("album", f"{al['name']} by {al['artists'][0]['name']}", {"context_uri": al["uri"]})
     if artist:  # "<song> by <artist>"
         a = norm(artist)
-        by = lambda x: any(a in norm(y.get("name")) or norm(y.get("name")) in a for y in x.get("artists", []))
+        by = lambda x: any(similar(a, norm(y.get("name"))) for y in x.get("artists", []))  # "Mike Towers" finds Myke Towers
         for t in tracks:
             if by(t) and similar(q, norm(t.get("name"))):
                 return track(t)
@@ -178,7 +180,10 @@ class Spotify:
             if r.status_code == 429:
                 raise SpotifyError("Spotify is busy, try again in a moment.")
             raise SpotifyError("Spotify wouldn't do that.")
-        return r.json() if r.content else {}
+        try:
+            return r.json() if r.content else {}
+        except ValueError:  # a success with a non-JSON body (seen from /me/player/pause) must not stop the assistant
+            return {}
 
     # ---- state ------------------------------------------------------------------------------------------------
     def refresh(self):
