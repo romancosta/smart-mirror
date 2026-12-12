@@ -125,6 +125,12 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(sp.play("radiohead"), "Playing Radiohead.")
         self.assertIsNotNone(sp._after)
 
+    def test_non_json_reply_is_empty(self):
+        class Plain(Resp):
+            def json(self): raise ValueError("not json")
+        sp, _ = self.client([Plain(200)])
+        self.assertEqual(sp._call("PUT", "/me/player/pause"), {})
+
     def test_no_device_is_explained(self):
         sp, _ = self.client([Resp(200, {"artists": SEARCH["artists"]}), Resp(200, {"devices": []})])
         ok, msg = sp.run_tool("play_music", {"query": "radiohead", "artist": None, "kind": "any"})

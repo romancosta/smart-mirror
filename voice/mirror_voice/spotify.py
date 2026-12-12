@@ -178,7 +178,10 @@ class Spotify:
             if r.status_code == 429:
                 raise SpotifyError("Spotify is busy, try again in a moment.")
             raise SpotifyError("Spotify wouldn't do that.")
-        return r.json() if r.content else {}
+        try:
+            return r.json()
+        except ValueError: # empty or non-JSON reply (e.g. pause)
+            return {}
 
     # ---- state ------------------------------------------------------------------------------------------------
     def refresh(self):
