@@ -138,6 +138,33 @@ function renderStocks (s) {
 	}
 }
 
+/** API usage card: each limit with its bar, plus the starting credit / budget form. */
+function renderUsage (u) {
+	$("usage-group").hidden = !u;
+	if (!u) return;
+	const box = $("usage-limits");
+	box.replaceChildren();
+	if (!u.limits.length) box.appendChild(el("p", `Claude this month: about $${u.month.toFixed(2)}. Enter your balance to see what's left.`, "hint"));
+	for (const l of u.limits) {
+		const row = el("div", undefined, "usage-limit");
+		row.appendChild(el("span", l.label, "row-label"));
+		row.appendChild(el("span", `${Math.round(l.pct)}%`, "value"));
+		const bar = el("div", undefined, "bar");
+		bar.appendChild(el("span")).style.width = `${Math.min(100, l.pct)}%`;
+		row.appendChild(bar);
+		row.appendChild(el("span", l.text, "hint"));
+		box.appendChild(row);
+	}
+	if (u.voiceError) box.appendChild(el("p", `ElevenLabs credits unavailable: ${u.voiceError}`, "hint"));
+	$("usage-note").textContent = `${u.estimated ? "Claude spend is estimated from the mirror's own requests." : "Claude spend comes from Anthropic's cost report."} Enter the balance your Anthropic billing page shows and its date; update it when you add credit.`;
+	const form = $("usage-form");
+	if (!form.contains(document.activeElement)) {
+		$("usage-balance").value = u.balance ?? "";
+		$("usage-since").value = u.since ?? "";
+		$("usage-budget").value = u.budget ?? "";
+	}
+}
+
 function render () {
 	renderStocks(state.stock);
 
@@ -199,6 +226,7 @@ function render () {
 		b.addEventListener("click", () => run("news", { hide: state.news.hide.filter((x) => x !== w) }, b));
 		hide.appendChild(b);
 	}
+	renderUsage(state.usage);
 	if (document.activeElement !== $("brightness")) $("brightness").value = String(state.brightness);
 	$("brightness-val").textContent = `${$("brightness").value}%`;
 	const bg = state.background;
@@ -350,6 +378,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		const w = $("hide-word").value.trim().replace(/\s+/g, " ");
 		if (!/^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u.test(w)) { status("Use a word or short phrase (2–30 letters or numbers).", true); return; }
 		run("news", { hide: [...state.news.hide, w] }, e.submitter).then(() => { if (!$("status").classList.contains("err")) $("hide-word").value = ""; });
+	});
+	$("usage-open").addEventListener("click", (e) => run("usage", { action: "open" }, e.currentTarget));
+	$("usage-form").addEventListener("submit", (e) => {
+		e.preventDefault();
+		const v = (id) => $(id).value.trim().replace(/^\$/, "");
+		run("usage", { action: "set", balance: v("usage-balance") || null, since: $("usage-since").value || null, budget: v("usage-budget") || null }, e.submitter);
 	});
 	for (const b of document.querySelectorAll("[data-screen]")) {
 		b.addEventListener("click", () => run("screen", { action: b.dataset.screen }, b));

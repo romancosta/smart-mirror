@@ -113,7 +113,22 @@ class UsageTest(unittest.TestCase):
         b.reply("b", lambda s: None)
         got = b.take_usage()
         self.assertEqual((got["calls"], got["input"], got["cached"], got["output"], got["searches"]), (2, 200, 1800, 40, 2))
+        self.assertEqual(got["models"]["claude-sonnet-5-5"]["cached"], 1800)  # no model on the reply: the configured one
         self.assertEqual(b.take_usage()["calls"], 0)
+
+
+    def test_usage_split_by_answering_model(self):
+        u = NS(input_tokens=10, cache_read_input_tokens=0, cache_creation_input_tokens=50, output_tokens=5,
+               cache_creation=NS(ephemeral_1h_input_tokens=0))
+        a, f = text_msg(), text_msg()
+        a.usage, f.usage, a.model, f.model = u, u, "claude-sonnet-5-5", "claude-opus-5-5"
+        b = Brain(CFG, "k", print, client=FakeClient([(["Hi."], a), (["Hi."], f)]))
+        b.reply("a", lambda s: None)
+        b.reply("b", lambda s: None)
+        got = b.take_usage()
+        self.assertEqual(set(got["models"]), {"claude-sonnet-5-5", "claude-opus-5-5"})
+        self.assertEqual(got["models"]["claude-opus-5-5"], {"calls": 1, "input": 10, "cached": 0, "written": 50, "output": 5, "searches": 0, "written_1h": 0})
+        self.assertEqual(got["written"], 100)
 
 
 class CommandsTest(unittest.TestCase):

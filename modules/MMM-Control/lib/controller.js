@@ -25,8 +25,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -75,6 +75,7 @@ class Controller {
 			background: this.backdrop ? { ...s.background, scenes: Object.entries(settingsLib.SCENES).map(([name, d]) => ({ name, label: d.label })) } : null,
 			qr: this.qrVisible,
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
+			usage: this.usage ? { ...this.settings.usage, ...this.usage(this.settings.usage) } : null,
 			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
 		};
 	}
@@ -96,6 +97,7 @@ class Controller {
 			screen: (b) => this.screen(b),
 			background: (b) => this.setBackground(b),
 			photo: (b) => this.photoAction(b),
+			usage: (b) => this.usageAction(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -230,6 +232,28 @@ class Controller {
 		this.detail = { fantasy: true, until: this.now() + this.config.panelSeconds * 1000 };
 		this.emit("CONTROL_ACTION", { kind: "fantasy", action: "open", seconds: this.config.panelSeconds });
 		return { message: `Fantasy matchup on the mirror for ${this.config.panelSeconds} s.` };
+	}
+
+	/** {action: "open"|"close"} the usage table on the mirror (closes itself after panelSeconds), or
+	 * {action: "set", balance, since, budget}: the Claude credit you loaded, when, and a monthly budget (null = not set). */
+	usageAction ({ action, balance, since, budget }) {
+		if (!this.usage) throw userError("Usage tracking isn't set up on this mirror.", 404);
+		if (action === "open" || action === "close") {
+			this.emit("CONTROL_ACTION", { kind: "usage", action, seconds: this.config.panelSeconds });
+			return action === "open" ? { message: `Usage on the mirror for ${this.config.panelSeconds} s.` } : {};
+		}
+		if (action !== "set") throw userError("Bad value.");
+		const money = (v) => (v === null || v === "" ? null : settingsLib.validDollars(Number(v)));
+		const next = { ...this.settings.usage };
+		if (balance !== undefined) { next.balance = money(balance); if (balance !== null && balance !== "" && next.balance === null) throw userError("Enter an amount like 10 or 25.50."); }
+		if (budget !== undefined) { next.budget = money(budget); if (budget !== null && budget !== "" && next.budget === null) throw userError("Enter an amount like 5 or 20."); }
+		if (since !== undefined) {
+			if (since && !settingsLib.DATE_RE.test(String(since))) throw userError("Pick a date.");
+			next.since = since || null;
+		}
+		this.settings.usage = next;
+		this.persist();
+		return { message: "Saved." };
 	}
 
 	teamAction ({ action, team }) {

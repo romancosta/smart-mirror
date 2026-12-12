@@ -137,6 +137,22 @@
 			<div id="hide-list" class="chips"></div>
 		</div>
 
+		<div id="usage-group" hidden>
+			<h2 class="group">API usage</h2>
+			<div class="card">
+				<div id="usage-limits" class="usage-limits"></div>
+				<button id="usage-open" type="button" class="secondary wide">Show usage on mirror</button>
+				<div class="divider"></div>
+				<form id="usage-form" class="usage-form" autocomplete="off">
+					<label><span class="hint">Claude balance ($)</span><input id="usage-balance" type="text" inputmode="decimal" placeholder="e.g. 10"></label>
+					<label><span class="hint">As of</span><input id="usage-since" type="date"></label>
+					<label><span class="hint">Monthly budget ($, optional)</span><input id="usage-budget" type="text" inputmode="decimal" placeholder="e.g. 5"></label>
+					<button type="submit" class="primary">Save</button>
+				</form>
+				<p id="usage-note" class="hint pad"></p>
+			</div>
+		</div>
+
 		<button id="egg" type="button" class="egg" aria-label="egg" hidden>
 			<svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M12 2C6.5 2 3 11 3 18a9 9 0 0 0 18 0C21 11 17.5 2 12 2Z"/></svg>
 		</button>

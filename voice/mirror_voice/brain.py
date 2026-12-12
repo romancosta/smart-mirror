@@ -65,19 +65,24 @@ class Brain:
 
     @staticmethod
     def _blank_usage() -> dict:
-        return {"calls": 0, "input": 0, "cached": 0, "written": 0, "output": 0, "searches": 0}
+        return {"calls": 0, "input": 0, "cached": 0, "written": 0, "output": 0, "searches": 0, "models": {}}
 
     def _count(self, msg):
+        """Adds one model call to the totals, and to the model that answered (a fallback is billed at its own rates)."""
         u = getattr(msg, "usage", None)
         if u is None:
             return
         n = lambda v: v if isinstance(v, int) else 0
-        self.usage["calls"] += 1
-        self.usage["input"] += n(getattr(u, "input_tokens", 0))
-        self.usage["cached"] += n(getattr(u, "cache_read_input_tokens", 0))
-        self.usage["written"] += n(getattr(u, "cache_creation_input_tokens", 0))
-        self.usage["output"] += n(getattr(u, "output_tokens", 0))
-        self.usage["searches"] += n(getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0))
+        got = {"calls": 1, "input": n(getattr(u, "input_tokens", 0)), "cached": n(getattr(u, "cache_read_input_tokens", 0)),
+               "written": n(getattr(u, "cache_creation_input_tokens", 0)), "output": n(getattr(u, "output_tokens", 0)),
+               "searches": n(getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0))}
+        got["written_1h"] = n(getattr(getattr(u, "cache_creation", None), "ephemeral_1h_input_tokens", 0))
+        model = getattr(msg, "model", None)
+        per = self.usage["models"].setdefault(model if isinstance(model, str) else self.cfg.get("model", "claude-sonnet-5-5"), {})
+        for k, v in got.items():
+            if k != "written_1h":
+                self.usage[k] += v
+            per[k] = per.get(k, 0) + v
 
     def take_usage(self) -> dict:
         """Claude usage since the last call (every model call of the turn added up), then start over."""

@@ -16,6 +16,7 @@ const soundsBus = require("../MMM-Sounds/lib/bus");
 const { Volume } = require("./lib/volume");
 const { PhotoStore, MAX_BYTES: PHOTO_MAX } = require("./lib/photo");
 const voice = require("./lib/voice");
+const usageTracker = require("../MMM-Usage/lib/tracker");
 const soundsLib = require("../MMM-Sounds/lib/detect");
 const soundDefaults = require("../MMM-Sounds/lib/defaults");
 
@@ -93,6 +94,7 @@ module.exports = NodeHelper.create({
 			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
 			wifiQr: () => wifiQrImage(),
 			photo: moduleConfig("MMM-Photo") ? (this.photo = new PhotoStore()) : null,
+			usage: moduleConfig("MMM-Usage") ? (settings) => { const t = usageTracker.shared(); t.readLog(); return t.summary(settings); } : null,
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
 		});
