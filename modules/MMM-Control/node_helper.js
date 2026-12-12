@@ -105,7 +105,7 @@ module.exports = NodeHelper.create({
 			commandLimiter: new RateLimiter(this.cfg.commandsPerMinute, 60 * 1000),
 			commands: this.controller.commands(),
 			state: () => this.controller.state(),
-			photo: this.photo ? { read: () => this.photo.read(), upload: (buf) => this.controller.uploadPhoto(buf), maxBytes: PHOTO_MAX } : null,
+			photo: this.photo ? { read: (id) => this.photo.read(id), upload: (buf) => this.controller.uploadPhoto(buf), maxBytes: PHOTO_MAX } : null,
 			log: Log
 		});
 
@@ -122,7 +122,7 @@ module.exports = NodeHelper.create({
 		try {
 			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
 		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
-		if (this.photo) this.sendSocketNotification("CONTROL_PHOTO", { src: this.photo.dataUrl() }); // the photo from the phone, if any
+		if (this.photo) this.sendSocketNotification("CONTROL_PHOTO", this.controller.photoView()); // photos from the phone, if any
 		this.sendSocketNotification("CONTROL_WIFI_QR", { src: wifiQrImage() }); // the guest Wi-Fi QR image, if you put one in data/
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "wifi", visible: this.controller.wifiVisible });
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", visible: this.controller.qrVisible }); // a reloaded page keeps the phone's choice

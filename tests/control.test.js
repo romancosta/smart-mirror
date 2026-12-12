@@ -14,7 +14,7 @@ const { Security, RateLimiter, loadSecret, parsePin, COOKIE } = require(path.joi
 const { Controller, teamsFrom } = require(path.join(CTL, "lib", "controller"));
 const routes = require(path.join(CTL, "lib", "routes"));
 const net = require(path.join(CTL, "lib", "net"));
-const { PhotoStore, isJpeg, MAX_BYTES: PHOTO_MAX } = require(path.join(CTL, "lib", "photo"));
+const { PhotoStore, isJpeg, MAX_BYTES: PHOTO_MAX, MAX_PHOTOS } = require(path.join(CTL, "lib", "photo"));
 const src = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "sources"));
 const { StockStore } = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "store"));
 const mmConfig = require(path.join(ROOT, "config", "config.js"));
@@ -40,7 +40,7 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize({ background: { scene: "beach", level: 30 } }).background, { scene: "beach", level: 30 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "../x", level: 5 } }).background, { scene: null, level: 50 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "toString", level: 50.5 } }).background, { scene: null, level: 50 });
@@ -324,13 +324,13 @@ async function server (t, { pin = "", ...over } = {}) {
 	let express;
 	try { express = require(path.join(ROOT, "MagicMirror", "node_modules", "express")); } catch { t.skip("run `npm run dev:setup` first"); return null; }
 	const app = express();
-	const photo = new PhotoStore(path.join(tmp(), "photo.jpg"));
+	const photo = new PhotoStore(path.join(tmp(), "photos"));
 	const { c, emitted } = controller({ ...over, photo });
 	routes.register(app, {
 		security: new Security({ secret: SECRET, pin, hostname: "mirror" }),
 		loginLimiter: new RateLimiter(5, 15 * 60e3), commandLimiter: new RateLimiter(over.commandsPerMinute || 60, 60e3),
 		commands: c.commands(), state: () => c.state(), log: quiet,
-		photo: { read: () => photo.read(), upload: (buf) => c.uploadPhoto(buf), maxBytes: PHOTO_MAX }
+		photo: { read: (id) => photo.read(id), upload: (buf) => c.uploadPhoto(buf), maxBytes: PHOTO_MAX }
 	});
 	const srv = http.createServer(app);
 	await new Promise((r) => srv.listen(0, "127.0.0.1", r));
@@ -364,48 +364,62 @@ test("photo: only a complete JPEG of a sane size passes", () => {
 	assert.equal(isJpeg(Buffer.from("<svg onload=alert(1)>".padEnd(2000))), false);
 });
 
-test("routes: photo upload → saved, shown, thumbnail served; bad files and cross-site refused; remove deletes it", async (t) => {
+test("routes: photo uploads → saved, shown, served; bad files and cross-site refused; show/remove/slideshow", async (t) => {
 	const s = await server(t); if (!s) return;
 	const { json } = await s.call("/control/api/state");
-	assert.deepEqual(json.photo, { present: false, version: 0 });
-	assert.equal((await s.call("/control/api/photo")).status, 404);
+	assert.deepEqual(json.photo, { ids: [], current: null, slideshow: false, seconds: 15, max: MAX_PHOTOS, range: [5, 120] });
 
 	assert.equal((await s.upload(fakeJpeg(), json.csrf, { origin: "http://evil.example" })).status, 403);
 	assert.equal((await s.upload(fakeJpeg(), "wrong")).status, 403);
 	assert.equal((await s.upload(fakeJpeg(), json.csrf, { "content-type": "image/png" })).status, 415);
 	assert.equal((await s.upload(Buffer.alloc(4096, 1), json.csrf)).status, 415, "not a JPEG");
 	assert.equal((await s.upload(Buffer.alloc(PHOTO_MAX + 1, 1), json.csrf)).status, 413);
-	assert.equal(s.photo.info().present, false, "nothing saved");
+	assert.deepEqual(s.photo.list(), [], "nothing saved");
 
-	const ok = await s.upload(fakeJpeg(), json.csrf);
-	assert.equal(ok.status, 200);
-	assert.equal(ok.json.photo.present, true);
-	const [n, p] = s.emitted.at(-1);
-	assert.equal(n, "CONTROL_PHOTO");
-	assert.match(p.src, /^data:image\/jpeg;base64,/);
-	const thumb = await fetch(`${s.base}/control/api/photo`);
-	assert.equal(thumb.status, 401, "thumbnail needs the session");
-	const mine = await s.call("/control/api/photo");
-	assert.equal(mine.status, 200);
-	assert.equal(mine.headers.get("content-type"), "image/jpeg");
+	const a = (await s.upload(fakeJpeg(), json.csrf)).json.photo.current;
+	const r = await s.upload(fakeJpeg(5000), json.csrf);
+	assert.equal(r.status, 200);
+	const b = r.json.photo.current;
+	assert.deepEqual(r.json.photo.ids, [a, b], "oldest first; the newest is on screen");
+	assert.deepEqual(s.emitted.at(-1), ["CONTROL_PHOTO", { ids: [a, b], current: b, slideshow: false, seconds: 15 }]);
 
-	const bad = await s.upload(Buffer.alloc(4096, 2), json.csrf);
-	assert.equal(bad.status, 415);
-	assert.equal(s.photo.info().present, true, "a bad upload leaves the old photo alone");
+	assert.equal((await s.call(`/control/api/photo/${a}`)).headers.get("content-type"), "image/jpeg", "loopback (the mirror) may read");
+	assert.equal((await s.call("/control/api/photo/..%2Fsettings")).status, 404);
+	assert.equal((await s.call("/control/api/photo/0000000000000000")).status, 404);
 
-	const rm = await s.post("photo", { action: "clear" }, json.csrf);
-	assert.equal(rm.status, 200);
-	assert.equal(rm.json.photo.present, false);
-	assert.deepEqual(s.emitted.at(-1), ["CONTROL_PHOTO", { src: null }]);
-	assert.equal(fs.existsSync(s.photo.file), false, "file deleted");
+	assert.equal((await s.post("photo", { action: "show", id: a }, json.csrf)).json.photo.current, a);
+	assert.equal((await s.post("photo", { action: "show", id: "../../x" }, json.csrf)).status, 404);
+	let p = (await s.post("photo", { action: "slideshow", value: true }, json.csrf)).json.photo;
+	assert.equal(p.slideshow, true);
+	p = (await s.post("photo", { action: "seconds", value: 30 }, json.csrf)).json.photo;
+	assert.equal(p.seconds, 30);
+	for (const v of [4, 121, 7.5, "30"]) assert.equal((await s.post("photo", { action: "seconds", value: v }, json.csrf)).status, 400, String(v));
+	assert.deepEqual(s.controller.settings.photo, { slideshow: true, seconds: 30, current: a }, "saved");
+
+	p = (await s.post("photo", { action: "remove", id: a }, json.csrf)).json.photo;
+	assert.deepEqual(p.ids, [b]);
+	assert.equal(p.current, b, "falls back to what's left");
+	assert.equal(fs.existsSync(s.photo.file(a)), false, "file deleted");
 	assert.equal((await s.post("photo", { action: "rm -rf" }, json.csrf)).status, 400);
+});
+
+test("settings: photo fields are validated", () => {
+	assert.deepEqual(settings.sanitize({ photo: { slideshow: "yes", seconds: 3, current: "../x" } }).photo, { slideshow: false, seconds: 15, current: null });
+	assert.deepEqual(settings.sanitize({ photo: { slideshow: true, seconds: 60, current: "0123456789abcdef" } }).photo, { slideshow: true, seconds: 60, current: "0123456789abcdef" });
+});
+
+test("photo store: refuses past the limit", () => {
+	const st = new PhotoStore(path.join(tmp(), "photos"));
+	for (let i = 0; i < MAX_PHOTOS; i++) st.add(fakeJpeg());
+	assert.equal(new Set(st.list()).size, MAX_PHOTOS);
+	assert.throws(() => st.add(fakeJpeg()), (e) => e.status === 409);
+	assert.equal(st.file("../x"), null);
 });
 
 test("routes: photo upload needs the PIN when one is set", async (t) => {
 	const s = await server(t, { pin: "2468" }); if (!s) return;
 	const { json } = await s.call("/control/api/state");
-	assert.equal((await s.upload(fakeJpeg(), json.csrf)).status, 401);
-	assert.equal((await s.call("/control/api/photo")).status, 401);
+	assert.equal((await s.upload(fakeJpeg(), json.csrf)).status, 401, "no upload before the PIN");
 });
 
 test("routes: page is static, locked down by CSP, and contains no inline script or innerHTML", async (t) => {

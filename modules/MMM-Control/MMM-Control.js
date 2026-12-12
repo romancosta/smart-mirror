@@ -40,7 +40,7 @@ Module.register("MMM-Control", {
 			this.updateDom(0);
 		} else if (notification === "CONTROL_PHOTO") {
 			this.photo = payload;
-			this.sendNotification("CONTROL_PHOTO", payload); // drawn by MMM-Photo
+			this.sendNotification("CONTROL_PHOTO", payload); // {ids, current, slideshow, seconds}: drawn by MMM-Photo
 		} else if (notification === "CONTROL_WIFI_QR") {
 			this.wifi = payload && payload.src ? payload : null;
 			this.updateDom(0);

@@ -1,5 +1,5 @@
-/* The one photo sent from the phone page: data/photo.jpg (gitignored). The phone shrinks and re-encodes it to JPEG
- * before sending, so only a JPEG of a sane size is accepted; anything else is refused without touching the old one. */
+/* Photos sent from the phone page: data/photos/<id>.jpg (gitignored). The phone shrinks and re-encodes each one to
+ * JPEG before sending, so only a JPEG of a sane size is accepted; anything else is refused and nothing is written. */
 "use strict";
 
 const fs = require("node:fs");
@@ -9,6 +9,8 @@ const { DATA_DIR } = require("./settings");
 
 const MAX_BYTES = 3 * 1024 * 1024;
 const MIN_BYTES = 1024;
+const MAX_PHOTOS = 20;
+const ID_RE = /^[0-9a-f]{16}$/; // 12 hex digits of time + 4 random: sorts oldest → newest
 
 /** True for a complete JPEG: SOI + a marker at the start, EOI at the end (ignoring trailing padding). */
 function isJpeg (buf) {
@@ -20,35 +22,38 @@ function isJpeg (buf) {
 }
 
 class PhotoStore {
-	constructor (file = path.join(DATA_DIR, "photo.jpg")) { this.file = file; }
+	constructor (dir = path.join(DATA_DIR, "photos")) { this.dir = dir; }
 
-	/** {present, version}: version changes with every new photo (the phone uses it to refresh its thumbnail). */
-	info () {
-		try { return { present: true, version: Math.round(fs.statSync(this.file).mtimeMs) }; } catch { return { present: false, version: 0 }; }
+	file (id) { return ID_RE.test(String(id)) ? path.join(this.dir, `${id}.jpg`) : null; }
+
+	/** Photo ids, oldest first. */
+	list () {
+		try { return fs.readdirSync(this.dir).filter((f) => f.endsWith(".jpg")).map((f) => f.slice(0, -4)).filter((id) => ID_RE.test(id)).sort(); } catch { return []; }
 	}
 
-	read () {
-		try { return fs.readFileSync(this.file); } catch { return null; }
+	has (id) { return Boolean(this.file(id)) && this.list().includes(id); }
+
+	read (id) {
+		const f = this.file(id);
+		try { return f ? fs.readFileSync(f) : null; } catch { return null; }
 	}
 
-	/** Atomic replace (temp file + rename), owner-only. Throws on anything that isn't a plain JPEG. */
-	save (buf) {
+	/** Atomic write (temp file + rename), owner-only. Returns the new id. Throws 415 for a non-JPEG, 409 when full. */
+	add (buf) {
 		if (!isJpeg(buf)) throw Object.assign(new Error("not a JPEG"), { status: 415 });
-		fs.mkdirSync(path.dirname(this.file), { recursive: true, mode: 0o700 });
-		const tmp = `${this.file}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+		if (this.list().length >= MAX_PHOTOS) throw Object.assign(new Error("full"), { status: 409 });
+		fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+		const id = Date.now().toString(16).padStart(12, "0").slice(-12) + crypto.randomBytes(2).toString("hex");
+		const tmp = `${this.file(id)}.tmp`;
 		fs.writeFileSync(tmp, buf, { mode: 0o600 });
-		fs.renameSync(tmp, this.file);
+		fs.renameSync(tmp, this.file(id));
+		return id;
 	}
 
-	clear () {
-		fs.rmSync(this.file, { force: true });
-	}
-
-	/** As a data URL for the mirror page (sent over MagicMirror's socket), or null. */
-	dataUrl () {
-		const buf = this.read();
-		return buf && isJpeg(buf) ? `data:image/jpeg;base64,${buf.toString("base64")}` : null;
+	remove (id) {
+		const f = this.file(id);
+		if (f) fs.rmSync(f, { force: true });
 	}
 }
 
-module.exports = { PhotoStore, isJpeg, MAX_BYTES };
+module.exports = { PhotoStore, isJpeg, MAX_BYTES, MAX_PHOTOS, ID_RE };

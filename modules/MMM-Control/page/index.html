@@ -63,13 +63,21 @@
 		</div>
 
 		<div id="photo-group" hidden>
-			<h2 class="group">Photo</h2>
+			<h2 class="group" id="photo-title">Photos</h2>
 			<div class="card">
-				<img id="photo-thumb" class="photo-thumb" alt="Photo on the mirror" hidden>
-				<p id="photo-hint" class="hint pad">Show a photo in the middle of the mirror.</p>
-				<div class="photo-buttons">
-					<label class="button primary" id="photo-pick"><span id="photo-pick-text">Choose photo</span><input id="photo-file" type="file" accept="image/*"></label>
-					<button id="photo-clear" type="button" class="secondary" hidden>Remove</button>
+				<p id="photo-hint" class="hint pad">Show photos in the middle of the mirror. Tap one to show it.</p>
+				<div id="photo-list" class="photo-list"></div>
+				<label class="button primary" id="photo-pick">Add photos<input id="photo-file" type="file" accept="image/*" multiple></label>
+				<div id="slideshow-rows">
+					<div class="divider"></div>
+					<label class="row-item">
+						<span class="row-label">Slideshow</span>
+						<input id="slideshow" type="checkbox" class="toggle" role="switch">
+					</label>
+					<label class="row-item slider-item" id="seconds-row">
+						<span class="row-label">Each photo <span id="seconds-val" class="value"></span></span>
+						<input id="seconds" type="range" step="5">
+					</label>
 				</div>
 			</div>
 		</div>

@@ -2,7 +2,8 @@
  *   GET  /control              the page (static HTML/JS/CSS from ../page, never built from data)
  *   GET  /control/api/state    current settings + a CSRF token (creates the session cookie)
  *   POST /control/api/<cmd>    one validated command; JSON body ≤ 2 KB
- *   GET/POST /control/api/photo  the photo shown on the mirror (POST body: a JPEG the phone already shrank, ≤ 3 MB)
+ *   POST /control/api/photo    add a photo (body: a JPEG the phone already shrank, ≤ 3 MB)
+ *   GET  /control/api/photo/<id>  one photo, for the phone (logged in) or the mirror itself (loopback)
  * Every handler validates its input against a fixed list; nothing here writes code, config.js or CSS. */
 "use strict";
 
@@ -80,7 +81,7 @@ const clientKey = (req) => String(req.ip || (req.socket && req.socket.remoteAddr
 /**
  * @param {object} app   Express app
  * @param {object} d     { security, loginLimiter, commandLimiter, commands: {name: async (body, ctx) => result}, state: (ctx) => object, photo, log }
- *                       photo (optional): { read: () => Buffer|null, upload: (buf) => result, maxBytes }
+ *                       photo (optional): { read: (id) => Buffer|null, upload: (buf) => result, maxBytes }
  */
 function register (app, d) {
 	const { security, loginLimiter, commandLimiter, commands, state, photo, log } = d;
@@ -110,13 +111,15 @@ function register (app, d) {
 	});
 
 	if (photo) {
-		app.get("/control/api/photo", (req, res) => { // the phone's thumbnail (same-origin <img>, session cookie)
+		const loopback = (req) => /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/.test(String(req.socket && req.socket.remoteAddress));
+		app.get("/control/api/photo/:id", (req, res) => { // the phone's thumbnails (session cookie) and the mirror page (same machine)
 			if (!guardHost(req, res)) return;
 			const sess = security.session(req);
-			if (!sess || !sess.authed) return send(res, 401, { ok: false, error: "PIN required." });
-			const buf = photo.read();
+			if (!loopback(req) && !(sess && sess.authed)) return send(res, 401, { ok: false, error: "PIN required." });
+			const buf = photo.read(String(req.params.id));
 			if (!buf) return send(res, 404, { ok: false, error: "No photo." });
 			hardenHeaders(res);
+			res.setHeader("Cache-Control", "private, max-age=604800, immutable"); // an id never gets new content
 			res.setHeader("Content-Type", "image/jpeg");
 			res.end(buf);
 		});
@@ -134,8 +137,8 @@ function register (app, d) {
 				const result = photo.upload(await readRaw(req, photo.maxBytes));
 				send(res, 200, { ok: true, ...result, ...state() });
 			} catch (e) {
-				if (!e.status) log.error(`[MMM-Control] photo: ${e.stack || e}`);
-				send(res, e.status || 400, { ok: false, error: e.status === 413 ? "Photo too large." : e.status === 415 ? "That isn't a photo the mirror can show." : "That didn't work." });
+				if (!e.status && !e.userError) log.error(`[MMM-Control] photo: ${e.stack || e}`);
+				send(res, e.status || 400, { ok: false, error: e.userError ? e.message : e.status === 413 ? "Photo too large." : e.status === 415 ? "That isn't a photo the mirror can show." : "That didn't work." });
 			}
 		});
 	}

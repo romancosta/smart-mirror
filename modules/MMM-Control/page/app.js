@@ -220,16 +220,36 @@ function render () {
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
 }
 
-/** Photo card: thumbnail (fetched with the session cookie), Choose ↔ Replace, Remove. */
+/** Photos card: a tile per photo (tap = show it, ✕ = remove), Add photos, and with 2+ photos a slideshow switch. */
 function renderPhoto (p) {
 	$("photo-group").hidden = !p;
 	if (!p) return;
-	const thumb = $("photo-thumb");
-	thumb.hidden = !p.present;
-	if (p.present && thumb.dataset.v !== String(p.version)) { thumb.dataset.v = String(p.version); thumb.src = `/control/api/photo?v=${p.version}`; }
-	$("photo-pick-text").textContent = p.present ? "Replace" : "Choose photo";
-	$("photo-clear").hidden = !p.present;
-	$("photo-hint").hidden = p.present;
+	$("photo-title").textContent = p.ids.length ? `Photos · ${p.ids.length} of ${p.max}` : "Photos";
+	$("photo-list").replaceChildren(...p.ids.map((id) => {
+		const tile = el("div", undefined, `photo-tile${id === p.current && !p.slideshow ? " on" : ""}`);
+		const show = el("button");
+		show.type = "button";
+		show.setAttribute("aria-label", "Show this photo");
+		const img = el("img");
+		img.src = `/control/api/photo/${id}`;
+		img.alt = "";
+		show.appendChild(img);
+		show.addEventListener("click", () => run("photo", { action: "show", id }, show));
+		const x = el("button", "✕", "x");
+		x.type = "button";
+		x.setAttribute("aria-label", "Remove this photo");
+		x.addEventListener("click", () => run("photo", { action: "remove", id }, x));
+		tile.append(show, x);
+		return tile;
+	}));
+	$("photo-pick").classList.toggle("full", p.ids.length >= p.max);
+	$("slideshow-rows").hidden = p.ids.length < 2;
+	$("slideshow").checked = p.slideshow;
+	$("seconds-row").hidden = !p.slideshow;
+	const sec = $("seconds");
+	[sec.min, sec.max] = p.range.map(String);
+	if (document.activeElement !== sec) sec.value = String(p.seconds);
+	$("seconds-val").textContent = `${sec.value} s`;
 }
 
 const PHOTO_MAX_SIDE = 1280; // px; the mirror shows it at most ~900 px tall
@@ -251,22 +271,24 @@ async function shrinkPhoto (file) {
 	} catch { throw new Error("Couldn't read that image. Try another photo."); } finally { URL.revokeObjectURL(url); }
 }
 
-async function uploadPhoto (file) {
-	if (!file || busy) return;
-	if (!/^image\//.test(file.type || "image/")) { status("Pick a photo.", true); return; }
+/** Shrinks and sends each picked photo in turn; the last one sent is the one on the mirror. */
+async function uploadPhotos (files) {
+	if (!files.length || busy) return;
 	busy = true;
 	$("photo-pick").classList.add("busy");
-	status("Sending photo…");
+	let sent = 0;
 	try {
-		const blob = await shrinkPhoto(file);
-		const res = await fetch("/control/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": csrf }, body: blob, credentials: "same-origin" });
-		let data = {};
-		try { data = await res.json(); } catch { /* non-JSON error page */ }
-		if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
-		state = data; render();
-		status(data.message || "Photo on the mirror.");
+		for (const file of files) {
+			status(files.length > 1 ? `Sending photo ${sent + 1} of ${files.length}…` : "Sending photo…");
+			const res = await fetch("/control/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": csrf }, body: await shrinkPhoto(file), credentials: "same-origin" });
+			let data = {};
+			try { data = await res.json(); } catch { /* non-JSON error page */ }
+			if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
+			state = data; render(); sent++;
+		}
+		status(sent > 1 ? `${sent} photos added.` : "Photo on the mirror.");
 	} catch (e) {
-		status(e.message, true);
+		status(sent ? `${sent} added. ${e.message}` : e.message, true);
 	} finally {
 		busy = false;
 		$("photo-pick").classList.remove("busy");
@@ -317,8 +339,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("brightness").addEventListener("input", (e) => { $("brightness-val").textContent = `${e.currentTarget.value}%`; });
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
-	$("photo-file").addEventListener("change", (e) => uploadPhoto(e.currentTarget.files[0]));
-	$("photo-clear").addEventListener("click", (e) => run("photo", { action: "clear" }, e.currentTarget));
+	$("photo-file").addEventListener("change", (e) => uploadPhotos([...e.currentTarget.files]));
+	$("slideshow").addEventListener("change", (e) => run("photo", { action: "slideshow", value: e.currentTarget.checked }));
+	$("seconds").addEventListener("input", (e) => { $("seconds-val").textContent = `${e.currentTarget.value} s`; });
+	$("seconds").addEventListener("change", (e) => run("photo", { action: "seconds", value: Number(e.currentTarget.value) }));
 	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
 	$("bg-level").addEventListener("input", (e) => { $("bg-level-val").textContent = `${e.currentTarget.value}%`; });
 	$("bg-level").addEventListener("change", (e) => run("background", { level: Number(e.currentTarget.value) }));

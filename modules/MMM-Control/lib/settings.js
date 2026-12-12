@@ -19,6 +19,8 @@ const MAX_NAME = 80;
 const MAX_HIDE = 20; // phone-page "hide stories mentioning" words
 const SCENES = require("../../MMM-Backdrop/lib/scenes"); // background scene names
 const LEVEL_MIN = 10; // background strength, % (dark scenes; 100 = as drawn)
+const PHOTO_SECONDS = [5, 120]; // slideshow: seconds per photo
+const PHOTO_ID_RE = /^[0-9a-f]{16}$/; // see photo.js
 const HIDE_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u; // a word or short phrase, 2–30 chars
 
 /** "brk-b " → "BRK.B"; anything else that isn't a plausible US ticker → null. */
@@ -29,7 +31,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -46,6 +48,7 @@ function dedupeWords (words) {
 	return words.filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
 }
 
+const validSeconds = (v) => Number.isInteger(v) && v >= PHOTO_SECONDS[0] && v <= PHOTO_SECONDS[1];
 const validLevel = (v) => Number.isInteger(v) && v >= LEVEL_MIN && v <= 100;
 
 /** Always returns a complete, valid settings object built only from fields that pass validation. */
@@ -77,6 +80,11 @@ function sanitize (raw) {
 		if (Object.hasOwn(SCENES, r.background.scene)) out.background.scene = r.background.scene; // null = off (black)
 		if (validLevel(r.background.level)) out.background.level = r.background.level;
 	}
+	if (r.photo && typeof r.photo === "object") {
+		if (typeof r.photo.slideshow === "boolean") out.photo.slideshow = r.photo.slideshow;
+		if (validSeconds(r.photo.seconds)) out.photo.seconds = r.photo.seconds;
+		if (PHOTO_ID_RE.test(String(r.photo.current))) out.photo.current = r.photo.current;
+	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
 			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;
@@ -103,4 +111,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { SCENES, validLevel, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };
+module.exports = { SCENES, validLevel, validSeconds, PHOTO_SECONDS, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

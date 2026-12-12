@@ -4,6 +4,7 @@
 
 const settingsLib = require("./settings");
 const { userError } = require("./routes");
+const { MAX_PHOTOS } = require("./photo");
 
 /** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
 const ANIMATIONS = [
@@ -73,7 +74,7 @@ class Controller {
 			background: this.backdrop ? { ...s.background, scenes: Object.entries(settingsLib.SCENES).map(([name, d]) => ({ name, label: d.label })) } : null,
 			qr: this.qrVisible,
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
-			photo: this.photo ? this.photo.info() : null
+			photo: this.photo ? { ...this.photoView(), max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
 		};
 	}
 
@@ -269,21 +270,50 @@ class Controller {
 		return scene === undefined ? {} : { message: scene ? `${settingsLib.SCENES[scene].label} background.` : "Background off." };
 	}
 
-	/** A new photo from the phone (already a small JPEG): saved to data/, shown on the mirror. */
+	/** What the mirror shows: the photo ids, the one on screen (newest if unset/removed), slideshow settings. */
+	photoView () {
+		const ids = this.photo.list();
+		const p = this.settings.photo;
+		return { ids, current: ids.includes(p.current) ? p.current : ids.at(-1) || null, slideshow: p.slideshow, seconds: p.seconds };
+	}
+
+	showPhotos () {
+		this.persist();
+		this.emit("CONTROL_PHOTO", this.photoView());
+	}
+
+	/** A new photo from the phone (already a small JPEG): saved to data/photos/ and put on the mirror. */
 	uploadPhoto (buf) {
 		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
-		this.photo.save(buf); // throws (415) on anything that isn't a JPEG
-		this.emit("CONTROL_PHOTO", { src: this.photo.dataUrl() });
+		try {
+			this.settings.photo.current = this.photo.add(buf);
+		} catch (e) {
+			if (e.status === 409) throw userError(`That's the limit (${MAX_PHOTOS}). Remove one first.`, 409);
+			throw e; // 415: not a JPEG
+		}
+		this.showPhotos();
 		return { message: "Photo on the mirror." };
 	}
 
-	/** {action: "clear"}: takes the photo off the mirror and deletes the file. */
-	photoAction ({ action }) {
+	/** {action: "show"|"remove", id} | {action: "slideshow", value: bool} | {action: "seconds", value: 5-120}. Saved. */
+	photoAction ({ action, id, value }) {
 		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
-		if (action !== "clear") throw userError("Bad value.");
-		this.photo.clear();
-		this.emit("CONTROL_PHOTO", { src: null });
-		return { message: "Photo removed." };
+		const p = this.settings.photo;
+		let message;
+		if (action === "show" || action === "remove") {
+			if (!this.photo.has(id)) throw userError("That photo is gone.", 404);
+			if (action === "show") p.current = id;
+			else { this.photo.remove(id); message = "Photo removed."; }
+		} else if (action === "slideshow" && typeof value === "boolean") {
+			p.slideshow = value;
+			message = value ? "Slideshow on." : "Slideshow off.";
+		} else if (action === "seconds" && settingsLib.validSeconds(value)) {
+			p.seconds = value;
+		} else {
+			throw userError("Bad value.");
+		}
+		this.showPhotos();
+		return message ? { message } : {};
 	}
 
 	/** The unmarked egg at the bottom of the phone page. */
