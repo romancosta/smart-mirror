@@ -26,6 +26,7 @@ DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?
 DEFAULTS = {
     "wakeWord": "auto",  # your custom phrase once set up (setup-voice.sh --wake-word), else "hey_jarvis"
     "micGain": 75,  # % of the USB mic's volume, set at every start (0 = leave it alone); raise if it barely hears you
+    "wakeFrames": 2,  # the score must stay above the bar for this many 80 ms frames in a row: one-frame noise spikes don't count
     "wakeThreshold": 0.5,  # built-in wake words, 0-1: higher = fewer false wake-ups, but say it more clearly
     "customSensitivity": 0.5,  # custom wake word, 0-1: higher = wakes more easily
     "mic": "auto",  # first USB microphone; or an ALSA name like "plughw:CARD=Device,DEV=0"
@@ -164,7 +165,7 @@ class Assistant:
                     self._say(problem)
 
     def wait_for_wake(self):
-        dirty = True
+        dirty, held = True, 0
         while True:
             frame = self.frames.get()
             if self.muted():
@@ -176,7 +177,8 @@ class Assistant:
             score = self.wake.predict(frame)
             bar = max(self.cfg["wakeThreshold"], self.cfg["musicWakeThreshold"]) if self.music and self.music.playing \
                 else self.cfg["wakeThreshold"]
-            if score >= bar:
+            held = held + 1 if score >= bar else 0
+            if held >= self.cfg["wakeFrames"]:
                 protocol.log(f"wake word ({score:.2f})")
                 self.wake.reset()
                 return
