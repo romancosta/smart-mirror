@@ -97,6 +97,7 @@ module.exports = NodeHelper.create({
 			log: Log
 		});
 		this.controller.initVolume();
+		if (this.photo) { this.controller.expirePhotos(); setInterval(() => this.controller.expirePhotos(), 60 * 60 * 1000); } // photo keep times
 		voice.serve(this.controller, Log); // the voice assistant (MMM-Voice) uses the same commands as the phone page
 
 		routes.register(this.expressApp, {

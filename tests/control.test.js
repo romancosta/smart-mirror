@@ -40,7 +40,7 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize({ background: { scene: "beach", level: 30 } }).background, { scene: "beach", level: 30 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "../x", level: 5 } }).background, { scene: null, level: 50 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "toString", level: 50.5 } }).background, { scene: null, level: 50 });
@@ -367,7 +367,7 @@ test("photo: only a complete JPEG of a sane size passes", () => {
 test("routes: photo uploads → saved, shown, served; bad files and cross-site refused; show/remove/slideshow", async (t) => {
 	const s = await server(t); if (!s) return;
 	const { json } = await s.call("/control/api/state");
-	assert.deepEqual(json.photo, { ids: [], current: null, slideshow: false, seconds: 15, max: MAX_PHOTOS, range: [5, 120] });
+	assert.deepEqual(json.photo, { ids: [], current: null, slideshow: false, seconds: 15, items: [], keepChoices: [1, 7, 30, 90, 365, 0], max: MAX_PHOTOS, range: [5, 120] });
 
 	assert.equal((await s.upload(fakeJpeg(), json.csrf, { origin: "http://evil.example" })).status, 403);
 	assert.equal((await s.upload(fakeJpeg(), "wrong")).status, 403);
@@ -394,18 +394,47 @@ test("routes: photo uploads → saved, shown, served; bad files and cross-site r
 	p = (await s.post("photo", { action: "seconds", value: 30 }, json.csrf)).json.photo;
 	assert.equal(p.seconds, 30);
 	for (const v of [4, 121, 7.5, "30"]) assert.equal((await s.post("photo", { action: "seconds", value: v }, json.csrf)).status, 400, String(v));
-	assert.deepEqual(s.controller.settings.photo, { slideshow: true, seconds: 30, current: a }, "saved");
+	assert.deepEqual(s.controller.settings.photo, { slideshow: true, seconds: 30, current: a, keep: {} }, "saved");
 
 	p = (await s.post("photo", { action: "remove", id: a }, json.csrf)).json.photo;
 	assert.deepEqual(p.ids, [b]);
 	assert.equal(p.current, b, "falls back to what's left");
 	assert.equal(fs.existsSync(s.photo.file(a)), false, "file deleted");
 	assert.equal((await s.post("photo", { action: "rm -rf" }, json.csrf)).status, 400);
+
+	await s.upload(fakeJpeg(), json.csrf);
+	const all = await s.post("photo", { action: "remove_all" }, json.csrf);
+	assert.deepEqual(all.json.photo.ids, []);
+	assert.deepEqual(s.photo.list(), [], "every file deleted");
+});
+
+test("photos: each has a keep time (30 days unless changed); past it, it is deleted", async (t) => {
+	const s = await server(t); if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	const id = (await s.upload(fakeJpeg(), json.csrf)).json.photo.current;
+	const added = s.photo.added(id);
+	assert.ok(Math.abs(added - Date.now()) < 5000, "the id carries the upload time");
+	let p = s.controller.state().photo;
+	assert.deepEqual(p.items, [{ id, keep: 30, expires: added + 30 * 864e5 }]);
+	p = (await s.post("photo", { action: "keep", id, value: 0 }, json.csrf)).json.photo;
+	assert.equal(p.items[0].expires, null, "forever");
+	assert.deepEqual(s.controller.settings.photo.keep, { [id]: 0 });
+	for (const v of [2, -1, "7", null]) assert.equal((await s.post("photo", { action: "keep", id, value: v }, json.csrf)).status, 400, String(v));
+	await s.post("photo", { action: "keep", id, value: 7 }, json.csrf);
+
+	s.controller.now = () => added + 6 * 864e5;
+	s.controller.expirePhotos();
+	assert.deepEqual(s.photo.list(), [id], "not yet");
+	s.controller.now = () => added + 7 * 864e5 + 1;
+	s.controller.expirePhotos();
+	assert.deepEqual(s.photo.list(), [], "deleted after 7 days");
+	assert.deepEqual(s.controller.settings.photo.keep, {}, "its setting is dropped too");
+	assert.deepEqual(s.emitted.at(-1)[1].ids, [], "mirror told");
 });
 
 test("settings: photo fields are validated", () => {
-	assert.deepEqual(settings.sanitize({ photo: { slideshow: "yes", seconds: 3, current: "../x" } }).photo, { slideshow: false, seconds: 15, current: null });
-	assert.deepEqual(settings.sanitize({ photo: { slideshow: true, seconds: 60, current: "0123456789abcdef" } }).photo, { slideshow: true, seconds: 60, current: "0123456789abcdef" });
+	assert.deepEqual(settings.sanitize({ photo: { slideshow: "yes", seconds: 3, current: "../x", keep: { "../x": 7, "0123456789abcdef": 5 } } }).photo, { slideshow: false, seconds: 15, current: null, keep: {} });
+	assert.deepEqual(settings.sanitize({ photo: { slideshow: true, seconds: 60, current: "0123456789abcdef", keep: { "0123456789abcdef": 0, "0123456789abcde0": 30 } } }).photo, { slideshow: true, seconds: 60, current: "0123456789abcdef", keep: { "0123456789abcdef": 0 } });
 });
 
 test("photo store: refuses past the limit", () => {

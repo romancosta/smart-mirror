@@ -31,6 +31,9 @@ class PhotoStore {
 		try { return fs.readdirSync(this.dir).filter((f) => f.endsWith(".jpg")).map((f) => f.slice(0, -4)).filter((id) => ID_RE.test(id)).sort(); } catch { return []; }
 	}
 
+	/** When a photo was added (ms), from its id. */
+	added (id) { return parseInt(String(id).slice(0, 12), 16); }
+
 	has (id) { return Boolean(this.file(id)) && this.list().includes(id); }
 
 	read (id) {

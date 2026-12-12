@@ -235,14 +235,26 @@ function renderPhoto (p) {
 		img.alt = "";
 		show.appendChild(img);
 		show.addEventListener("click", () => run("photo", { action: "show", id }, show));
+		const it = p.items.find((i) => i.id === id);
+		const keep = el("select");
+		keep.setAttribute("aria-label", "Keep this photo for");
+		for (const d of p.keepChoices) {
+			const o = el("option", keepLabel(d, it));
+			o.value = String(d);
+			o.selected = it && it.keep === d;
+			keep.appendChild(o);
+		}
+		keep.addEventListener("change", () => run("photo", { action: "keep", id, value: Number(keep.value) }, keep));
 		const x = el("button", "✕", "x");
 		x.type = "button";
 		x.setAttribute("aria-label", "Remove this photo");
 		x.addEventListener("click", () => run("photo", { action: "remove", id }, x));
-		tile.append(show, x);
+		tile.append(show, x, keep);
 		return tile;
 	}));
 	$("photo-pick").classList.toggle("full", p.ids.length >= p.max);
+	$("remove-all-rows").hidden = !p.ids.length;
+	if (!p.ids.length) confirmRemoveAll(false);
 	$("slideshow-rows").hidden = p.ids.length < 2;
 	$("slideshow").checked = p.slideshow;
 	$("seconds-row").hidden = !p.slideshow;
@@ -250,6 +262,19 @@ function renderPhoto (p) {
 	[sec.min, sec.max] = p.range.map(String);
 	if (document.activeElement !== sec) sec.value = String(p.seconds);
 	$("seconds-val").textContent = `${sec.value} s`;
+}
+
+/** "29 d left" for the selected keep time (it still has to fit under a thumbnail), plain names for the other choices. */
+function keepLabel (days, item) {
+	const name = days ? ({ 1: "1 day", 7: "1 week", 365: "1 year" }[days] || `${days} days`) : "Forever";
+	if (!item || item.keep !== days || item.expires === null) return name;
+	const left = Math.max(0, item.expires - Date.now()) / 3600e3;
+	return `${left < 24 ? `${Math.ceil(left)} h` : `${Math.ceil(left / 24)} d`} left`;
+}
+
+function confirmRemoveAll (on) {
+	$("remove-all").hidden = on;
+	$("remove-all-confirm").hidden = !on;
 }
 
 const PHOTO_MAX_SIDE = 1280; // px; the mirror shows it at most ~900 px tall
@@ -340,6 +365,9 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("photo-file").addEventListener("change", (e) => uploadPhotos([...e.currentTarget.files]));
+	$("remove-all").addEventListener("click", () => confirmRemoveAll(true));
+	$("remove-all-cancel").addEventListener("click", () => confirmRemoveAll(false));
+	$("remove-all-yes").addEventListener("click", (e) => run("photo", { action: "remove_all" }, e.currentTarget).then(() => confirmRemoveAll(false)));
 	$("slideshow").addEventListener("change", (e) => run("photo", { action: "slideshow", value: e.currentTarget.checked }));
 	$("seconds").addEventListener("input", (e) => { $("seconds-val").textContent = `${e.currentTarget.value} s`; });
 	$("seconds").addEventListener("change", (e) => run("photo", { action: "seconds", value: Number(e.currentTarget.value) }));
