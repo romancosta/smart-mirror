@@ -215,8 +215,110 @@ function render () {
 		if (document.activeElement !== $("bg-level")) $("bg-level").value = String(bg.level);
 		$("bg-level-val").textContent = `${$("bg-level").value}%`;
 	}
+	renderPhoto(state.photo);
 	$("wifi-group").hidden = !(state.wifi && state.wifi.available);
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
+}
+
+/** Photos card: a tile per photo (tap = show it, ✕ = remove), Add photos, and with 2+ photos a slideshow switch. */
+function renderPhoto (p) {
+	$("photo-group").hidden = !p;
+	if (!p) return;
+	$("photo-title").textContent = p.ids.length ? `Photos · ${p.ids.length} of ${p.max}` : "Photos";
+	$("photo-list").replaceChildren(...p.ids.map((id) => {
+		const tile = el("div", undefined, `photo-tile${id === p.current && !p.slideshow ? " on" : ""}`);
+		const show = el("button");
+		show.type = "button";
+		show.setAttribute("aria-label", "Show this photo");
+		const img = el("img");
+		img.src = `/control/api/photo/${id}`;
+		img.alt = "";
+		show.appendChild(img);
+		show.addEventListener("click", () => run("photo", { action: "show", id }, show));
+		const it = p.items.find((i) => i.id === id);
+		const keep = el("select");
+		keep.setAttribute("aria-label", "Keep this photo for");
+		for (const d of p.keepChoices) {
+			const o = el("option", keepLabel(d, it));
+			o.value = String(d);
+			o.selected = it && it.keep === d;
+			keep.appendChild(o);
+		}
+		keep.addEventListener("change", () => run("photo", { action: "keep", id, value: Number(keep.value) }, keep));
+		const x = el("button", "✕", "x");
+		x.type = "button";
+		x.setAttribute("aria-label", "Remove this photo");
+		x.addEventListener("click", () => run("photo", { action: "remove", id }, x));
+		tile.append(show, x, keep);
+		return tile;
+	}));
+	$("photo-pick").classList.toggle("full", p.ids.length >= p.max);
+	$("remove-all-rows").hidden = !p.ids.length;
+	if (!p.ids.length) confirmRemoveAll(false);
+	$("slideshow-rows").hidden = p.ids.length < 2;
+	$("slideshow").checked = p.slideshow;
+	$("seconds-row").hidden = !p.slideshow;
+	const sec = $("seconds");
+	[sec.min, sec.max] = p.range.map(String);
+	if (document.activeElement !== sec) sec.value = String(p.seconds);
+	$("seconds-val").textContent = `${sec.value} s`;
+}
+
+/** "29 d left" for the selected keep time (it still has to fit under a thumbnail), plain names for the other choices. */
+function keepLabel (days, item) {
+	const name = days ? ({ 1: "1 day", 7: "1 week", 365: "1 year" }[days] || `${days} days`) : "Forever";
+	if (!item || item.keep !== days || item.expires === null) return name;
+	const left = Math.max(0, item.expires - Date.now()) / 3600e3;
+	return `${left < 24 ? `${Math.ceil(left)} h` : `${Math.ceil(left / 24)} d`} left`;
+}
+
+function confirmRemoveAll (on) {
+	$("remove-all").hidden = on;
+	$("remove-all-confirm").hidden = !on;
+}
+
+const PHOTO_MAX_SIDE = 1280; // px; the mirror shows it at most ~900 px tall
+/** Shrinks and re-encodes the picked image to a JPEG (also drops its location and other metadata). */
+async function shrinkPhoto (file) {
+	const url = URL.createObjectURL(file);
+	try {
+		const img = new Image();
+		img.src = url;
+		await img.decode(); // browsers apply the camera's rotation here
+		const k = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+		canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+		canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+		const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+		if (!blob) throw new Error();
+		return blob;
+	} catch { throw new Error("Couldn't read that image. Try another photo."); } finally { URL.revokeObjectURL(url); }
+}
+
+/** Shrinks and sends each picked photo in turn; the last one sent is the one on the mirror. */
+async function uploadPhotos (files) {
+	if (!files.length || busy) return;
+	busy = true;
+	$("photo-pick").classList.add("busy");
+	let sent = 0;
+	try {
+		for (const file of files) {
+			status(files.length > 1 ? `Sending photo ${sent + 1} of ${files.length}…` : "Sending photo…");
+			const res = await fetch("/control/api/photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": csrf }, body: await shrinkPhoto(file), credentials: "same-origin" });
+			let data = {};
+			try { data = await res.json(); } catch { /* non-JSON error page */ }
+			if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
+			state = data; render(); sent++;
+		}
+		status(sent > 1 ? `${sent} photos added.` : "Photo on the mirror.");
+	} catch (e) {
+		status(sent ? `${sent} added. ${e.message}` : e.message, true);
+	} finally {
+		busy = false;
+		$("photo-pick").classList.remove("busy");
+		$("photo-file").value = "";
+	}
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -262,6 +364,13 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("brightness").addEventListener("input", (e) => { $("brightness-val").textContent = `${e.currentTarget.value}%`; });
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
+	$("photo-file").addEventListener("change", (e) => uploadPhotos([...e.currentTarget.files]));
+	$("remove-all").addEventListener("click", () => confirmRemoveAll(true));
+	$("remove-all-cancel").addEventListener("click", () => confirmRemoveAll(false));
+	$("remove-all-yes").addEventListener("click", (e) => run("photo", { action: "remove_all" }, e.currentTarget).then(() => confirmRemoveAll(false)));
+	$("slideshow").addEventListener("change", (e) => run("photo", { action: "slideshow", value: e.currentTarget.checked }));
+	$("seconds").addEventListener("input", (e) => { $("seconds-val").textContent = `${e.currentTarget.value} s`; });
+	$("seconds").addEventListener("change", (e) => run("photo", { action: "seconds", value: Number(e.currentTarget.value) }));
 	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
 	$("bg-level").addEventListener("input", (e) => { $("bg-level-val").textContent = `${e.currentTarget.value}%`; });
 	$("bg-level").addEventListener("change", (e) => run("background", { level: Number(e.currentTarget.value) }));

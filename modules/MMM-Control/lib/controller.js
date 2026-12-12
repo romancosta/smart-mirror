@@ -4,6 +4,8 @@
 
 const settingsLib = require("./settings");
 const { userError } = require("./routes");
+const { MAX_PHOTOS } = require("./photo");
+const DAY = 24 * 60 * 60 * 1000;
 
 /** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
 const ANIMATIONS = [
@@ -23,8 +25,8 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -72,7 +74,8 @@ class Controller {
 			brightness: this.brightness,
 			background: this.backdrop ? { ...s.background, scenes: Object.entries(settingsLib.SCENES).map(([name, d]) => ({ name, label: d.label })) } : null,
 			qr: this.qrVisible,
-			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible }
+			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
+			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
 		};
 	}
 
@@ -92,6 +95,7 @@ class Controller {
 			standings: (b) => this.setStandings(b),
 			screen: (b) => this.screen(b),
 			background: (b) => this.setBackground(b),
+			photo: (b) => this.photoAction(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -265,6 +269,87 @@ class Controller {
 		if (level !== undefined) bg.level = level;
 		this.persist();
 		return scene === undefined ? {} : { message: scene ? `${settingsLib.SCENES[scene].label} background.` : "Background off." };
+	}
+
+	/** What the mirror shows: the photo ids, the one on screen (newest if unset/removed), slideshow settings. */
+	photoView () {
+		const ids = this.photo.list();
+		const p = this.settings.photo;
+		return { ids, current: ids.includes(p.current) ? p.current : ids.at(-1) || null, slideshow: p.slideshow, seconds: p.seconds };
+	}
+
+	keepDays (id) { return Object.hasOwn(this.settings.photo.keep, id) ? this.settings.photo.keep[id] : settingsLib.DEFAULT_KEEP; }
+
+	/** For the phone: each photo's keep time and when it will be deleted (null = kept until removed). */
+	photoItems () {
+		return this.photo.list().map((id) => {
+			const days = this.keepDays(id);
+			return { id, keep: days, expires: days ? this.photo.added(id) + days * DAY : null };
+		});
+	}
+
+	/** Deletes photos past their keep time (hourly and at start). */
+	expirePhotos () {
+		if (!this.photo) return;
+		const gone = this.photoItems().filter((p) => p.expires !== null && p.expires <= this.now());
+		for (const p of gone) this.photo.remove(p.id);
+		const ids = this.photo.list();
+		const keep = this.settings.photo.keep;
+		const stale = Object.keys(keep).filter((id) => !ids.includes(id));
+		for (const id of stale) delete keep[id];
+		if (gone.length || stale.length) {
+			this.log.log(`[MMM-Control] ${gone.length} photo(s) past their keep time deleted`);
+			this.showPhotos();
+		}
+	}
+
+	showPhotos () {
+		this.persist();
+		this.emit("CONTROL_PHOTO", this.photoView());
+	}
+
+	/** A new photo from the phone (already a small JPEG): saved to data/photos/ and put on the mirror. */
+	uploadPhoto (buf) {
+		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
+		try {
+			this.settings.photo.current = this.photo.add(buf);
+		} catch (e) {
+			if (e.status === 409) throw userError(`That's the limit (${MAX_PHOTOS}). Remove one first.`, 409);
+			throw e; // 415: not a JPEG
+		}
+		this.showPhotos();
+		return { message: "Photo on the mirror." };
+	}
+
+	/** {action: "show"|"remove", id} | {action: "keep", id, value: days} | {action: "remove_all"} |
+	 *  {action: "slideshow", value: bool} | {action: "seconds", value: 5-120}. Saved. */
+	photoAction ({ action, id, value }) {
+		if (!this.photo) throw userError("Photos aren't set up on this mirror.", 404);
+		const p = this.settings.photo;
+		let message;
+		if (action === "show" || action === "remove" || action === "keep") {
+			if (!this.photo.has(id)) throw userError("That photo is gone.", 404);
+			if (action === "show") p.current = id;
+			else if (action === "remove") { this.photo.remove(id); delete p.keep[id]; message = "Photo removed."; } else {
+				if (!settingsLib.KEEP_DAYS.includes(value)) throw userError("Bad value.");
+				if (value === settingsLib.DEFAULT_KEEP) delete p.keep[id]; else p.keep[id] = value;
+				if (value && this.photo.added(id) + value * DAY <= this.now()) { this.photo.remove(id); delete p.keep[id]; message = "Photo removed (older than that)."; }
+			}
+		} else if (action === "remove_all") {
+			for (const pid of this.photo.list()) this.photo.remove(pid);
+			p.keep = {};
+			p.current = null;
+			message = "All photos removed.";
+		} else if (action === "slideshow" && typeof value === "boolean") {
+			p.slideshow = value;
+			message = value ? "Slideshow on." : "Slideshow off.";
+		} else if (action === "seconds" && settingsLib.validSeconds(value)) {
+			p.seconds = value;
+		} else {
+			throw userError("Bad value.");
+		}
+		this.showPhotos();
+		return message ? { message } : {};
 	}
 
 	/** The unmarked egg at the bottom of the phone page. */

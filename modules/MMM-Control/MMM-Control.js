@@ -27,6 +27,7 @@ Module.register("MMM-Control", {
 	notificationReceived (notification) {
 		if (notification === "DOM_OBJECTS_CREATED") {
 			if (this.settings) this.sendNotification("CONTROL_SETTINGS", this.settings); // late listeners
+			if (this.photo) this.sendNotification("CONTROL_PHOTO", this.photo);
 		}
 	},
 
@@ -37,6 +38,9 @@ Module.register("MMM-Control", {
 		} else if (notification === "CONTROL_QR") {
 			this.qr = payload;
 			this.updateDom(0);
+		} else if (notification === "CONTROL_PHOTO") {
+			this.photo = payload;
+			this.sendNotification("CONTROL_PHOTO", payload); // {ids, current, slideshow, seconds}: drawn by MMM-Photo
 		} else if (notification === "CONTROL_WIFI_QR") {
 			this.wifi = payload && payload.src ? payload : null;
 			this.updateDom(0);

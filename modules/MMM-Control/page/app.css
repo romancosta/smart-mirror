@@ -159,3 +159,20 @@ body.locked { padding-bottom: 40px; }
 .stock-sym { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
 .sq { min-width: 44px; min-height: 44px; padding: 0; font-size: 15px; }
 .sq.x { color: #ff8b8b; }
+
+/* Photos card: thumbnails (tap = show, ✕ = remove), Add photos (a styled file input), slideshow toggle + seconds. */
+.photo-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0 4px; }
+.photo-list:empty { display: none; }
+.photo-tile { position: relative; display: grid; gap: 4px; }
+.photo-tile > button:first-child { aspect-ratio: 1; }
+.photo-tile select { min-height: 34px; padding: 4px 8px; font-size: 13px; border-radius: 8px; color: var(--dim); }
+.photo-tile > button:first-child { width: 100%; padding: 0; overflow: hidden; border-radius: 10px; background: var(--card2); }
+.photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-tile.on > button:first-child { outline: 3px solid var(--fg); outline-offset: -3px; }
+.photo-tile .x { position: absolute; top: 4px; right: 4px; min-width: 32px; min-height: 32px; padding: 0; border-radius: 16px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 14px; }
+label.button { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 10px 0 12px; border-radius: 12px; background: var(--fg); color: #000; font-weight: 600; cursor: pointer; }
+label.button.busy, label.button.full { opacity: 0.45; pointer-events: none; }
+label.button input { display: none; }
+.photo-confirm { display: flex; gap: 8px; margin: 10px 0; }
+.photo-confirm > button { flex: 1; }
+button.danger { background: #b3261e; color: #fff; font-weight: 600; }
