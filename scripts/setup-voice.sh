@@ -64,7 +64,7 @@ if [ "$MODE" = "--usage-key" ]; then
 	ADMIN_KEY=""
 	ask_secret ADMIN_KEY "Paste your Anthropic Admin API key, sk-ant-admin... (typing is hidden; Enter alone removes the saved one)"
 	if [ -z "$ADMIN_KEY" ]; then set_key ANTHROPIC_ADMIN_KEY ""; log "Admin key removed: the usage reading estimates Claude spend."; restart_mirror ""; exit 0; fi
-	[[ "$ADMIN_KEY" =~ ^sk-ant-admin[A-Za-z0-9_-]+$ ]] || die "That isn't an Admin API key (it starts with sk-ant-admin). Create one at platform.claude.com/keys/admin-keys."
+	[[ "$ADMIN_KEY" =~ ^sk-ant-admin[A-Za-z0-9_-]+$ ]] || die "That isn't an Admin API key (it starts with sk-ant-admin). Only organization accounts can create one (Console → Settings → Admin keys); an individual account can't, and the reading keeps estimating."
 	HDR="$(mktemp)"; chmod 600 "$HDR"; trap 'rm -f "$HDR"' EXIT
 	printf 'x-api-key: %s\nanthropic-version: 2026-10-21\nanthropic-beta: analytics-usage-cost-2026-08-24\n' "$ADMIN_KEY" > "$HDR"
 	code="$(curl -s -o /dev/null -w '%{http_code}' -H @"$HDR" "https://api.anthropic.com/v1/organizations/analytics/cost?starting_at=$(date -u +%Y-%m-01)T00:00:00Z" || echo 000)"

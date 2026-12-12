@@ -159,7 +159,7 @@ class Tracker {
 			const v = this.voice;
 			const reset = v.resetUnix ? shortDate(new Date(v.resetUnix * 1000)) : null;
 			const k = (x) => (x >= 10000 ? `${Math.round(x / 1000)}k` : x.toLocaleString("en-US"));
-			limits.push({ id: "voice", name: "Voice", label: "ElevenLabs credits", pct: v.count / v.limit * 100, short: `${k(v.limit - v.count)} left`, when: reset ? `resets ${reset}` : `of ${k(v.limit)}`, text: `${v.count.toLocaleString("en-US")} of ${v.limit.toLocaleString("en-US")} used${reset ? `, resets ${reset}` : ""}` });
+			limits.push({ id: "voice", name: "Voice", label: "ElevenLabs credits", pct: v.count / v.limit * 100, short: `${k(Math.max(0, v.limit - v.count))} left`, when: reset ? `resets ${reset}` : `of ${k(v.limit)}`, text: `${v.count.toLocaleString("en-US")} of ${v.limit.toLocaleString("en-US")} used${reset ? `, resets ${reset}` : ""}` });
 		}
 		for (const l of limits) l.pct = Math.round(l.pct * 10) / 10;
 		const top = limits.reduce((a, b) => (!a || b.pct > a.pct ? b : a), null);
