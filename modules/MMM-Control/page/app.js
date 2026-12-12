@@ -201,6 +201,20 @@ function render () {
 	}
 	if (document.activeElement !== $("brightness")) $("brightness").value = String(state.brightness);
 	$("brightness-val").textContent = `${$("brightness").value}%`;
+	const bg = state.background;
+	$("bg-group").hidden = !bg;
+	if (bg) {
+		const scenes = [{ name: null, label: "Off" }, ...bg.scenes];
+		$("bg-list").replaceChildren(...scenes.map((sc) => {
+			const b = el("button", sc.label, sc.name === bg.scene ? "on" : "");
+			b.type = "button";
+			b.addEventListener("click", () => run("background", { scene: sc.name }, b));
+			return b;
+		}));
+		$("bg-level-row").hidden = !bg.scene;
+		if (document.activeElement !== $("bg-level")) $("bg-level").value = String(bg.level);
+		$("bg-level-val").textContent = `${$("bg-level").value}%`;
+	}
 	$("wifi-group").hidden = !(state.wifi && state.wifi.available);
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
 }
@@ -249,6 +263,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("sounds").addEventListener("change", (e) => run("sounds", { enabled: e.currentTarget.checked }));
 	$("sound-test").addEventListener("submit", (e) => { e.preventDefault(); run("sounds", { test: $("sound-event").value }, e.submitter); });
 	$("wifi").addEventListener("change", (e) => run("screen", { action: "wifi", value: e.currentTarget.checked }));
+	$("bg-level").addEventListener("input", (e) => { $("bg-level-val").textContent = `${e.currentTarget.value}%`; });
+	$("bg-level").addEventListener("change", (e) => run("background", { level: Number(e.currentTarget.value) }));
 	$("brightness").addEventListener("change", (e) => run("screen", { action: "brightness", value: Number(e.currentTarget.value) }));
 	load().catch((e) => status(e.message, true));
 });

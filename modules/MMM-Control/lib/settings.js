@@ -17,6 +17,8 @@ const MAX_FAVORITES = 8;
 const MAX_STOCKS = 5; // tickers shown on the mirror at once
 const MAX_NAME = 80;
 const MAX_HIDE = 20; // phone-page "hide stories mentioning" words
+const SCENES = require("../../MMM-Backdrop/lib/scenes"); // background scene names
+const LEVEL_MIN = 10; // background strength, % (dark scenes; 100 = as drawn)
 const HIDE_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’&-]{1,29}$/u; // a word or short phrase, 2–30 chars
 
 /** "brk-b " → "BRK.B"; anything else that isn't a plausible US ticker → null. */
@@ -27,7 +29,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -43,6 +45,8 @@ function dedupeWords (words) {
 	const seen = new Set();
 	return words.filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
 }
+
+const validLevel = (v) => Number.isInteger(v) && v >= LEVEL_MIN && v <= 100;
 
 /** Always returns a complete, valid settings object built only from fields that pass validation. */
 function sanitize (raw) {
@@ -68,6 +72,10 @@ function sanitize (raw) {
 	if (r.sounds && typeof r.sounds === "object") {
 		if (typeof r.sounds.enabled === "boolean") out.sounds.enabled = r.sounds.enabled;
 		if (Number.isInteger(r.sounds.volume) && r.sounds.volume >= 0 && r.sounds.volume <= 100) out.sounds.volume = r.sounds.volume; // null = leave the system level alone
+	}
+	if (r.background && typeof r.background === "object") {
+		if (Object.hasOwn(SCENES, r.background.scene)) out.background.scene = r.background.scene; // null = off (black)
+		if (validLevel(r.background.level)) out.background.level = r.background.level;
 	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
@@ -95,4 +103,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };
+module.exports = { SCENES, validLevel, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

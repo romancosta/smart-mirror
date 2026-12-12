@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1920"><stop offset="0" stop-color="#000"/><stop offset="0.38" stop-color="#000"/><stop offset="0.55" stop-color="#070b11"/><stop offset="0.68" stop-color="#111923"/></linearGradient><radialGradient id="moon"><stop offset="0" stop-color="#aab4c0" stop-opacity="0.35"/><stop offset="1" stop-color="#aab4c0" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<circle cx="790" cy="900" r="160" fill="url(#moon)"/><circle cx="790" cy="900" r="34" fill="#8c96a2"/>
+</svg>

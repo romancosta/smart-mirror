@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="aur2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6e5c"/><stop offset="0.6" stop-color="#56856a"/><stop offset="1" stop-color="#3c8a6c" stop-opacity="0"/></linearGradient><filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="40"/></filter></defs>
+<g opacity=".5"><path d="M-50 1200 C240 1050 500 1250 760 1060 S1050 1000 1160 1080" fill="none" stroke="url(#aur2)" stroke-width="150" stroke-linecap="round" filter="url(#blur)"/></g><g transform="translate(0 3040) scale(1 -1)" opacity=".15"><path d="M-50 1200 C240 1050 500 1250 760 1060 S1050 1000 1160 1080" fill="none" stroke="url(#aur2)" stroke-width="150" stroke-linecap="round" filter="url(#blur)"/></g>
+</svg>
