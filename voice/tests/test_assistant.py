@@ -102,6 +102,18 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual(a.speech.spoken, ["It's seventy-eight and sunny.", "Nice day for a walk."])
         self.assertEqual(a.speaker.opened, 1)  # one continuous playback for the whole reply
 
+    def test_wake_needs_a_sustained_score(self):
+        class Scores:
+            def __init__(self, scores): self.scores = iter(scores)
+            def predict(self, frame): return next(self.scores)
+            def reset(self): pass
+        a = make()
+        a.wake = Scores([0.9, 0.1, 0.6, 0.7])  # a one-frame spike, then a real two-frame hold
+        a.muted = lambda: False
+        a.music = None
+        events(a.wait_for_wake)
+        self.assertEqual(next(a.wake.scores, "done"), "done")
+
     def test_nobody_talks(self):
         a = make(vad=FakeVad(set()))
         ev = events(a.converse)

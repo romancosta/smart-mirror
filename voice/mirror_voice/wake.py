@@ -17,7 +17,7 @@ class OpenWakeWord:
     def __init__(self, name: str):
         from openwakeword.model import Model
         self.name = os.path.splitext(os.path.basename(name))[0]  # a model file or a built-in name
-        self.model = Model(wakeword_models=[name], inference_framework="onnx")
+        self.model = Model(wakeword_models=[name], inference_framework="onnx", vad_threshold=0.5)  # ignores sounds that aren't speech
 
     def predict(self, frame: np.ndarray) -> float:
         return float(self.model.predict(frame).get(self.name, 0))
