@@ -298,7 +298,16 @@ class Spotify:
         return "Going back." if back else "Skipping."
 
     def _skip(self, back: bool):
-        self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": self._device()})
+        dev = self._device()
+        self._call("POST", f"/me/player/{'previous' if back else 'next'}", params={"device_id": dev})
+        # The wake word paused the music, and the Mirror speaker (librespot) keeps a paused player paused when it moves
+        # to the next song: "Skipping." used to leave silence. So press play too; when it was already playing, Spotify
+        # may refuse that ("restriction violated"), which is fine.
+        time.sleep(0.4)
+        try:
+            self._call("PUT", "/me/player/play", params={"device_id": dev})
+        except SpotifyError as e:
+            self.log(f"spotify: play after skipping: {e}")
         self.playing = True
         self._fast_until = time.monotonic() + 10
 
