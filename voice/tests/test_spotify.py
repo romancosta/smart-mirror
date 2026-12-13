@@ -152,6 +152,38 @@ class ClientTest(unittest.TestCase):
         self.assertTrue(sp.playing)
         self.assertTrue(sp.active)
 
+    def test_skip_while_hushed_plays_the_next_song(self):
+        # "Hey Mirror" pauses the music; "skip" must not leave the next song paused (librespot keeps the pause)
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204), Resp(204)])
+        sp.playing = True
+        sp.hush()
+        self.assertEqual(sp.skip(), "Skipping.")
+        self.assertEqual(len(http.sent), 2)  # nothing skipped while the mirror is still talking
+        with mock.patch("time.sleep"):
+            self.assertIsNone(sp.finish_turn())
+        self.assertEqual([x[:3] for x in http.sent[2:]], [("POST", "/me/player/next", {"device_id": "d"}),
+                                                          ("PUT", "/me/player/play", {"device_id": "d"})])
+        self.assertIsNone(http.sent[-1][3])  # resume where it is (the new song), no context
+        self.assertTrue(sp.playing)
+
+    def test_previous_also_resumes(self):
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204), Resp(204), Resp(204)])
+        sp.playing = True
+        sp.hush()
+        sp.skip(True)
+        with mock.patch("time.sleep"):
+            sp.finish_turn()
+        self.assertEqual([x[1] for x in http.sent[2:]], ["/me/player/previous", "/me/player/play"])
+
+    def test_play_refused_after_skip_is_not_an_error(self):
+        # if the player was already playing, Spotify can answer the extra play with 403 "restriction violated"
+        sp, http = self.client([Resp(200, {"devices": [{"name": "Mirror", "id": "d"}]}), Resp(204),
+                                Resp(403, {"error": {"reason": "UNKNOWN"}})])
+        sp.skip()
+        with mock.patch("time.sleep"):
+            self.assertIsNone(sp.finish_turn())  # nothing apologised for: the skip itself worked
+        self.assertTrue(sp.playing)
+
     def test_a_reply_that_is_not_json_is_fine(self):
         class Text(Resp):
             def json(self): raise ValueError("not json")
