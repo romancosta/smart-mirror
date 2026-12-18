@@ -53,7 +53,13 @@ Module.register("MMM-TeamSchedule", {
 			// Line 1: team name + last result (or live score)
 			const tr1 = document.createElement("tr");
 			tr1.className = `ts-row ts-first${fade}`;
-			this.cell(tr1, r.name.toUpperCase(), "ts-team bright");
+			const nameCell = this.cell(tr1, r.name.toUpperCase(), `ts-team bright${fade ? " mm-stale-keep" : ""}`);
+			if (fade) {
+				const m = document.createElement("span");
+				m.className = "mm-stale-mark";
+				m.textContent = "*";
+				nameCell.appendChild(m);
+			}
 			if (r.live) {
 				this.cell(tr1, "LIVE", "ts-result bright");
 				this.cell(tr1, `${r.live.score}  ${r.live.opponent}`, "ts-main bright");
@@ -92,7 +98,7 @@ Module.register("MMM-TeamSchedule", {
 		if (stale.length) {
 			const tag = document.createElement("div");
 			tag.className = "mm-stale-tag";
-			tag.textContent = `⚠ ${stale.length < this.rows.length ? `${stale.map((r) => r.name).join(", ")}: ` : ""}${stale[0].staleText}`;
+			tag.textContent = `* ${stale.length < this.rows.length ? `${stale.map((r) => r.name).join(", ")}: ` : ""}${stale[0].staleText}`;
 			wrapper.appendChild(tag);
 		}
 		return wrapper;

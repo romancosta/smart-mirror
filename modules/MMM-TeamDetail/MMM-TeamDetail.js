@@ -97,6 +97,16 @@ Module.register("MMM-TeamDetail", {
 		}, 400);
 	},
 
+	/** Out of date: keep this title bright and add the asterisk the footnote explains (shared look, config/custom.css). */
+	markStale (title) {
+		if (!title) return;
+		title.classList.add("mm-stale-keep");
+		const m = document.createElement("span");
+		m.className = "mm-stale-mark";
+		m.textContent = "*";
+		title.appendChild(m);
+	},
+
 	el (tag, cls, text) {
 		const e = document.createElement(tag);
 		if (cls) e.className = cls;
@@ -116,7 +126,8 @@ Module.register("MMM-TeamDetail", {
 		// Out of date: everything but this line is faded (shared look, config/custom.css).
 		if (v.stale && v.staleText && v.loaded) {
 			w.classList.add("mm-stale");
-			w.appendChild(this.el("div", "mm-stale-tag", `⚠ ${v.staleText}`));
+			this.markStale(head);
+			w.appendChild(this.el("div", "mm-stale-tag", `* ${v.staleText}`));
 		}
 		if (v.summary) w.appendChild(this.el("div", "td-summary", v.summary));
 
