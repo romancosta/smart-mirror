@@ -73,6 +73,16 @@ Module.register("MMM-Fantasy", {
 		this.updateDom(0);
 	},
 
+	/** Out of date: keep this title bright and add the asterisk the footnote explains (shared look, config/custom.css). */
+	markStale (title) {
+		if (!title) return;
+		title.classList.add("mm-stale-keep");
+		const m = document.createElement("span");
+		m.className = "mm-stale-mark";
+		m.textContent = "*";
+		title.appendChild(m);
+	},
+
 	el (tag, cls, text) {
 		const e = document.createElement(tag);
 		if (cls) e.className = cls;
@@ -84,8 +94,14 @@ Module.register("MMM-Fantasy", {
 		const w = this.el("div", "fantasy");
 		const v = this.view;
 		if (!v) return w.appendChild(this.el("span", "dimmed small", "Loading fantasy…")), w;
-		w.appendChild(this.el("div", "fantasy-title dimmed", `FANTASY${v.week ? ` · WEEK ${v.week}` : ""}${v.stale ? "  ◌ stale" : ""}`));
+		w.appendChild(this.el("div", "fantasy-title dimmed", `FANTASY${v.week ? ` · WEEK ${v.week}` : ""}`));
 		if (!v.loaded) return w.appendChild(this.el("div", "fantasy-msg dimmed", v.message)), w;
+		// Out of date: everything but this line is faded (shared look, config/custom.css).
+		if (v.stale && v.staleText) {
+			w.classList.add("mm-stale");
+			this.markStale(w.querySelector(".fantasy-title"));
+			w.appendChild(this.el("div", "mm-stale-tag", `* ${v.staleText}`));
+		}
 
 		const table = this.el("table", "fantasy-table");
 		const row = (side, bright) => {

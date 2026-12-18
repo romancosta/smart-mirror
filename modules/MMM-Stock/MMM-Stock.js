@@ -80,8 +80,9 @@ Module.register("MMM-Stock", {
 		const table = this.el("table", "stock-table");
 		table.style.fontSize = `${S.font[i]}px`;
 		for (const v of views) {
-			const tr = this.el("tr");
-			const sym = this.el("td", "stock-symbol", v.symbol);
+			const tr = this.el("tr", v.loaded && v.stale ? "mm-stale-row" : undefined);
+			const sym = this.el("td", `stock-symbol${v.loaded && v.stale ? " mm-stale-keep" : ""}`, v.symbol);
+			if (v.loaded && v.stale) sym.appendChild(this.el("span", "mm-stale-mark", "*"));
 			sym.style.paddingTop = sym.style.paddingBottom = `${S.pad[i]}px`;
 			tr.appendChild(sym);
 			tr.appendChild(this.el("td", "stock-price bright", v.loaded ? v.price.replace(/^\$/, "") : "—"));
@@ -91,7 +92,7 @@ Module.register("MMM-Stock", {
 				tr.appendChild(msg);
 			} else {
 				const up = v.direction !== "down";
-				const chg = this.el("td", `stock-change ${up ? "up" : "down"}`, `${v.arrow} ${views.length === 1 ? `${v.change}  ` : ""}${v.changePct}${v.stale ? " ◌" : ""}`);
+				const chg = this.el("td", `stock-change ${up ? "up" : "down"}`, `${v.arrow} ${views.length === 1 ? `${v.change}  ` : ""}${v.changePct}`);
 				tr.appendChild(chg);
 				const sp = this.el("td", "stock-spark-cell");
 				if (this.config.spark) sp.appendChild(this.spark(v.spark, up, S.sparkW[i], S.sparkH[i]));
@@ -102,6 +103,9 @@ Module.register("MMM-Stock", {
 		w.appendChild(table);
 		const first = views.find((v) => v.loaded);
 		if (first) w.appendChild(this.el("div", "stock-status dimmed", first.statusLabel));
+		// Out of date: the faded rows plus one bright line saying why (shared look, see config/custom.css).
+		const stale = views.filter((v) => v.loaded && v.stale);
+		if (stale.length) w.appendChild(this.el("div", "mm-stale-tag", `* ${stale.length < views.length ? `${stale.map((v) => v.symbol).join(", ")}: ` : ""}${stale[0].staleText}`));
 		return w;
 	}
 });

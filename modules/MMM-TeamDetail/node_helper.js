@@ -28,7 +28,14 @@ module.exports = NodeHelper.create({
 				if (store.needsRefresh(String(t.id), new Date(), config.updateInterval)) await store.refresh(String(t.id)).catch((e) => Log.error(`[MMM-TeamDetail] ${e.stack || e}`));
 			}
 		};
-		setTimeout(() => { warm(); setInterval(warm, config.updateInterval); }, config.startDelay);
+		// Checked every minute: needsRefresh fetches a team once per updateInterval, or within minutes after a failure.
+		let warming = false;
+		const tick = async () => {
+			if (warming) return;
+			warming = true;
+			try { await warm(); } finally { warming = false; }
+		};
+		setTimeout(() => { tick(); setInterval(tick, 60 * 1000); }, config.startDelay);
 		// While a panel is open, keep relative times ("3h ago", "Today") current.
 		setInterval(() => { if (inst.open) this.push(identifier); }, 30 * 1000);
 	},

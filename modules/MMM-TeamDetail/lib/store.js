@@ -9,7 +9,9 @@ const espn = require("../../MMM-TeamSchedule/lib/espn");
 const standings = require("./standings");
 const news = require("./news");
 const { fixtureLists } = require("./fixtures");
+const { staleText } = require("../../MMM-Control/lib/freshness");
 
+const RETRY_AFTER = 2 * 60 * 1000; // a team whose last refresh failed is tried again this soon
 const RANKINGS_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings";
 
 async function getJson (url, fetchImpl, timeoutMs) {
@@ -29,6 +31,7 @@ class DetailStore {
 		this.log = deps.log || console;
 		this.state = {};
 		this.inflight = {};
+		this.fresh = new Set(); // teams refreshed without errors since this start (disk data is shown faded until then)
 		if (this.cacheFile) {
 			try { this.state = JSON.parse(fs.readFileSync(this.cacheFile, "utf8")) || {}; } catch { /* first run */ }
 		}
@@ -46,7 +49,9 @@ class DetailStore {
 
 	needsRefresh (id, now, maxAge) {
 		const s = this.state[id];
-		return !s || !s.lastAttempt || now - new Date(s.lastAttempt) > maxAge;
+		if (!s || !s.lastAttempt) return true;
+		const since = now - new Date(s.lastAttempt);
+		return since > maxAge || ((Boolean(s.lastError) || !this.fresh.has(String(id))) && since > RETRY_AFTER);
 	}
 
 	/** Refresh one team; concurrent calls share one request set. */
@@ -87,7 +92,10 @@ class DetailStore {
 		} catch (e) { errors.push(`news: ${e.message}`); }
 
 		s.lastError = errors.length ? errors.join("; ") : null;
-		if (!errors.length) s.lastSuccess = now.toISOString();
+		if (!errors.length) {
+			s.lastSuccess = now.toISOString();
+			this.fresh.add(String(id));
+		}
 		if (errors.length) this.log.warn(`[MMM-TeamDetail] ${team.name}: kept last good data for ${errors.join("; ")}`);
 		this.save();
 	}
@@ -109,7 +117,9 @@ class DetailStore {
 		const pick = Number.isInteger(choice) && choice >= 0 && choice < tables.length ? choice : 0;
 		const v = { id: String(team.id), name: team.name, loaded: Boolean(s && (s.events || s.tables.length || s.news)), tableLabels: tables.map((t) => t.label), choice: pick };
 		if (!s) return { ...v, stale: false, message: "Loading…" };
-		v.stale = Boolean(s.lastError) || !s.lastSuccess || now - new Date(s.lastSuccess) > c.staleAfter;
+		const sessionOk = this.fresh.has(String(id));
+		v.stale = Boolean(s.lastError) || !s.lastSuccess || !sessionOk || now - new Date(s.lastSuccess) > c.staleAfter;
+		v.staleText = staleText({ stale: v.stale, sessionOk, lastSuccess: s.lastSuccess, now });
 		const table = s.tables[pick] || null;
 		v.table = table && !table.unavailable ? table : null;
 		v.tableMessage = table && table.unavailable ? `Not in the ${table.label} table right now` : table ? null : `${(tables[pick] || {}).label || "Standings"} unavailable`;

@@ -57,3 +57,18 @@ body { background: transparent !important; cursor: none !important; } /* transpa
 	content: "Today";
 	font-size: var(--font-size-medium);
 }
+
+/* Out-of-date tiles (stocks, sports, team panel, tides, fantasy, news): the old data fades right down, the title
+ * (or the ticker/team) keeps a bright asterisk, and a footnote at the bottom of the tile says why: "Waiting to update"
+ * right after a start, "Not updating · last update 3 h ago" later. */
+.mm-stale { display: flex; flex-direction: column; }
+.mm-stale > :not(.mm-stale-tag):not(.mm-stale-keep), .mm-stale-row > td:not(.mm-stale-keep) { opacity: 0.35; }
+.mm-stale-mark { color: var(--color-text-bright); font-weight: bold; margin-left: 2px; }
+.mm-stale-tag {
+	order: 99; /* always the last line of the tile */
+	color: var(--color-text-bright);
+	font-size: 20px;
+	line-height: 26px;
+	letter-spacing: 0.03em;
+	margin-top: 6px;
+}

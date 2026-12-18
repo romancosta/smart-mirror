@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { fetchTeamEvents } = require("./espn");
 const { summarizeTeam, isGameTime } = require("./summarize");
+const { staleText, retryDelay } = require("../../MMM-Control/lib/freshness");
 
 function teamKey (t) {
 	return `${t.sport}/${t.league}/${t.id}`;
@@ -21,6 +22,8 @@ class TeamStore {
 		this.cacheFile = deps.cacheFile || null;
 		this.log = deps.log || console;
 		this.state = {}; // key -> {events, lastSuccess, lastAttempt, lastError}
+		this.fresh = new Set(); // keys refreshed successfully since this start
+		this.failures = 0; // refresh rounds in a row with a failure → quick retries
 		this.load();
 	}
 
@@ -56,6 +59,7 @@ class TeamStore {
 			s.events = events;
 			s.lastSuccess = now.toISOString();
 			s.lastError = null;
+			this.fresh.add(key);
 		} catch (e) {
 			s.lastError = e.message;
 			this.log.warn(`[MMM-TeamSchedule] ${team.name}: refresh failed, keeping last good data (${e.message})`);
@@ -64,7 +68,9 @@ class TeamStore {
 	}
 
 	async refreshAll (now = new Date()) {
-		for (const team of this.config.teams) await this.refreshTeam(team, now);
+		let failed = false;
+		for (const team of this.config.teams) if ((await this.refreshTeam(team, now)).lastError) failed = true;
+		this.failures = failed ? this.failures + 1 : 0;
 		this.save();
 	}
 
@@ -82,7 +88,8 @@ class TeamStore {
 				return { name: team.name, last: null, live: null, next: null, message: s && s.lastError ? "Unavailable — retrying" : "Loading…", stale: Boolean(s && s.lastError), asOf: null };
 			}
 			const row = summarizeTeam(team, s.events, now, this.config);
-			return { ...row, stale: this.isStale(s, now), asOf: s.lastSuccess };
+			const stale = this.isStale(s, now);
+			return { ...row, stale, staleText: staleText({ stale, sessionOk: this.fresh.has(teamKey(team)), lastSuccess: s.lastSuccess, now }), asOf: s.lastSuccess };
 		});
 	}
 
@@ -106,10 +113,10 @@ class TeamStore {
 		});
 	}
 
-	/** Poll faster while any team is playing or about to. */
+	/** Poll faster while any team is playing or about to; after a failed round retry soon (30 s, 1 min, 2 min …). */
 	nextDelay (now = new Date()) {
 		const live = Object.values(this.state).some((s) => isGameTime(s.events || [], now, this.config.liveWindow));
-		return live ? this.config.liveUpdateInterval : this.config.updateInterval;
+		return retryDelay(this.failures, live ? this.config.liveUpdateInterval : this.config.updateInterval);
 	}
 }
 

@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { fetchQuote, fetchIntraday } = require("./sources");
 const { marketStatus, LABELS } = require("./market");
+const { staleText, retryDelay } = require("../../MMM-Control/lib/freshness");
 
 const money = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const signed = (n, digits = 2) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
@@ -21,6 +22,8 @@ class StockStore {
 			try { this.state = { ...this.state, ...JSON.parse(fs.readFileSync(this.cacheFile, "utf8")), lastError: null }; } catch { /* no cache yet */ }
 		}
 		this.dropIfOtherSymbol();
+		this.sessionOk = false; // a quote loaded from disk is from before this start: shown, but faded until refreshed
+		this.failures = 0; // failed tries in a row → quick retries
 	}
 
 	/** A cached quote for a different ticker (the symbol was changed) must never be shown under the new one. */
@@ -36,6 +39,8 @@ class StockStore {
 		if (!/^[A-Z]{1,5}(\.[A-Z]{1,2})?$/.test(String(symbol)) || symbol === this.config.symbol) return false;
 		this.config = { ...this.config, symbol, name: name || symbol, assetClass: assetClass || undefined };
 		this.dropIfOtherSymbol();
+		this.sessionOk = false;
+		this.failures = 0;
 		this.save();
 		return true;
 	}
@@ -53,8 +58,9 @@ class StockStore {
 		return this.config.intervals[marketStatus(now)];
 	}
 
+	/** Normal cadence; after a failure retry soon (30 s, 1 min, 2 min …) so the tile catches up right after an outage. */
 	nextDelay (now = new Date()) {
-		return this.interval(now);
+		return retryDelay(this.failures, this.interval(now));
 	}
 
 	async refresh (now = new Date()) {
@@ -67,8 +73,11 @@ class StockStore {
 			s.quote = q;
 			s.lastSuccess = now.toISOString();
 			s.lastError = null;
+			this.sessionOk = true;
+			this.failures = 0;
 		} catch (e) {
 			s.lastError = e.message;
+			this.failures++;
 			this.log.warn(`[MMM-Stock] refresh failed, keeping last good quote (${e.message})`);
 		}
 		this.save();
@@ -94,10 +103,10 @@ class StockStore {
 		this.save();
 	}
 
-	/** Stale when nothing succeeded for staleFactor × the current interval (min staleMin). */
+	/** Stale when nothing succeeded since this start, or for staleFactor × the current interval (min staleMin). */
 	isStale (now) {
 		const s = this.state;
-		if (!s.lastSuccess) return true;
+		if (!s.lastSuccess || !this.sessionOk) return true;
 		const limit = Math.max(this.config.staleMin, this.config.staleFactor * this.interval(now));
 		return now - new Date(s.lastSuccess) > limit;
 	}
@@ -112,6 +121,7 @@ class StockStore {
 		const dir = q.change > 0 ? "up" : q.change < 0 ? "down" : "flat";
 		return {
 			...base, loaded: true, stale,
+			staleText: staleText({ stale, sessionOk: this.sessionOk, lastSuccess, now }),
 			price: money(q.price),
 			change: signed(q.change),
 			changePct: `${signed(q.changePct)}%`,

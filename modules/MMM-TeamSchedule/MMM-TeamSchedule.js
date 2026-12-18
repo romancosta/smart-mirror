@@ -49,10 +49,17 @@ Module.register("MMM-TeamSchedule", {
 		const table = document.createElement("table");
 		table.className = "ts-table";
 		for (const r of this.rows) {
+			const fade = r.stale && r.staleText ? " mm-stale-row" : ""; // old data shown faded (shared look, config/custom.css)
 			// Line 1: team name + last result (or live score)
 			const tr1 = document.createElement("tr");
-			tr1.className = "ts-row ts-first";
-			this.cell(tr1, r.name.toUpperCase(), "ts-team bright");
+			tr1.className = `ts-row ts-first${fade}`;
+			const nameCell = this.cell(tr1, r.name.toUpperCase(), `ts-team bright${fade ? " mm-stale-keep" : ""}`);
+			if (fade) {
+				const m = document.createElement("span");
+				m.className = "mm-stale-mark";
+				m.textContent = "*";
+				nameCell.appendChild(m);
+			}
 			if (r.live) {
 				this.cell(tr1, "LIVE", "ts-result bright");
 				this.cell(tr1, `${r.live.score}  ${r.live.opponent}`, "ts-main bright");
@@ -72,8 +79,8 @@ Module.register("MMM-TeamSchedule", {
 
 			// Line 2: next game, or an off-season message
 			const tr2 = document.createElement("tr");
-			tr2.className = "ts-row ts-second";
-			this.cell(tr2, r.stale ? "◌ stale" : "", "ts-team ts-stale xsmall dimmed");
+			tr2.className = `ts-row ts-second${fade}`;
+			this.cell(tr2, "", "ts-team ts-stale xsmall dimmed");
 			if (r.next) {
 				this.cell(tr2, "next", "ts-result dimmed");
 				this.cell(tr2, r.next.opponent, "ts-main");
@@ -87,6 +94,13 @@ Module.register("MMM-TeamSchedule", {
 			table.appendChild(tr2);
 		}
 		wrapper.appendChild(table);
+		const stale = this.rows.filter((r) => r.stale && r.staleText);
+		if (stale.length) {
+			const tag = document.createElement("div");
+			tag.className = "mm-stale-tag";
+			tag.textContent = `* ${stale.length < this.rows.length ? `${stale.map((r) => r.name).join(", ")}: ` : ""}${stale[0].staleText}`;
+			wrapper.appendChild(tag);
+		}
 		return wrapper;
 	}
 });

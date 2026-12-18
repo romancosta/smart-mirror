@@ -6,6 +6,7 @@ const path = require("node:path");
 const { parseFeed, parseEspnNews } = require("./rss");
 const { prepare } = require("./feeds");
 const { cluster, pick, wordsRe } = require("./rank");
+const { staleText } = require("../../MMM-Control/lib/freshness");
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -20,6 +21,7 @@ class NewsStore {
 			try { this.state = { ...this.state, ...JSON.parse(fs.readFileSync(this.cacheFile, "utf8")) }; } catch { /* first run */ }
 		}
 		this.inflight = null;
+		this.sessionOk = false; // headlines loaded from disk are from before this start: shown, but faded until refreshed
 		this.topics = [];
 		for (const t of config.hideTopics || []) {
 			try { this.topics.push({ name: t.name, re: new RegExp(t.pattern, "iu"), unlessSources: t.unlessSources, newsOnly: t.newsOnly === true }); } catch (e) { this.log.warn(`[MMM-CenterNews] hideTopics "${t.name}" ignored: ${e.message}`); }
@@ -75,7 +77,10 @@ class NewsStore {
 			}
 		});
 		for (const url of Object.keys(this.state.feeds)) if (!this.config.feeds.some((f) => f.url === url)) delete this.state.feeds[url]; // feed removed from config
-		if (failed.length < results.length) this.state.lastSuccess = now.toISOString(); // summary for diagnose.sh
+		if (failed.length < results.length) {
+			this.state.lastSuccess = now.toISOString(); // summary for diagnose.sh
+			this.sessionOk = true;
+		}
 		this.state.lastError = failed.length ? failed.join("; ") : null;
 		if (failed.length) this.log.warn(`[MMM-CenterNews] kept last good items for ${failed.join("; ")}`);
 		this.save();
@@ -96,9 +101,11 @@ class NewsStore {
 		}
 		const stories = pick(cluster(all, { teamRe: this.teamRe }), { now, count: c.count, maxSports: c.maxSports, localSlots: c.localSlots, maxLocal: c.maxLocal, preference: c.feeds.filter((f) => !f.rankOnly).map((f) => f.name), hideRe: this.hideRe, topics: this.topics, sportsRe: this.sportsRe, teamRe: this.teamRe, teamMinSources: c.teamMinSources, teamSlots: c.teamSlots });
 		const loaded = Boolean(this.state.lastAttempt);
+		const stale = loaded && (!this.sessionOk || !newest || now - newest > c.staleAfter || ok < c.feeds.length / 2);
 		return {
 			loaded,
-			stale: loaded && (!newest || now - newest > c.staleAfter || ok < c.feeds.length / 2),
+			stale,
+			staleText: staleText({ stale, sessionOk: this.sessionOk, lastSuccess: newest ? new Date(newest).toISOString() : null, now }),
 			message: !stories.length ? (loaded ? "No headlines right now" : "Loading headlines…") : null,
 			stories: stories.map((s) => ({ headline: s.headline, source: s.source, sources: s.sources, sports: s.sports, local: s.local, team: s.team }))
 		};

@@ -32,6 +32,16 @@ Module.register("MMM-Tides", {
 		this.updateDom(0);
 	},
 
+	/** Out of date: keep this title bright and add the asterisk the footnote explains (shared look, config/custom.css). */
+	markStale (title) {
+		if (!title) return;
+		title.classList.add("mm-stale-keep");
+		const m = document.createElement("span");
+		m.className = "mm-stale-mark";
+		m.textContent = "*";
+		title.appendChild(m);
+	},
+
 	el (tag, cls, text) {
 		const e = document.createElement(tag);
 		if (cls) e.className = cls;
@@ -43,8 +53,14 @@ Module.register("MMM-Tides", {
 		const w = this.el("div", `tides align-${this.config.align}`);
 		const v = this.view;
 		if (!v) return w.appendChild(this.el("span", "dimmed small", "Loading tides…")), w;
-		w.appendChild(this.el("div", "tides-title dimmed", `HIGH TIDE${v.stale ? "  ◌ stale" : ""}`));
+		w.appendChild(this.el("div", "tides-title dimmed", "HIGH TIDE"));
 		if (!v.loaded) return w.appendChild(this.el("div", "tides-msg dimmed", v.message)), w;
+		// Out of date: everything but this line is faded (shared look, config/custom.css).
+		if (v.stale && v.staleText) {
+			w.classList.add("mm-stale");
+			this.markStale(w.querySelector(".tides-title"));
+			w.appendChild(this.el("div", "mm-stale-tag", `* ${v.staleText}`));
+		}
 
 		const highs = this.el("div", "tides-highs");
 		for (const h of v.highs) {

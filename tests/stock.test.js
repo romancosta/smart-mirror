@@ -237,7 +237,9 @@ test("disk cache survives a restart (shown immediately; stale until refreshed if
 	await new StockStore(CFG, { fetchImpl: mockFetch(GOOD_HOSTS()), cacheFile, log: quiet }).refresh(PRE);
 	const reborn = new StockStore(CFG, { fetchImpl: mockFetch({}), cacheFile, log: quiet });
 	assert.equal(reborn.view(new Date(PRE.getTime() + 60e3)).price, "$353.42");
-	assert.equal(reborn.view(new Date(PRE.getTime() + 60e3)).stale, false);
+	// From before this start: faded with "Waiting to update" even if it looks recent (the clock may still be wrong after a power cut).
+	const v = reborn.view(new Date(PRE.getTime() + 60e3));
+	assert.deepEqual([v.stale, v.staleText], [true, "Waiting to update"]);
 	assert.equal(reborn.view(new Date(PRE.getTime() + 3600e3)).stale, true);
 	fs.rmSync(dir, { recursive: true });
 });

@@ -6,6 +6,7 @@ const path = require("node:path");
 const { runMatchup } = require("./runner");
 const { isActive, seasonFor } = require("./schedule");
 const { fetchScoreboard } = require("./scoreboard");
+const { staleText } = require("../../MMM-Control/lib/freshness");
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 /** 0.856 -> "86%"; never claims certainty: >=99.5% -> ">99%", <=0.5% -> "<1%". */
@@ -135,9 +136,12 @@ class FantasyStore {
 		if (!d) return { loaded: false, stale: Boolean(lastError), message: lastError ? "Fantasy score unavailable — retrying" : "Loading…" };
 		const margin = d.margin;
 		const leading = d.me.actual === d.opp.actual ? null : d.me.actual > d.opp.actual;
+		const stale = this.isStale(now);
 		return {
 			loaded: true,
-			stale: this.isStale(now),
+			stale,
+			// A saved score is deliberately not refetched at every start (the model run is slow), so it's judged by age alone.
+			staleText: staleText({ stale, sessionOk: true, lastSuccess: this.state.lastSuccess, now }),
 			week: d.week,
 			live: this.active(now),
 			me: { name: d.me.name, record: record(d.me.record), score: score(d.me.actual), proj: nf.format(d.me.projTotal) },
