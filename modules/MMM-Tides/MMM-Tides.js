@@ -43,8 +43,13 @@ Module.register("MMM-Tides", {
 		const w = this.el("div", `tides align-${this.config.align}`);
 		const v = this.view;
 		if (!v) return w.appendChild(this.el("span", "dimmed small", "Loading tides…")), w;
-		w.appendChild(this.el("div", "tides-title dimmed", `HIGH TIDE${v.stale ? "  ◌ stale" : ""}`));
+		w.appendChild(this.el("div", "tides-title dimmed", "HIGH TIDE"));
 		if (!v.loaded) return w.appendChild(this.el("div", "tides-msg dimmed", v.message)), w;
+		// Out of date: everything but this line is faded (shared look, config/custom.css).
+		if (v.stale && v.staleText) {
+			w.classList.add("mm-stale");
+			w.appendChild(this.el("div", "mm-stale-tag", `⚠ ${v.staleText}`));
+		}
 
 		const highs = this.el("div", "tides-highs");
 		for (const h of v.highs) {

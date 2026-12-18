@@ -112,8 +112,12 @@ Module.register("MMM-TeamDetail", {
 
 		const head = this.el("div", "td-head");
 		head.appendChild(this.el("span", "td-name bright", v.name.toUpperCase()));
-		if (v.stale) head.appendChild(this.el("span", "td-stale dimmed", "◌ stale"));
 		w.appendChild(head);
+		// Out of date: everything but this line is faded (shared look, config/custom.css).
+		if (v.stale && v.staleText && v.loaded) {
+			w.classList.add("mm-stale");
+			w.appendChild(this.el("div", "mm-stale-tag", `⚠ ${v.staleText}`));
+		}
 		if (v.summary) w.appendChild(this.el("div", "td-summary", v.summary));
 
 		// Standings

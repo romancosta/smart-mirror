@@ -64,8 +64,13 @@ Module.register("MMM-CenterNews", {
 		const w = this.el("div", "cnews");
 		const v = this.view;
 		if (!this.enabled) return w;
-		w.appendChild(this.el("div", "cnews-title dimmed", `TOP STORIES${v && v.stale ? "  ◌ stale" : ""}`));
+		w.appendChild(this.el("div", "cnews-title dimmed", "TOP STORIES"));
 		if (!v || v.message) return w.appendChild(this.el("div", "cnews-msg dimmed", v ? v.message : "Loading headlines…")), w;
+		// Out of date: everything but this line is faded (shared look, config/custom.css).
+		if (v.stale && v.staleText) {
+			w.classList.add("mm-stale");
+			w.appendChild(this.el("div", "mm-stale-tag", `⚠ ${v.staleText}`));
+		}
 		for (const s of v.stories) {
 			const item = this.el("div", `cnews-item${s.sports ? " sports" : ""}`);
 			item.appendChild(this.el("div", "cnews-headline", s.headline));

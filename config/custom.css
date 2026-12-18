@@ -57,3 +57,15 @@ body { background: transparent !important; cursor: none !important; } /* transpa
 	content: "Today";
 	font-size: var(--font-size-medium);
 }
+
+/* Out-of-date tiles (shared by stocks, sports, team panel, tides, fantasy, news): the old data is faded right down
+ * and one bright line says why ("Waiting to update" right after a start, "Not updating · last update 3 h ago" later),
+ * so a stale tile can't be mistaken for a current one next to it. */
+.mm-stale > :not(.mm-stale-tag), .mm-stale-row { opacity: 0.3; }
+.mm-stale-tag {
+	color: var(--color-text-bright);
+	font-size: 20px;
+	line-height: 26px;
+	letter-spacing: 0.03em;
+	margin: 6px 0;
+}

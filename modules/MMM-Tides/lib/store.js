@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const noaa = require("./noaa");
+const { staleText } = require("../../MMM-Control/lib/freshness");
 
 class TideStore {
 	constructor (config, deps = {}) {
@@ -64,7 +65,9 @@ class TideStore {
 		const sm = noaa.summarize(s.events, now, this.config);
 		if (!sm.covered) return { ...base, loaded: false, stale: true, message: "Tide data unavailable — retrying" };
 		const failingTooLong = Boolean(s.lastError) && now - new Date(s.lastSuccess) > this.config.staleAfter;
-		return { ...base, loaded: true, stale: failingTooLong, ...sm, showLows: this.config.showLows, asOf: s.lastSuccess };
+		// Tide predictions don't change, so data from before a restart is still right: no "Waiting to update" here.
+		const text = staleText({ stale: failingTooLong, sessionOk: true, lastSuccess: s.lastSuccess, now });
+		return { ...base, loaded: true, stale: failingTooLong, staleText: text, ...sm, showLows: this.config.showLows, asOf: s.lastSuccess };
 	}
 }
 
