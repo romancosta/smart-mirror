@@ -41,6 +41,7 @@ clone_commit() { # url dir sha
 }
 
 clone_or_checkout https://github.com/MagicMirrorOrg/MagicMirror.git "$MM_DIR" "$MM_VERSION"
+node "$REPO_DIR/scripts/patch-magicmirror.js" "$MM_DIR" # small upstream fixes (see the script)
 
 log "Installing MagicMirror dependencies"
 if [ "${SKIP_ELECTRON:-0}" = "1" ]; then
