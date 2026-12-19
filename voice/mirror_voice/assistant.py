@@ -343,8 +343,8 @@ class Assistant:
     # ---- greetings --------------------------------------------------------------------------------------------
     @staticmethod
     def _recording(text: str) -> bytes | None:
-        """Your own recording of this greeting line (phone page → Sound → Greetings), as PCM at TTS_RATE; None if there
-        isn't one. The file name is the same key MMM-Control/lib/greeting.js uses."""
+        """Your own recording of this greeting line (saved by hand, see config.js), as PCM at TTS_RATE; None if there
+        isn't one. File name: first 16 hex digits of SHA-1 of the line (NFC)."""
         key = hashlib.sha1(unicodedata.normalize("NFC", text).encode("utf-8")).hexdigest()[:16]
         try:
             with wave.open(os.path.join(GREETINGS_DIR, f"{key}.wav"), "rb") as w:
@@ -377,7 +377,7 @@ class Assistant:
     def _greet(self):
         if self.cfg["greetings"]:
             text = random.choice(self.cfg["greetings"])
-            clip = self._recording(text)  # re-checked each time: a recording added from the phone works at once
+            clip = self._recording(text)  # re-checked each time: a new recording works without a restart
             if clip:
                 self.speaker.play(clip, TTS_RATE)
             else:

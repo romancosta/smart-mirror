@@ -15,8 +15,6 @@ const { stockList } = require("../MMM-Stock/lib/list");
 const soundsBus = require("../MMM-Sounds/lib/bus");
 const { Volume } = require("./lib/volume");
 const { PhotoStore, MAX_BYTES: PHOTO_MAX } = require("./lib/photo");
-const { GreetingClips, MAX_BYTES: GREETING_MAX } = require("./lib/greeting");
-const { spawn } = require("node:child_process");
 const voice = require("./lib/voice");
 const usageTracker = require("../MMM-Usage/lib/tracker");
 const soundsLib = require("../MMM-Sounds/lib/detect");
@@ -61,15 +59,6 @@ function wifiQrImage () {
 	return null;
 }
 
-/** "Play on mirror" for a greeting recording: aplay → the ALSA default (the mirror speakers), like MMM-Sounds. */
-function playWav (file) {
-	try {
-		const child = spawn("aplay", ["-q", file], { stdio: "ignore" });
-		child.on("error", (e) => Log.warn(`[MMM-Control] can't play greeting: ${e.message}`));
-		setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, 15000).unref();
-	} catch (e) { Log.warn(`[MMM-Control] can't play greeting: ${e.message}`); }
-}
-
 module.exports = NodeHelper.create({
 	start () {
 		const own = moduleConfig("MMM-Control");
@@ -84,9 +73,6 @@ module.exports = NodeHelper.create({
 		const security = new Security({ secret: loadSecret(path.join(settingsLib.DATA_DIR, "control-secret")), pin, allowedHosts: this.cfg.allowedHosts, sessionDays: this.cfg.sessionDays });
 
 		const stock = moduleConfig("MMM-Stock");
-		const voiceCfg = moduleConfig("MMM-Voice");
-		const lines = ((voiceCfg && voiceCfg.config && voiceCfg.config.greetings) || []).filter((x) => typeof x === "string" && x.trim());
-		this.greetings = lines.length ? { lines, clips: new GreetingClips(), play: (file) => playWav(file) } : null;
 		const sports = moduleConfig("MMM-TeamDetail") || moduleConfig("MMM-TeamSchedule");
 		this.controller = new Controller({
 			config: this.cfg,
@@ -108,7 +94,6 @@ module.exports = NodeHelper.create({
 			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
 			wifiQr: () => wifiQrImage(),
 			photo: moduleConfig("MMM-Photo") ? (this.photo = new PhotoStore()) : null,
-			greetings: this.greetings,
 			usage: moduleConfig("MMM-Usage") ? (settings) => { const t = usageTracker.shared(); t.readLog(); return t.summary(settings); } : null,
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
@@ -124,7 +109,6 @@ module.exports = NodeHelper.create({
 			commands: this.controller.commands(),
 			state: () => this.controller.state(),
 			photo: this.photo ? { read: (id) => this.photo.read(id), upload: (buf) => this.controller.uploadPhoto(buf), maxBytes: PHOTO_MAX } : null,
-			greeting: this.greetings ? { read: (key) => this.greetings.clips.read(key), upload: (key, buf) => this.controller.uploadGreeting(key, buf), maxBytes: GREETING_MAX } : null,
 			log: Log
 		});
 

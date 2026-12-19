@@ -131,7 +131,7 @@ class AssistantTest(unittest.TestCase):
         text = "¿Qué bola, asere?"
         a = make(cfg={"greetings": [text]}, vad=FakeVad(set()))
         self.assertIsNone(a._recording(text))
-        # same key as MMM-Control/lib/greeting.js: sha1 of the NFC text, 16 hex digits
+        # sha1 of the NFC text, 16 hex digits
         with wave.open(os.path.join(d, "2ccc063cc36fbb04.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(b"\x01\x00" * 2400)
         self.assertEqual(len(a._recording(text) or b""), 4800)
