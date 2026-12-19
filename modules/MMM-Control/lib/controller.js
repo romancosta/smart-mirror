@@ -5,6 +5,7 @@
 const settingsLib = require("./settings");
 const { userError } = require("./routes");
 const { MAX_PHOTOS } = require("./photo");
+const { greetingKey, MAX_SECONDS: GREETING_MAX_SECONDS } = require("./greeting");
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
@@ -23,10 +24,11 @@ class Controller {
 	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
 	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
+	 * @param {object} [o.greetings]  {lines: [text], clips: GreetingClips, play: (file) => void}: recordings of the voice's greetings
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, greetings = null, usage = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, greetings, usage, fetchQuote, emit, settingsFile, now, log });
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -76,7 +78,8 @@ class Controller {
 			qr: this.qrVisible,
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
 			usage: this.usage ? { ...this.settings.usage, ...this.usage(this.settings.usage) } : null,
-			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
+			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null,
+			greetings: this.greetingItems()
 		};
 	}
 
@@ -97,6 +100,7 @@ class Controller {
 			screen: (b) => this.screen(b),
 			background: (b) => this.setBackground(b),
 			photo: (b) => this.photoAction(b),
+			greeting: (b) => this.greetingAction(b),
 			usage: (b) => this.usageAction(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
@@ -343,6 +347,47 @@ class Controller {
 		}
 		this.showPhotos();
 		return { message: "Photo on the mirror." };
+	}
+
+	/** The voice's greeting lines (config.js → MMM-Voice → greetings) and which have your own recording; null = no greetings. */
+	greetingItems () {
+		const g = this.greetings;
+		if (!g || !g.lines.length) return null;
+		return g.lines.map((text) => { const key = greetingKey(text); return { text, key, recorded: g.clips.has(key) }; });
+	}
+
+	greetingLine (key) {
+		const line = (this.greetingItems() || []).find((x) => x.key === key);
+		if (!line) throw userError("That greeting isn't in the list any more. Reload the page.", 404);
+		return line;
+	}
+
+	/** Your recording of one greeting line (a WAV the phone already converted): saved to data/greetings/, used from the next wake-up. */
+	uploadGreeting (key, buf) {
+		if (!this.greetings) throw userError("Greetings aren't set up on this mirror.", 404);
+		const line = this.greetingLine(String(key));
+		try { this.greetings.clips.save(line.key, buf); } catch (e) {
+			if (e.status === 415) throw userError(`Use a recording between 0.3 and ${GREETING_MAX_SECONDS} seconds long.`, 415);
+			throw e;
+		}
+		this.log.log(`[MMM-Control] greeting recording saved for "${line.text}"`);
+		return { message: `Saved. The mirror will say "${line.text}" in your recording.` };
+	}
+
+	/** {action: "play"|"remove", key}: hear a recording on the mirror's speakers, or go back to the computer voice. */
+	greetingAction ({ action, key }) {
+		if (!this.greetings) throw userError("Greetings aren't set up on this mirror.", 404);
+		const line = this.greetingLine(String(key));
+		if (!line.recorded) throw userError("That greeting has no recording.", 404);
+		if (action === "play") {
+			this.greetings.play(this.greetings.clips.file(line.key));
+			return { message: "Playing on the mirror." };
+		}
+		if (action === "remove") {
+			this.greetings.clips.remove(line.key);
+			return { message: "Recording removed. The computer voice says it again." };
+		}
+		throw userError("Bad action.");
 	}
 
 	/** {action: "show"|"remove", id} | {action: "keep", id, value: days} | {action: "remove_all"} |

@@ -205,7 +205,7 @@ function render () {
 			al.appendChild(b);
 		}
 	}
-	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume);
+	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume || Boolean(state.greetings));
 	setTabAvailable("fun", (state.animations || []).length > 0);
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
@@ -243,6 +243,7 @@ function render () {
 		if (document.activeElement !== $("bg-level")) $("bg-level").value = String(bg.level);
 		$("bg-level-val").textContent = `${$("bg-level").value}%`;
 	}
+	renderGreetings(state.greetings);
 	renderPhoto(state.photo);
 	$("wifi-group").hidden = !(state.wifi && state.wifi.available);
 	$("wifi").checked = Boolean(state.wifi && state.wifi.visible);
@@ -346,6 +347,124 @@ async function uploadPhotos (files) {
 		busy = false;
 		$("photo-pick").classList.remove("busy");
 		$("photo-file").value = "";
+	}
+}
+
+/** Greetings card: each line with "Computer voice" / "Your recording", and Add/Replace, Listen, Play on mirror, Remove. */
+function renderGreetings (g) {
+	$("greet-group").hidden = !g;
+	if (!g) return;
+	$("greet-list").replaceChildren(...g.map((line) => {
+		const row = el("div", undefined, "greet");
+		row.appendChild(el("span", line.text, "row-label"));
+		row.appendChild(el("span", line.recorded ? "Your recording" : "Computer voice", "hint"));
+		const actions = el("div", undefined, "greet-actions");
+		const pick = el("label", line.recorded ? "Replace recording" : "Add recording", `button${busy ? " busy" : ""}`);
+		const input = document.createElement("input");
+		input.type = "file";
+		input.accept = "audio/*,video/*";
+		input.addEventListener("change", () => { const f = input.files[0]; input.value = ""; if (f) uploadGreeting(line, f, pick); });
+		pick.appendChild(input);
+		actions.appendChild(pick);
+		if (line.recorded) {
+			const listen = el("button", "Listen", "secondary");
+			listen.type = "button";
+			listen.addEventListener("click", () => new Audio(`/control/api/greeting/${line.key}?t=${Date.now()}`).play().catch(() => status("Couldn't play it on this phone.", true)));
+			const mirror = el("button", "Play on mirror", "secondary");
+			mirror.type = "button";
+			mirror.addEventListener("click", () => run("greeting", { action: "play", key: line.key }, mirror));
+			const rm = el("button", "Remove", "secondary");
+			rm.type = "button";
+			rm.addEventListener("click", () => run("greeting", { action: "remove", key: line.key }, rm));
+			actions.append(listen, mirror, rm);
+		}
+		row.appendChild(actions);
+		return row;
+	}));
+}
+
+const GREET_RATE = 24000; // what the mirror's voice plays
+const GREET_MAX_SECONDS = 8;
+/** Turns any recording the phone can play (voice memo, m4a, mp3, wav, video…) into what the mirror accepts: mono 16-bit
+ *  WAV at 24 kHz, quiet bits at the start and end cut off, evened to a steady loudness. */
+async function greetingWav (file) {
+	if (file.size > 60 * 1024 * 1024) throw new Error("That file is too big. Use a short recording.");
+	let decoded;
+	try {
+		const Ctx = window.AudioContext || window.webkitAudioContext;
+		const ctx = new Ctx();
+		const bytes = await file.arrayBuffer();
+		decoded = await new Promise((resolve, reject) => ctx.decodeAudioData(bytes, resolve, reject)); // callback form: older iPhones
+		ctx.close && ctx.close();
+	} catch { throw new Error("Couldn't read that recording. Try a voice memo (m4a) or an mp3."); }
+	const sr = decoded.sampleRate;
+	const mono = new Float32Array(decoded.length);
+	for (let c = 0; c < decoded.numberOfChannels; c++) {
+		const d = decoded.getChannelData(c);
+		for (let i = 0; i < d.length; i++) mono[i] += d[i] / decoded.numberOfChannels;
+	}
+	// cut the quiet before and after (20 ms windows), keeping a little breathing room
+	let peak = 0;
+	for (const v of mono) peak = Math.max(peak, Math.abs(v));
+	if (peak < 0.005) throw new Error("That recording is silent.");
+	const win = Math.round(sr * 0.02);
+	const loud = (i) => { let m = 0; for (let j = i; j < Math.min(i + win, mono.length); j++) m = Math.max(m, Math.abs(mono[j])); return m > peak * 0.08; };
+	let start = 0; while (start < mono.length && !loud(start)) start += win;
+	let end = mono.length; while (end > start && !loud(Math.max(0, end - win))) end -= win;
+	start = Math.max(0, start - Math.round(sr * 0.06));
+	end = Math.min(mono.length, end + Math.round(sr * 0.15));
+	const seconds = (end - start) / sr;
+	if (seconds > GREET_MAX_SECONDS) throw new Error(`That's ${Math.round(seconds)} seconds once trimmed. Keep it under ${GREET_MAX_SECONDS}.`);
+	if (seconds < 0.3) throw new Error("That recording is too short.");
+	// resample to 24 kHz with the browser's own (filtered) resampler
+	const n = Math.ceil(seconds * GREET_RATE);
+	const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+	const off = new Off(1, n, GREET_RATE);
+	const src = off.createBuffer(1, end - start, sr);
+	src.getChannelData(0).set(mono.subarray(start, end));
+	const node = off.createBufferSource();
+	node.buffer = src;
+	node.connect(off.destination);
+	node.start(0);
+	const out = (await new Promise((resolve, reject) => { off.oncomplete = (e) => resolve(e.renderedBuffer); const p = off.startRendering(); if (p && p.catch) p.catch(reject); })).getChannelData(0);
+	// steady loudness: peak at about -2 dB (never boosted more than 10×), 10 ms fade in/out
+	let pk = 0;
+	for (const v of out) pk = Math.max(pk, Math.abs(v));
+	const gain = Math.min(10, 0.8 / Math.max(pk, 1e-4));
+	const fade = Math.round(GREET_RATE * 0.01);
+	const wav = new DataView(new ArrayBuffer(44 + out.length * 2));
+	const text = (at, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(at + i, s.charCodeAt(i)); };
+	text(0, "RIFF"); wav.setUint32(4, 36 + out.length * 2, true); text(8, "WAVE");
+	text(12, "fmt "); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
+	wav.setUint32(24, GREET_RATE, true); wav.setUint32(28, GREET_RATE * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true);
+	text(36, "data"); wav.setUint32(40, out.length * 2, true);
+	for (let i = 0; i < out.length; i++) {
+		const f = Math.min(1, i / fade, (out.length - 1 - i) / fade);
+		wav.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, out[i] * gain * f)) * 32767), true);
+	}
+	return new Blob([wav.buffer], { type: "audio/wav" });
+}
+
+async function uploadGreeting (line, file, pick) {
+	if (busy) return;
+	busy = true;
+	pick.classList.add("busy");
+	try {
+		status("Preparing the recording…");
+		const body = await greetingWav(file);
+		status("Sending…");
+		const res = await fetch(`/control/api/greeting/${line.key}`, { method: "POST", headers: { "Content-Type": "audio/wav", "X-CSRF-Token": csrf }, body, credentials: "same-origin" });
+		let data = {};
+		try { data = await res.json(); } catch { /* non-JSON error page */ }
+		if (!res.ok || !data.ok) throw new Error(data.error || `Error ${res.status}`);
+		state = data;
+		status(data.message || "Saved.");
+	} catch (e) {
+		status(e.message, true);
+	} finally {
+		busy = false;
+		pick.classList.remove("busy");
+		if (state) render();
 	}
 }
 

@@ -4,6 +4,8 @@
  *   POST /control/api/<cmd>    one validated command; JSON body ≤ 2 KB
  *   POST /control/api/photo    add a photo (body: a JPEG the phone already shrank, ≤ 3 MB)
  *   GET  /control/api/photo/<id>  one photo, for the phone (logged in) or the mirror itself (loopback)
+ *   POST /control/api/greeting/<key>  your recording of a greeting line (body: a WAV the phone already converted, ≤ ~400 KB)
+ *   GET  /control/api/greeting/<key>  that recording, to listen to on the phone (logged in)
  * Every handler validates its input against a fixed list; nothing here writes code, config.js or CSS. */
 "use strict";
 
@@ -20,7 +22,7 @@ const STATIC = {
 const MAX_BODY = 2048;
 
 function hardenHeaders (res) {
-	res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+	res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 	res.setHeader("X-Content-Type-Options", "nosniff");
 	res.setHeader("X-Frame-Options", "DENY");
 	res.setHeader("Referrer-Policy", "no-referrer");
@@ -63,7 +65,7 @@ function readJson (req) {
 /** Reads a raw body up to `max` bytes; oversize → 413 (the rest is drained and dropped). */
 function readRaw (req, max) {
 	return new Promise((resolve, reject) => {
-		const tooLarge = () => Object.assign(new Error("Photo too large."), { status: 413 });
+		const tooLarge = () => Object.assign(new Error("too large"), { status: 413 });
 		if (Number(req.headers["content-length"]) > max) { req.resume(); return reject(tooLarge()); }
 		let size = 0; const chunks = [];
 		req.on("data", (c) => {
@@ -82,9 +84,10 @@ const clientKey = (req) => String(req.ip || (req.socket && req.socket.remoteAddr
  * @param {object} app   Express app
  * @param {object} d     { security, loginLimiter, commandLimiter, commands: {name: async (body, ctx) => result}, state: (ctx) => object, photo, log }
  *                       photo (optional): { read: (id) => Buffer|null, upload: (buf) => result, maxBytes }
+ *                       greeting (optional): { read: (key) => Buffer|null, upload: (key, buf) => result, maxBytes }
  */
 function register (app, d) {
-	const { security, loginLimiter, commandLimiter, commands, state, photo, log } = d;
+	const { security, loginLimiter, commandLimiter, commands, state, photo, greeting, log } = d;
 
 	const guardHost = (req, res) => {
 		if (security.hostOk(req)) return true;
@@ -139,6 +142,36 @@ function register (app, d) {
 			} catch (e) {
 				if (!e.status && !e.userError) log.error(`[MMM-Control] photo: ${e.stack || e}`);
 				send(res, e.status || 400, { ok: false, error: e.userError ? e.message : e.status === 413 ? "Photo too large." : e.status === 415 ? "That isn't a photo the mirror can show." : "That didn't work." });
+			}
+		});
+	}
+
+	if (greeting) {
+		app.get("/control/api/greeting/:key", (req, res) => {
+			if (!guardHost(req, res)) return;
+			const sess = security.session(req);
+			if (!(sess && sess.authed)) return send(res, 401, { ok: false, error: "PIN required." });
+			const buf = greeting.read(String(req.params.key));
+			if (!buf) return send(res, 404, { ok: false, error: "No recording." });
+			hardenHeaders(res);
+			res.setHeader("Content-Type", "audio/wav");
+			res.end(buf);
+		});
+
+		app.post("/control/api/greeting/:key", async (req, res) => {
+			if (!guardHost(req, res)) return;
+			if (!security.originOk(req)) return send(res, 403, { ok: false, error: "Cross-site request refused." });
+			const sess = security.session(req);
+			if (!sess || !security.csrfOk(req, sess)) return send(res, 403, { ok: false, error: "Session expired: reload the page." });
+			if (!sess.authed) return send(res, 401, { ok: false, error: "PIN required." });
+			if (!commandLimiter.hit(clientKey(req))) return send(res, 429, { ok: false, error: "Slow down a little." });
+			if (!/^audio\/(wav|x-wav|wave)$/i.test(String(req.headers["content-type"] || "").split(";")[0].trim())) return send(res, 415, { ok: false, error: "Send a WAV." });
+			try {
+				const result = greeting.upload(String(req.params.key), await readRaw(req, greeting.maxBytes));
+				send(res, 200, { ok: true, ...result, ...state() });
+			} catch (e) {
+				if (!e.status && !e.userError) log.error(`[MMM-Control] greeting: ${e.stack || e}`);
+				send(res, e.status || 400, { ok: false, error: e.userError ? e.message : e.status === 413 ? "Recording too long (8 seconds at most)." : "That didn't work." });
 			}
 		});
 	}

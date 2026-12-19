@@ -15,6 +15,7 @@ const { Controller, teamsFrom } = require(path.join(CTL, "lib", "controller"));
 const routes = require(path.join(CTL, "lib", "routes"));
 const net = require(path.join(CTL, "lib", "net"));
 const { PhotoStore, isJpeg, MAX_BYTES: PHOTO_MAX, MAX_PHOTOS } = require(path.join(CTL, "lib", "photo"));
+const { GreetingClips, greetingKey, wavSeconds, MAX_BYTES: GREETING_MAX } = require(path.join(CTL, "lib", "greeting"));
 const src = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "sources"));
 const { StockStore } = require(path.join(ROOT, "modules", "MMM-Stock", "lib", "store"));
 const mmConfig = require(path.join(ROOT, "config", "config.js"));
@@ -325,12 +326,15 @@ async function server (t, { pin = "", ...over } = {}) {
 	try { express = require(path.join(ROOT, "MagicMirror", "node_modules", "express")); } catch { t.skip("run `npm run dev:setup` first"); return null; }
 	const app = express();
 	const photo = new PhotoStore(path.join(tmp(), "photos"));
-	const { c, emitted } = controller({ ...over, photo });
+	const played = [];
+	const greetings = { lines: GREETING_LINES, clips: new GreetingClips(path.join(tmp(), "greetings")), play: (f) => played.push(f) };
+	const { c, emitted } = controller({ ...over, photo, greetings });
 	routes.register(app, {
 		security: new Security({ secret: SECRET, pin, hostname: "mirror" }),
 		loginLimiter: new RateLimiter(5, 15 * 60e3), commandLimiter: new RateLimiter(over.commandsPerMinute || 60, 60e3),
 		commands: c.commands(), state: () => c.state(), log: quiet,
-		photo: { read: (id) => photo.read(id), upload: (buf) => c.uploadPhoto(buf), maxBytes: PHOTO_MAX }
+		photo: { read: (id) => photo.read(id), upload: (buf) => c.uploadPhoto(buf), maxBytes: PHOTO_MAX },
+		greeting: { read: (k) => greetings.clips.read(k), upload: (k, buf) => c.uploadGreeting(k, buf), maxBytes: GREETING_MAX }
 	});
 	const srv = http.createServer(app);
 	await new Promise((r) => srv.listen(0, "127.0.0.1", r));
@@ -348,8 +352,64 @@ async function server (t, { pin = "", ...over } = {}) {
 	const post = (cmd, body, csrf, headers = {}) => call(`/control/api/${cmd}`, { method: "POST", body, headers: { "content-type": "application/json", origin: base, "x-csrf-token": csrf, ...headers } });
 	const upload = (body, csrf, headers = {}) => fetch(`${base}/control/api/photo`, { method: "POST", body, headers: { cookie, "content-type": "image/jpeg", origin: base, "x-csrf-token": csrf, ...headers } })
 		.then(async (res) => ({ status: res.status, json: await res.json() }));
-	return { base, call, post, upload, controller: c, emitted, photo };
+	const sendWav = (key, body, csrf, type = "audio/wav") => fetch(`${base}/control/api/greeting/${key}`, { method: "POST", body, headers: { cookie, "content-type": type, origin: base, "x-csrf-token": csrf } })
+		.then(async (res) => ({ status: res.status, json: await res.json() }));
+	return { base, call, post, upload, sendWav, controller: c, emitted, photo, greetings, played };
 }
+
+const GREETING_LINES = ["Hey, what's up?", "¿Qué bola, asere?"];
+/** A WAV like the phone sends: 16-bit mono PCM at `rate`. */
+function fakeWav (seconds = 1, { rate = 24000, channels = 1, bits = 16 } = {}) {
+	const data = Math.round(seconds * rate) * channels * (bits / 8);
+	const b = Buffer.alloc(44 + data);
+	b.write("RIFF", 0, "ascii"); b.writeUInt32LE(36 + data, 4); b.write("WAVE", 8, "ascii");
+	b.write("fmt ", 12, "ascii"); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(channels, 22);
+	b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * channels * bits / 8, 28); b.writeUInt16LE(channels * bits / 8, 32); b.writeUInt16LE(bits, 34);
+	b.write("data", 36, "ascii"); b.writeUInt32LE(data, 40);
+	return b;
+}
+
+test("greeting recordings: only short 24 kHz mono 16-bit WAVs pass; key matches the voice's", () => {
+	assert.equal(greetingKey("¿Qué bola, asere?"), "2ccc063cc36fbb04", "same as voice/tests/test_assistant.py");
+	assert.equal(greetingKey("¿Que\u0301 bola, asere?"), greetingKey("¿Qué bola, asere?"), "accents typed either way");
+	assert.equal(wavSeconds(fakeWav(1)), 1);
+	assert.equal(wavSeconds(fakeWav(0.1)), null, "too short");
+	assert.equal(wavSeconds(fakeWav(9)), null, "too long");
+	assert.equal(wavSeconds(fakeWav(1, { rate: 48000 })), null);
+	assert.equal(wavSeconds(fakeWav(1, { channels: 2 })), null);
+	assert.equal(wavSeconds(fakeWav(1, { bits: 8 })), null);
+	assert.equal(wavSeconds(fakeJpeg()), null);
+	const g = new GreetingClips(tmp());
+	assert.equal(g.file("../settings"), null);
+	assert.throws(() => g.save(greetingKey("x"), fakeJpeg()), /WAV/);
+});
+
+test("routes: greeting recordings → saved, listed, served, played, removed; bad input refused", async (t) => {
+	const s = await server(t);
+	if (!s) return;
+	const { json } = await s.call("/control/api/state");
+	const [en, es] = json.greetings;
+	assert.deepEqual(es, { text: "¿Qué bola, asere?", key: greetingKey("¿Qué bola, asere?"), recorded: false });
+	assert.equal((await s.sendWav(es.key, fakeWav(1), "bad")).status, 403, "CSRF");
+	assert.equal((await s.sendWav(es.key, fakeWav(1), json.csrf, "audio/mpeg")).status, 415);
+	assert.equal((await s.sendWav(es.key, fakeWav(1, { rate: 44100 }), json.csrf)).status, 415);
+	assert.equal((await s.sendWav("0000000000000000", fakeWav(1), json.csrf)).status, 404, "only configured lines");
+	assert.equal((await s.sendWav(es.key, fakeWav(10), json.csrf)).status, 413);
+	assert.equal((await s.post("greeting", { action: "play", key: es.key }, json.csrf)).status, 404, "nothing to play yet");
+	const r = await s.sendWav(es.key, fakeWav(1.5), json.csrf);
+	assert.equal(r.status, 200);
+	assert.deepEqual(r.json.greetings.map((x) => x.recorded), [false, true]);
+	const got = await s.call(`/control/api/greeting/${es.key}`);
+	assert.equal(got.headers.get("content-type"), "audio/wav");
+	assert.equal((await s.call(`/control/api/greeting/${en.key}`)).status, 404);
+	assert.equal((await s.call("/control/api/greeting/..%2Fsettings")).status, 404);
+	assert.equal((await s.post("greeting", { action: "play", key: es.key }, json.csrf)).status, 200);
+	assert.deepEqual(s.played, [s.greetings.clips.file(es.key)]);
+	assert.equal((await s.post("greeting", { action: "rm", key: es.key }, json.csrf)).status, 400);
+	const rm = await s.post("greeting", { action: "remove", key: es.key }, json.csrf);
+	assert.deepEqual(rm.json.greetings.map((x) => x.recorded), [false, false]);
+	assert.equal(fs.existsSync(s.greetings.clips.file(es.key)), false, "file deleted");
+});
 
 const fakeJpeg = (n = 4096) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n - 6, 1), Buffer.from([0xff, 0xd9])]);
 

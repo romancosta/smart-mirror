@@ -3,6 +3,7 @@
 Plain USB mic, no echo cancelling: so the mic is ignored whenever anything plays on the speakers (this voice, a game
 sound, ...) and for a moment after, and the wake-word detector is reset before it listens again.
 """
+import hashlib
 import json
 import os
 import queue
@@ -10,6 +11,8 @@ import random
 import re
 import threading
 import time
+import unicodedata
+import wave
 from datetime import datetime
 
 import numpy as np
@@ -22,6 +25,7 @@ from .speech import TTS_RATE, ElevenLabs, SpeechError
 FRAME_S = FRAME / RATE
 DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
 USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-usage.jsonl")  # data/ is not in git
+GREETINGS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "greetings")  # your recordings, from the phone page
 SPANISH = re.compile(r"[¿¡ñáéíóú]", re.I)  # a greeting with any of these is said by the Spanish voice
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
@@ -337,6 +341,23 @@ class Assistant:
         return r["message"] if r["ok"] else ""
 
     # ---- greetings --------------------------------------------------------------------------------------------
+    @staticmethod
+    def _recording(text: str) -> bytes | None:
+        """Your own recording of this greeting line (phone page → Sound → Greetings), as PCM at TTS_RATE; None if there
+        isn't one. The file name is the same key MMM-Control/lib/greeting.js uses."""
+        key = hashlib.sha1(unicodedata.normalize("NFC", text).encode("utf-8")).hexdigest()[:16]
+        try:
+            with wave.open(os.path.join(GREETINGS_DIR, f"{key}.wav"), "rb") as w:
+                if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != TTS_RATE:
+                    protocol.log(f"greeting recording for '{text}' isn't 16-bit mono {TTS_RATE} Hz: using the voice")
+                    return None
+                return w.readframes(w.getnframes())
+        except FileNotFoundError:
+            return None
+        except (OSError, wave.Error, EOFError) as e:
+            protocol.log(f"couldn't read greeting recording for '{text}': {e}")
+            return None
+
     def _greeting_voice(self, text: str) -> dict:
         es = bool(SPANISH.search(text))
         return {"cache": True, "model": self.cfg["greetingModel"], "language": "es" if es else "en",
@@ -345,6 +366,8 @@ class Assistant:
     def _prepare_greetings(self):
         """Fetch any greeting not saved yet, so the first wake-up answers at once."""
         for text in self.cfg["greetings"]:
+            if self._recording(text) is not None:
+                continue  # your recording is used instead
             try:
                 for _ in self.speech.speak(text, **self._greeting_voice(text)):
                     pass
@@ -354,7 +377,11 @@ class Assistant:
     def _greet(self):
         if self.cfg["greetings"]:
             text = random.choice(self.cfg["greetings"])
-            self._say(text, rising=True, **self._greeting_voice(text))  # if it can't be said: the usual chime
+            clip = self._recording(text)  # re-checked each time: a recording added from the phone works at once
+            if clip:
+                self.speaker.play(clip, TTS_RATE)
+            else:
+                self._say(text, rising=True, **self._greeting_voice(text))  # if it can't be said: the usual chime
             self.drain()  # the mic heard the greeting: drop it
         elif self.cfg["chimes"]:
             threading.Thread(target=self.speaker.play, args=(chime(TTS_RATE), TTS_RATE), daemon=True).start()
