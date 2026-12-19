@@ -1,7 +1,14 @@
-/* Full-screen scene behind every module. Dark and low-contrast on purpose: on a two-way mirror black stays a mirror. */
-.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 3s ease; }
-.backdrop > div { position: absolute; inset: 0; background: center bottom / cover no-repeat; }
-.backdrop [class] { will-change: transform, opacity; animation: var(--fx) ease-in-out infinite alternate; }
+/* Scene behind every module, in the open space below the top widgets (MMM-Backdrop.js sets its top and the frame's
+ * size). Dark and low-contrast on purpose: on a two-way mirror black stays a mirror. */
+.backdrop {
+	position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none; overflow: hidden;
+	opacity: 0; transition: opacity 3s ease;
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--backdrop-fade, 140px));
+	mask-image: linear-gradient(to bottom, transparent, #000 var(--backdrop-fade, 140px));
+}
+.backdrop-frame { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+.backdrop-frame > div { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.backdrop-frame > [class] { will-change: transform, opacity; animation: var(--fx) ease-in-out infinite alternate; }
 
 .backdrop .twinkle { --fx: bd-fade 5s; }
 .backdrop .twinkle-alt { --fx: bd-fade 7s -3s; }
