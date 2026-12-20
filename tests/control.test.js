@@ -40,7 +40,7 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [1, 2, 3], noRepeats: false, used: [], last: null }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize({ background: { scene: "beach", level: 30 } }).background, { scene: "beach", level: 30 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "../x", level: 5 } }).background, { scene: null, level: 50 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "toString", level: 50.5 } }).background, { scene: null, level: 50 });

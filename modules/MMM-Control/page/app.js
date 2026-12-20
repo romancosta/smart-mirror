@@ -138,6 +138,35 @@ function renderStocks (s) {
 	}
 }
 
+/** Sketch wheel card (Fun tab): show/hide on the mirror, spin, seasons, no repeats. */
+function renderWheel (w) {
+	$("wheel-group").hidden = !w;
+	if (!w) return;
+	const show = $("wheel-show");
+	show.textContent = w.open ? "Hide wheel" : "Show wheel";
+	show.className = w.open ? "on" : "secondary";
+	$("wheel-last").textContent = w.last ? `Last spin: ${w.last.name} (S${w.last.season} E${w.last.episode})` : "";
+	const seg = $("wheel-seasons");
+	if (seg.childElementCount !== w.allSeasons.length) {
+		seg.replaceChildren();
+		for (const n of w.allSeasons) {
+			const b = el("button", `Season ${n}`);
+			b.type = "button";
+			b.dataset.season = String(n);
+			b.addEventListener("click", () => {
+				const cur = state.wheel.seasons;
+				const next = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n];
+				run("wheel", { action: "seasons", value: next }, b);
+			});
+			seg.appendChild(b);
+		}
+	}
+	for (const b of seg.children) b.className = w.seasons.includes(Number(b.dataset.season)) ? "on" : "";
+	$("wheel-norepeat").checked = w.noRepeats;
+	$("wheel-left").textContent = w.noRepeats ? `${w.left} of ${w.total} left` : `${w.total} sketches`;
+	$("wheel-reset").hidden = !w.noRepeats;
+}
+
 /** API usage card: each limit with its bar, plus the starting credit / budget form. */
 function renderUsage (u) {
 	$("usage-group").hidden = !u;
@@ -206,7 +235,9 @@ function render () {
 		}
 	}
 	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume);
-	setTabAvailable("fun", (state.animations || []).length > 0);
+	$("anim-group").hidden = !(state.animations || []).length;
+	renderWheel(state.wheel);
+	setTabAvailable("fun", (state.animations || []).length > 0 || Boolean(state.wheel));
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
 	if (hasVolume && document.activeElement !== $("volume")) $("volume").value = String(state.sounds.volume);
@@ -391,6 +422,14 @@ document.addEventListener("DOMContentLoaded", () => {
 	$("volume").addEventListener("input", (e) => { $("volume-val").textContent = `${e.currentTarget.value}%`; });
 	$("volume").addEventListener("change", (e) => run("volume", { value: Number(e.currentTarget.value) }));
 	$("egg").addEventListener("click", (e) => run("egg", {}, e.currentTarget));
+	$("wheel-show").addEventListener("click", (e) => run("wheel", { action: state && state.wheel && state.wheel.open ? "close" : "open" }, e.currentTarget));
+	$("wheel-spin").addEventListener("click", (e) => {
+		const b = e.currentTarget;
+		run("wheel", { action: "spin" }, b);
+		setTimeout(() => { if (!document.hidden) load().catch(() => {}); }, 6600); // show where it landed
+	});
+	$("wheel-norepeat").addEventListener("change", (e) => run("wheel", { action: "no_repeats", value: e.currentTarget.checked }));
+	$("wheel-reset").addEventListener("click", (e) => run("wheel", { action: "reset" }, e.currentTarget));
 	for (const b of document.querySelectorAll("#tabbar [data-tab]")) b.addEventListener("click", () => showTab(b.dataset.tab, true));
 	showTab((location.hash || "").slice(1) || localStorage.getItem("mirror-tab") || "screen");
 	// Coming back to the page (phone unlocked, app switched back): pick up changes made elsewhere.

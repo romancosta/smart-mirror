@@ -58,6 +58,8 @@ Module.register("MMM-Control", {
 			this.sendNotification(a.action === "open" ? "FANTASY_DETAIL_OPEN" : "FANTASY_DETAIL_CLOSE", a);
 		} else if (a.kind === "usage") {
 			this.sendNotification(a.action === "open" ? "USAGE_OPEN" : "USAGE_CLOSE", a);
+		} else if (a.kind === "wheel") {
+			this.sendNotification("WHEEL_VIEW", a); // {open, ids, last, closeMs, spin?}: drawn by MMM-Wheel
 		} else if (a.kind === "egg") {
 			this.sendNotification("EASTER_EGG", a.act ? { act: a.act } : undefined);
 		} else if (a.kind === "wifi") {

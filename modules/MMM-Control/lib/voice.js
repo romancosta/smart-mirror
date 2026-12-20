@@ -48,6 +48,10 @@ function tools (c) {
 	if (c.usage) t.push(tool("show_usage", "Expand the API usage table (Claude and ElevenLabs spend and credits, by day, week, month, year) on the mirror for a minute, or close it.", { show: bool("true = expand, false = close") }));
 	if (c.volume) t.push(tool("set_volume", `Set the speaker volume, 0-100 percent. Relative requests: "a bit" = about 10 points from the current level.`, { percent: { type: "integer" } }));
 	if (c.soundEvents.length) t.push(tool("set_game_sounds", "Turn the game and fantasy sound cues on or off.", { on: bool("true = on") }));
+	if (c.wheelEnabled) {
+		t.push(tool("show_sketch_wheel", "Bring up or put away the sketch wheel on the mirror: a prize wheel of every \"I Think You Should Leave\" (Tim Robinson) sketch. Showing it does not spin it.", { show: bool("true = bring it up, false = put it away") }));
+		t.push(tool("spin_sketch_wheel", "Spin the \"I Think You Should Leave\" / Tim Robinson sketch wheel on the mirror (\"spin the wheel\", \"pick a sketch\"). Brings the wheel up if it isn't showing. Returns after it stops, with the sketch it landed on: announce that sketch in one short, excited sentence.", {}));
+	}
 	if (c.eggEnabled) {
 		t.push(tool("play_animation", "Play one of the stick-figure animations on the mirror.",
 			{ name: { type: "string", enum: ["random", ...ANIMATIONS.map((a) => a.name)], description: ANIMATIONS.map((a) => `${a.name} = ${a.label}`).join("; ") } }));
@@ -66,6 +70,7 @@ function status (c) {
 		`news ${s.news.enabled ? "on" : "off"}${s.news.hide.length ? ` (hiding: ${s.news.hide.join(", ")})` : ""}`,
 		c.soundEvents.length ? `game sounds ${s.sounds.enabled ? "on" : "off"}` : null,
 		`expanded panel ${open}`,
+		s.wheel ? `sketch wheel ${s.wheel.open ? "shown" : "hidden"}` : null,
 		s.background ? `background ${s.background.scene || "off"}` : null,
 		`remote QR ${s.qr ? "shown" : "hidden"}`,
 		s.wifi.available ? `guest Wi-Fi QR ${s.wifi.visible ? "shown" : "hidden"}` : null
@@ -76,8 +81,10 @@ function status (c) {
 const teamKey = (c, name) => { const t = c.teams.find((x) => x.name === name); if (!t) throw new Error("I don't know that team."); return t; };
 const clampInt = (v, lo, hi) => { if (!Number.isFinite(v)) throw new Error("That's not a number I can use."); return Math.min(hi, Math.max(lo, Math.round(v))); };
 
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** Runs one tool call through the Controller. Returns {ok, message}: the message is what Claude confirms from. */
-async function run (c, name, a = {}) {
+async function run (c, name, a = {}, wait = pause) {
 	const cmd = c.commands();
 	const say = (r, fallback) => ({ ok: true, message: (r && r.message) || fallback });
 	switch (name) {
@@ -119,6 +126,12 @@ async function run (c, name, a = {}) {
 		}
 		case "set_game_sounds": return say(await cmd.sounds({ enabled: a.on === true }), "Done.");
 		case "set_background": return say(await cmd.background({ scene: a.scene === "off" ? null : a.scene }), "Done.");
+		case "show_sketch_wheel": return say(await cmd.wheel({ action: a.show ? "open" : "close" }), a.show ? "Sketch wheel up." : "Wheel put away.");
+		case "spin_sketch_wheel": {
+			const r = await cmd.wheel({ action: "spin" });
+			await wait(r.landsInMs); // answer as it stops, so the result isn't announced over a turning wheel
+			return { ok: true, message: `It landed on ${r.landed}.` };
+		}
 		case "play_animation": {
 			if (a.name === "random") return say(await cmd.egg(), "Playing.");
 			return say(await cmd.animation({ name: a.name }), "Playing.");
