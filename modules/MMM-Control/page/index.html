@@ -187,10 +187,31 @@
 	</section>
 
 	<!-- ===== Fun tab ===== -->
-	<section id="tab-fun" class="tab" data-title="Animations" hidden>
+	<section id="tab-fun" class="tab" data-title="Fun" hidden>
+		<div id="wheel-group" hidden>
+			<h2 class="group">Sketch wheel</h2>
+			<div class="card">
+				<p class="hint pad">I Think You Should Leave: every sketch on a prize wheel. Spin it here or say &ldquo;Hey Mirror, spin the wheel.&rdquo;</p>
+				<div class="wheel-buttons">
+					<button id="wheel-show" type="button" class="secondary">Show wheel</button>
+					<button id="wheel-spin" type="button" class="primary">Spin</button>
+				</div>
+				<p id="wheel-last" class="hint pad"></p>
+				<div class="divider"></div>
+				<p class="hint pad">Seasons on the wheel:</p>
+				<div id="wheel-seasons" class="seg"></div>
+				<label class="row-item">
+					<span class="row-text"><span class="row-label">No repeats</span><span id="wheel-left" class="hint"></span></span>
+					<input id="wheel-norepeat" type="checkbox" class="toggle" role="switch">
+				</label>
+				<button id="wheel-reset" type="button" class="secondary wide">Put every sketch back</button>
+			</div>
+		</div>
+		<div id="anim-group">
 		<h2 class="group">Animations</h2>
 		<p class="hint pad">Tap one to play it on the mirror now.</p>
 		<div id="anim-list" class="tiles"></div>
+		</div>
 	</section>
 </main>
 
@@ -198,7 +219,7 @@
 	<button type="button" data-tab="screen" aria-label="Screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg><span>Screen</span></button>
 	<button type="button" data-tab="info" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Info</span></button>
 	<button type="button" data-tab="sound" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Sound</span></button>
-	<button type="button" data-tab="fun" aria-label="Animations"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v7M12 9l-4.5 3M12 9l4.5-2M12 13.5l-3.5 7M12 13.5l3.5 7"/></svg><span>Fun</span></button>
+	<button type="button" data-tab="fun" aria-label="Fun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v7M12 9l-4.5 3M12 9l4.5-2M12 13.5l-3.5 7M12 13.5l3.5 7"/></svg><span>Fun</span></button>
 </nav>
 </body>
 </html>

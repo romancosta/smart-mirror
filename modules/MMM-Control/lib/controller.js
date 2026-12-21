@@ -6,6 +6,9 @@ const settingsLib = require("./settings");
 const { userError } = require("./routes");
 const { MAX_PHOTOS } = require("./photo");
 const DAY = 24 * 60 * 60 * 1000;
+const WHEEL = settingsLib.WHEEL;
+const WHEEL_SPIN_MS = 5500; // how long the sketch wheel turns before it stops (the mirror animates exactly this long)
+const WHEEL_OPEN_MS = 700; // a spin that also brings the wheel up waits for it to fade in
 
 /** Stick-figure acts the menu can play (names match MMM-Egg/acts.js). */
 const ANIMATIONS = [
@@ -25,8 +28,11 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, wheel = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, random = Math.random, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, random, log });
+		this.wheelEnabled = Boolean(wheel);
+		this.wheelUntil = 0; // the sketch wheel is on the mirror until then (it closes itself after wheelMinutes without a spin)
+		this.wheelSpinUntil = 0; // still turning until then
 		this.settings = settingsLib.load(settingsFile);
 		if (!this.settings.stock.favorites) this.settings.stock.favorites = this.defaultList().map((x) => x.symbol).slice(0, settingsLib.MAX_FAVORITES); // first run: config's
 		this.lookups = new RateLimiter(config.quoteChecksPerMinute || 10, 60 * 1000, now); // outbound quote checks
@@ -76,6 +82,7 @@ class Controller {
 			qr: this.qrVisible,
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
 			usage: this.usage ? { ...this.settings.usage, ...this.usage(this.settings.usage) } : null,
+			wheel: this.wheelEnabled ? this.wheelState() : null,
 			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
 		};
 	}
@@ -98,6 +105,7 @@ class Controller {
 			background: (b) => this.setBackground(b),
 			photo: (b) => this.photoAction(b),
 			usage: (b) => this.usageAction(b),
+			wheel: (b) => this.wheelAction(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -376,6 +384,86 @@ class Controller {
 		return message ? { message } : {};
 	}
 
+	/** The sketches the wheel holds now: the chosen seasons, minus the ones already spun when "no repeats" is on. */
+	wheelPool () {
+		const w = this.settings.wheel;
+		return WHEEL.SKETCHES.filter((x) => w.seasons.includes(x.season) && !(w.noRepeats && w.used.includes(x.id)));
+	}
+
+	wheelOpen () { return this.wheelUntil > this.now(); }
+
+	/** What the mirror draws: whether the wheel is up, its sketches (in order) and the last one it landed on. */
+	wheelView () {
+		return { kind: "wheel", open: this.wheelOpen(), ids: this.wheelPool().map((x) => x.id), last: this.settings.wheel.last, closeMs: Math.max(0, this.wheelUntil - this.now()) };
+	}
+
+	/** For the phone page. */
+	wheelState () {
+		const w = this.settings.wheel;
+		const inSeasons = WHEEL.SKETCHES.filter((x) => w.seasons.includes(x.season)).length;
+		const last = WHEEL.byId(w.last);
+		return {
+			open: this.wheelOpen(), spinning: this.wheelSpinUntil > this.now(), seasons: w.seasons, allSeasons: WHEEL.SEASONS, noRepeats: w.noRepeats,
+			left: this.wheelPool().length, total: inSeasons, last: last ? { name: last.name, season: last.season, episode: last.episode } : null
+		};
+	}
+
+	keepWheelUp (extraMs = 0) { this.wheelUntil = this.now() + extraMs + (this.config.wheelMinutes || 10) * 60 * 1000; }
+
+	/** {action: "open"|"close"|"spin"|"reset"} | {action: "seasons", value: [1, 3]} | {action: "no_repeats", value: bool}.
+	 * Spin picks the sketch here (so the phone and the voice assistant know it) and the mirror animates to it; it brings
+	 * the wheel up first if it isn't showing. Returns landsInMs and `landed` ("Dan Flashes (season 2, episode 2)"). */
+	wheelAction ({ action, value } = {}) {
+		if (!this.wheelEnabled) throw userError("The sketch wheel isn't set up on this mirror.", 404);
+		const w = this.settings.wheel;
+		const spinning = this.wheelSpinUntil > this.now();
+		if (action === "open") {
+			this.keepWheelUp();
+			this.emit("CONTROL_ACTION", this.wheelView());
+			return { message: "Sketch wheel on the mirror." };
+		}
+		if (action === "close") {
+			this.wheelUntil = 0;
+			this.wheelSpinUntil = 0;
+			this.emit("CONTROL_ACTION", this.wheelView());
+			return {};
+		}
+		if (spinning) throw userError("It's still spinning.", 409);
+		if (action === "spin") {
+			let pool = this.wheelPool();
+			let message = "Spinning…";
+			if (!pool.length) { // "no repeats" has used every sketch: start over
+				w.used = [];
+				pool = this.wheelPool();
+				message = "Every sketch has had its turn: the wheel is full again. Spinning…";
+			}
+			const pick = pool[Math.min(pool.length - 1, Math.floor(this.random() * pool.length))];
+			const delay = this.wheelOpen() ? 0 : WHEEL_OPEN_MS;
+			const ids = pool.map((x) => x.id); // the wheel as it turns: the pick is still on it
+			this.wheelSpinUntil = this.now() + delay + WHEEL_SPIN_MS;
+			this.keepWheelUp(delay + WHEEL_SPIN_MS);
+			w.last = pick.id;
+			if (!w.used.includes(pick.id)) w.used.push(pick.id);
+			this.persist();
+			this.emit("CONTROL_ACTION", { ...this.wheelView(), open: true, ids, spin: { pick: pick.id, delayMs: delay, ms: WHEEL_SPIN_MS } });
+			return { message, landsInMs: delay + WHEEL_SPIN_MS, landed: `${pick.name} (season ${pick.season}, episode ${pick.episode})` };
+		}
+		if (action === "reset") {
+			w.used = [];
+			w.last = null;
+		} else if (action === "seasons") {
+			if (!Array.isArray(value) || !value.length || !value.every((x) => WHEEL.SEASONS.includes(x))) throw userError("Pick at least one season.");
+			w.seasons = WHEEL.SEASONS.filter((x) => value.includes(x));
+		} else if (action === "no_repeats" && typeof value === "boolean") {
+			w.noRepeats = value;
+		} else {
+			throw userError("Bad value.");
+		}
+		this.persist();
+		if (this.wheelOpen()) this.emit("CONTROL_ACTION", this.wheelView());
+		return action === "reset" ? { message: "Wheel reset: every sketch is back on." } : {};
+	}
+
 	/** The unmarked egg at the bottom of the phone page. */
 	egg () {
 		if (!this.eggEnabled) throw userError("Nothing here.", 404);
@@ -429,4 +517,4 @@ function teamsFrom (teams) {
 	}));
 }
 
-module.exports = { Controller, teamsFrom, ANIMATIONS };
+module.exports = { Controller, teamsFrom, ANIMATIONS, WHEEL_SPIN_MS, WHEEL_OPEN_MS };

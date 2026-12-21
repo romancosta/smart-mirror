@@ -310,6 +310,13 @@ const config = {
 			module: "MMM-Photo"
 		},
 		{
+			// A prize wheel of every "I Think You Should Leave" sketch (Seasons 1-3; list in modules/MMM-Wheel/sketches.js).
+			// Phone page Fun tab: show/hide it, spin, pick seasons, "no repeats". Voice: "Hey Mirror, spin the wheel".
+			// No screen position: it sits in the empty middle band while up, hides the news meanwhile, and goes away by
+			// itself 10 min after the last spin (MMM-Control's wheelMinutes).
+			module: "MMM-Wheel"
+		},
+		{
 			// Phone page: http://mirror.local:8080/control (LAN only). Stock picker, team details, news toggle, screen.
 			// Optional PIN: CONTROL_PIN in ~/smart-mirror/.env. Settings it saves: ~/smart-mirror/data/settings.json.
 			// Small QR code to it left of the temperature, always on. A guest Wi-Fi QR (your image in data/) can be switched on beside it.

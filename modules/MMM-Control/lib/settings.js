@@ -18,6 +18,7 @@ const MAX_STOCKS = 5; // tickers shown on the mirror at once
 const MAX_NAME = 80;
 const MAX_HIDE = 20; // phone-page "hide stories mentioning" words
 const SCENES = require("../../MMM-Backdrop/lib/scenes"); // background scene names
+const WHEEL = require("../../MMM-Wheel/sketches"); // sketch wheel: valid sketch ids and seasons
 const LEVEL_MIN = 10; // background strength, % (dark scenes; 100 = as drawn)
 const PHOTO_SECONDS = [5, 120]; // slideshow: seconds per photo
 const PHOTO_ID_RE = /^[0-9a-f]{16}$/; // see photo.js
@@ -33,7 +34,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [...WHEEL.SEASONS], noRepeats: false, used: [], last: null }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -97,6 +98,16 @@ function sanitize (raw) {
 		out.usage.budget = validDollars(r.usage.budget);
 		out.usage.since = DATE_RE.test(String(r.usage.since)) ? r.usage.since : null;
 	}
+	if (r.wheel && typeof r.wheel === "object") {
+		const known = (id) => WHEEL.byId(id) !== null;
+		if (Array.isArray(r.wheel.seasons)) {
+			const seasons = WHEEL.SEASONS.filter((x) => r.wheel.seasons.includes(x));
+			if (seasons.length) out.wheel.seasons = seasons; // never none: an empty wheel can't spin
+		}
+		out.wheel.noRepeats = r.wheel.noRepeats === true;
+		if (Array.isArray(r.wheel.used)) out.wheel.used = [...new Set(r.wheel.used.filter(known))];
+		if (known(r.wheel.last)) out.wheel.last = r.wheel.last;
+	}
 	if (r.standings && typeof r.standings === "object" && !Array.isArray(r.standings)) {
 		for (const [k, v] of Object.entries(r.standings)) {
 			if (TEAM_KEY_RE.test(k) && Number.isInteger(v) && v >= 0 && v < 10) out.standings[k] = v;
@@ -123,4 +134,4 @@ function save (settings, file = DEFAULT_FILE) {
 	return clean;
 }
 
-module.exports = { SCENES, validDollars, DATE_RE, validLevel, validSeconds, PHOTO_SECONDS, KEEP_DAYS, DEFAULT_KEEP, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };
+module.exports = { SCENES, WHEEL, validDollars, DATE_RE, validLevel, validSeconds, PHOTO_SECONDS, KEEP_DAYS, DEFAULT_KEEP, DATA_DIR, DEFAULT_FILE, SYMBOL_RE, MAX_FAVORITES, MAX_STOCKS, MAX_HIDE, normalizeSymbol, normalizeHideWord, dedupeWords, defaults, sanitize, load, save };

@@ -31,6 +31,7 @@ function quietText (mod) {
 // Tunables; override any of them in config.js → MMM-Control → config.
 const DEFAULTS = {
 	panelSeconds: 60, // team detail panel closes itself after this long
+	wheelMinutes: 10, // the sketch wheel closes itself this long after it was brought up or last spun
 	publicUrl: "", // QR target override, e.g. "http://192.168.1.50:8080/control"; empty = the Pi's LAN IP
 	allowedHosts: [], // extra host names the page may be opened by (mirror.local, <hostname>.local, IPs always work)
 	stockSources: ["nasdaq", "yahoo", "finnhub"],
@@ -94,6 +95,7 @@ module.exports = NodeHelper.create({
 			eggEnabled: Boolean(moduleConfig("MMM-Egg")),
 			wifiQr: () => wifiQrImage(),
 			photo: moduleConfig("MMM-Photo") ? (this.photo = new PhotoStore()) : null,
+			wheel: Boolean(moduleConfig("MMM-Wheel")),
 			usage: moduleConfig("MMM-Usage") ? (settings) => { const t = usageTracker.shared(); t.readLog(); return t.summary(settings); } : null,
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log
@@ -126,6 +128,7 @@ module.exports = NodeHelper.create({
 			this.sendSocketNotification("CONTROL_QR", { ...this.urls, rows: net.qrRows(this.urls.url) });
 		} catch (e) { Log.warn(`[MMM-Control] QR code unavailable: ${e.message}`); }
 		if (this.photo) this.sendSocketNotification("CONTROL_PHOTO", this.controller.photoView()); // photos from the phone, if any
+		if (this.controller.wheelEnabled && this.controller.wheelOpen()) this.sendSocketNotification("CONTROL_ACTION", this.controller.wheelView()); // a reloaded page keeps the wheel up
 		this.sendSocketNotification("CONTROL_WIFI_QR", { src: wifiQrImage() }); // the guest Wi-Fi QR image, if you put one in data/
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "wifi", visible: this.controller.wifiVisible });
 		this.sendSocketNotification("CONTROL_ACTION", { kind: "qr", visible: this.controller.qrVisible }); // a reloaded page keeps the phone's choice

@@ -1,0 +1,20 @@
+/* The sketch wheel: fixed in the empty middle band, the result card under it. Hidden (and click-through) when closed. */
+.mm-wheel { position: fixed; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; text-align: center; }
+.mm-wheel.show:not(.no-room) { opacity: 1; }
+.mm-wheel .mw-disc { position: relative; width: 100%; }
+.mm-wheel .mw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.mm-wheel .mw-pointer { position: absolute; left: 50%; top: -10px; width: 46px; height: 60px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.6)); }
+.mm-wheel .mw-pointer svg { width: 100%; height: 100%; display: block; }
+.mm-wheel .mw-hub {
+	position: absolute; left: 50%; top: 50%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: 2;
+	background: #0c0a09; border: 6px solid #f4efe8; color: #f4efe8; display: flex; align-items: center; justify-content: center;
+	font-weight: 700; text-transform: uppercase; font-size: 22px; line-height: 1.05; letter-spacing: 0.02em;
+}
+.mm-wheel .mw-card { display: flex; flex-direction: column; justify-content: center; gap: 8px; border-top: 6px solid var(--season, #444); margin-top: 22px; padding: 0 10px; }
+.mm-wheel .mw-kicker { font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-dimmed); }
+.mm-wheel .mw-name { font-size: 64px; line-height: 1.05; font-weight: 700; color: var(--color-text-bright); text-wrap: balance; }
+.mm-wheel .mw-ep { font-size: 24px; font-style: italic; color: var(--color-text); text-wrap: balance; }
+.mm-wheel .mw-card.spinning .mw-name { color: var(--color-text-dimmed); }
+.mm-wheel .mw-card.pop { animation: mw-pop 0.5s ease-out; }
+@keyframes mw-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+body.wheel-open .mm-photo { visibility: hidden; }

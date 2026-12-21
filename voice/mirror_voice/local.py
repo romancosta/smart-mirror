@@ -135,6 +135,19 @@ class LocalRouter:
                 (c(rf"{OPEN} {F}"), lambda m: self._set("show_fantasy", {"show": True})),
                 (c(rf"{CLOSE} {F}"), lambda m: self._set("show_fantasy", {"show": False})),
             ]
+        W = r"(?:the |that |this )?(?:(?:sketch|tim robinson|i think you should leave|itysl)(?: sketch| sketches)? )?wheel"
+        if has("spin_sketch_wheel"):
+            spin = lambda m: self._set("spin_sketch_wheel", {})
+            self.rules += [
+                (c(rf"(?:spin|respin)(?: (?:it|{W}))?(?: again| one more time)?"), spin),
+                (c(rf"give (?:it|{W}) a(?:nother)? spin"), spin),
+                (c(r"(?:pick|choose) (?:a |us a |me a )?(?:random )?(?:tim robinson |itysl |i think you should leave )?sketch"), spin),
+            ]
+        if has("show_sketch_wheel"):
+            self.rules += [
+                (c(rf"{OPEN} {W}"), lambda m: self._set("show_sketch_wheel", {"show": True})),
+                (c(rf"{CLOSE} {W}"), lambda m: self._set("show_sketch_wheel", {"show": False})),
+            ]
         if has("show_team"):
             P = r"(?: game| games| schedule| panel| standings| details| score)*"
             self.rules += [

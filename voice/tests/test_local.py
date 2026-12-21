@@ -3,7 +3,8 @@ import unittest
 from mirror_voice.local import LocalRouter, normalize, words_to_number
 
 TOOLS = [{"name": n, "input_schema": {"type": "object", "properties": {}}} for n in
-         ("set_screen_power", "set_brightness", "set_volume", "set_qr_code", "set_news", "show_fantasy", "play_animation")]
+         ("set_screen_power", "set_brightness", "set_volume", "set_qr_code", "set_news", "show_fantasy", "play_animation",
+                    "show_sketch_wheel", "spin_sketch_wheel")]
 TOOLS.append({"name": "show_team", "input_schema": {"type": "object", "properties": {
     "team": {"type": "string", "enum": ["Heat", "Canes", "Dolphins"]}}}})
 STATUS = "brightness 60%; volume 40%; stocks NVDA; news on; expanded panel Heat; remote QR hidden"
@@ -56,6 +57,14 @@ class LocalTest(unittest.TestCase):
         self.assertEqual(self.ask("open my fantasy")[1], [("show_fantasy", {"show": True})])
         self.assertEqual(self.ask("close fantasy basketball")[1], [("show_fantasy", {"show": False})])
         self.assertEqual(self.ask("play an animation")[1], [("play_animation", {"name": "random"})])
+
+    def test_sketch_wheel(self):
+        for said in ("Spin the wheel!", "hey mirror spin it again", "spin the Tim Robinson wheel", "give the wheel a spin",
+                     "spin the I Think You Should Leave wheel", "pick a sketch", "spin"):
+            self.assertEqual(self.ask(said)[1], [("spin_sketch_wheel", {})], said)
+        self.assertEqual(self.ask("bring up the sketch wheel")[1], [("show_sketch_wheel", {"show": True})])
+        self.assertEqual(self.ask("close the wheel")[1], [("show_sketch_wheel", {"show": False})])
+        self.assertEqual(self.ask("spin the wheel")[0], "ran spin_sketch_wheel")
 
     def test_teams(self):
         self.assertEqual(self.ask("show the Heat")[1], [("show_team", {"team": "Heat", "show": True})])
