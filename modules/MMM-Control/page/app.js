@@ -167,33 +167,62 @@ function renderWheel (w) {
 	$("wheel-reset").hidden = !w.noRepeats;
 }
 
-/** Voice greetings card (Sound tab): a chance slider per line; Auto puts a line back to an even share of the rest. */
+let openGreeting = null; // the line whose slider is showing
+
+/** Voice greetings card (Sound tab): each line with its chance; tap one to open its slider. A chance you set stays put,
+ * the Auto lines split what's left evenly (the mirror does the same sum), and their numbers follow as you drag. */
 function renderGreetings (list) {
 	$("greeting-group").hidden = !list;
 	if (!list) return;
-	const lastAuto = list.filter((g) => !g.set).length === 1; // that one can't be set: it gets what's left
+	const pct = (v) => `${Math.round(v * 10) / 10}%`; // one decimal, so they visibly add up
+	const values = new Map();
 	$("greeting-list").replaceChildren(...list.map((g) => {
+		const isOpen = g.text === openGreeting;
 		const row = el("div", undefined, "greeting");
-		const head = el("div", undefined, "greeting-head");
-		const value = el("span", `${Math.round(g.percent)}%`, "value");
-		const auto = el("button", "Auto", g.set ? "" : "on");
-		auto.type = "button";
-		auto.disabled = !g.set;
-		auto.setAttribute("aria-label", `Automatic chance for ${g.text}`);
-		auto.addEventListener("click", () => run("greetings", { text: g.text, percent: null }, auto));
-		head.append(el("span", g.text, "row-label"), value, auto);
-		const slider = el("input");
-		slider.type = "range";
-		slider.min = "0"; slider.max = "100"; slider.step = "5";
-		slider.value = String(g.percent);
-		slider.disabled = !g.set && lastAuto;
-		slider.setAttribute("aria-label", `Chance of ${g.text}`);
-		slider.addEventListener("input", () => { value.textContent = `${slider.value}%`; });
-		slider.addEventListener("change", async () => {
-			await run("greetings", { text: g.text, percent: Number(slider.value) }, slider);
-			renderGreetings(state.greetings); // also puts the slider back if the change was refused
-		});
-		row.append(head, slider);
+		const head = el("button", undefined, "greeting-head");
+		head.type = "button";
+		head.setAttribute("aria-expanded", String(isOpen));
+		const value = el("span", pct(g.percent), "greeting-pct");
+		const tag = el("span", g.set ? "Set by you" : "Auto", `hint greeting-tag${g.set ? " set" : ""}`);
+		values.set(g.text, value);
+		head.append(el("span", g.text, "row-label"), value, tag);
+		head.addEventListener("click", () => { openGreeting = isOpen ? null : g.text; renderGreetings(state.greetings); });
+		row.append(head);
+		if (!isOpen) return row;
+
+		const others = list.filter((o) => o !== g);
+		const autos = others.filter((o) => !o.set);
+		const body = el("div", undefined, "greeting-body");
+		if (!autos.length) { // the last Auto line can't be set: there would be nothing to take up the difference
+			body.append(el("p", "This one gets what's left. To set it, put another greeting back to Auto first.", "hint"));
+		} else {
+			const room = Math.max(0, 100 - others.filter((o) => o.set).reduce((n, o) => n + o.percent, 0));
+			const slider = el("input");
+			slider.type = "range";
+			slider.min = "0"; slider.max = "100"; slider.step = "5";
+			slider.value = String(g.percent);
+			slider.setAttribute("aria-label", `Chance of ${g.text}`);
+			slider.addEventListener("input", () => {
+				if (Number(slider.value) > room) slider.value = String(room); // the other set lines keep theirs
+				const v = Number(slider.value);
+				value.textContent = pct(v);
+				tag.textContent = "Set by you";
+				tag.classList.add("set");
+				for (const o of autos) values.get(o.text).textContent = pct((room - v) / autos.length);
+			});
+			slider.addEventListener("change", async () => {
+				await run("greetings", { text: g.text, percent: Number(slider.value) }, slider);
+				renderGreetings(state.greetings); // also puts the numbers back if the change was refused
+			});
+			body.append(slider);
+		}
+		if (g.set) {
+			const auto = el("button", "Back to Auto", "secondary wide");
+			auto.type = "button";
+			auto.addEventListener("click", () => run("greetings", { text: g.text, percent: null }, auto));
+			body.append(auto);
+		}
+		row.append(body);
 		return row;
 	}));
 	$("greeting-reset").hidden = !list.some((g) => g.set);
