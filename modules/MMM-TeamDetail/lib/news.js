@@ -3,6 +3,8 @@
  * tagged with at most `maxTeams` teams, or naming it in the headline. Videos ("Media") are skipped. */
 "use strict";
 
+const { isPromo } = require("../../MMM-CenterNews/lib/promo");
+
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 
 function newsUrl (sport, league, teamId, limit = 50, base = BASE) {
@@ -24,6 +26,7 @@ function pickHeadlines (json, teamId, opts = {}) {
 	const out = [];
 	for (const a of (json && json.articles) || []) {
 		if (!a || typeof a.headline !== "string" || !a.headline.trim() || a.type === "Media") continue;
+		if (isPromo(a.headline, a.links && a.links.web && a.links.web.href)) continue;
 		const teams = (a.categories || []).filter((c) => c.type === "team");
 		const tagged = teams.some((c) => String(c.teamId) === String(teamId));
 		const named = kw.some((r) => r.test(a.headline));
