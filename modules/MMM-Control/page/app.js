@@ -167,6 +167,67 @@ function renderWheel (w) {
 	$("wheel-reset").hidden = !w.noRepeats;
 }
 
+let openGreeting = null; // the line whose slider is showing
+
+/** Voice greetings card (Sound tab): each line with its chance; tap one to open its slider. A chance you set stays put,
+ * the Auto lines split what's left evenly (the mirror does the same sum), and their numbers follow as you drag. */
+function renderGreetings (list) {
+	$("greeting-group").hidden = !list;
+	if (!list) return;
+	const pct = (v) => `${Math.round(v * 10) / 10}%`; // one decimal, so they visibly add up
+	const values = new Map();
+	$("greeting-list").replaceChildren(...list.map((g) => {
+		const isOpen = g.text === openGreeting;
+		const row = el("div", undefined, "greeting");
+		const head = el("button", undefined, "greeting-head");
+		head.type = "button";
+		head.setAttribute("aria-expanded", String(isOpen));
+		const value = el("span", pct(g.percent), "greeting-pct");
+		const tag = el("span", g.set ? "Set by you" : "Auto", `hint greeting-tag${g.set ? " set" : ""}`);
+		values.set(g.text, value);
+		head.append(el("span", g.text, "row-label"), value, tag);
+		head.addEventListener("click", () => { openGreeting = isOpen ? null : g.text; renderGreetings(state.greetings); });
+		row.append(head);
+		if (!isOpen) return row;
+
+		const others = list.filter((o) => o !== g);
+		const autos = others.filter((o) => !o.set);
+		const body = el("div", undefined, "greeting-body");
+		if (!autos.length) { // the last Auto line can't be set: there would be nothing to take up the difference
+			body.append(el("p", "This one gets what's left. To set it, put another greeting back to Auto first.", "hint"));
+		} else {
+			const room = Math.max(0, 100 - others.filter((o) => o.set).reduce((n, o) => n + o.percent, 0));
+			const slider = el("input");
+			slider.type = "range";
+			slider.min = "0"; slider.max = "100"; slider.step = "5";
+			slider.value = String(g.percent);
+			slider.setAttribute("aria-label", `Chance of ${g.text}`);
+			slider.addEventListener("input", () => {
+				if (Number(slider.value) > room) slider.value = String(room); // the other set lines keep theirs
+				const v = Number(slider.value);
+				value.textContent = pct(v);
+				tag.textContent = "Set by you";
+				tag.classList.add("set");
+				for (const o of autos) values.get(o.text).textContent = pct((room - v) / autos.length);
+			});
+			slider.addEventListener("change", async () => {
+				await run("greetings", { text: g.text, percent: Number(slider.value) }, slider);
+				renderGreetings(state.greetings); // also puts the numbers back if the change was refused
+			});
+			body.append(slider);
+		}
+		if (g.set) {
+			const auto = el("button", "Back to Auto", "secondary wide");
+			auto.type = "button";
+			auto.addEventListener("click", () => run("greetings", { text: g.text, percent: null }, auto));
+			body.append(auto);
+		}
+		row.append(body);
+		return row;
+	}));
+	$("greeting-reset").hidden = !list.some((g) => g.set);
+}
+
 /** API usage card: each limit with its bar, plus the starting credit / budget form. */
 function renderUsage (u) {
 	$("usage-group").hidden = !u;
@@ -234,9 +295,10 @@ function render () {
 			al.appendChild(b);
 		}
 	}
-	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume);
+	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume || Boolean(state.greetings));
 	$("anim-group").hidden = !(state.animations || []).length;
 	renderWheel(state.wheel);
+	renderGreetings(state.greetings);
 	setTabAvailable("fun", (state.animations || []).length > 0 || Boolean(state.wheel));
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
@@ -429,6 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		setTimeout(() => { if (!document.hidden) load().catch(() => {}); }, 6600); // show where it landed
 	});
 	$("wheel-norepeat").addEventListener("change", (e) => run("wheel", { action: "no_repeats", value: e.currentTarget.checked }));
+	$("greeting-reset").addEventListener("click", (e) => run("greetings", { reset: true }, e.currentTarget));
 	$("wheel-reset").addEventListener("click", (e) => run("wheel", { action: "reset" }, e.currentTarget));
 	for (const b of document.querySelectorAll("#tabbar [data-tab]")) b.addEventListener("click", () => showTab(b.dataset.tab, true));
 	showTab((location.hash || "").slice(1) || localStorage.getItem("mirror-tab") || "screen");

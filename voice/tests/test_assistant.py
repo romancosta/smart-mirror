@@ -1,7 +1,10 @@
 import io
 import contextlib
 import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -122,6 +125,26 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual(a.speech.spoken[:2], ["¿Qué bola, asere?", "<drained>"])  # said, then the mic's copy dropped
         self.assertEqual(a.speech.voices[0], {"model": "eleven_v4", "language": "es", "voice_id": "es-voice"})
         self.assertEqual(a._greeting_voice("Hey, what's up?")["voice_id"], None)
+
+    def test_greeting_chances_come_from_the_phone_settings(self):
+        a = make(cfg={"greetings": ["a", "b", "c", "d", "e", "f"]})
+        path = os.path.join(tempfile.mkdtemp(), "settings.json")
+
+        def weights(saved):
+            if saved is not None:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(saved)
+            with mock.patch.object(A, "SETTINGS_FILE", path), mock.patch.object(A.random, "choices", return_value=["d"]) as choices, \
+                    contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(a._pick_greeting(), "d")
+            return [round(w, 1) for w in choices.call_args.args[1]]
+
+        even = [16.7] * 6
+        self.assertEqual(weights(None), even)  # nothing saved yet
+        self.assertEqual(weights('{"version": 1}'), even)  # saved before this setting existed
+        self.assertEqual(weights("{broken"), even)
+        odds = [{"text": "d", "percent": 35}, {"text": "not a greeting", "percent": 50}]
+        self.assertEqual(weights(json.dumps({"greetings": {"odds": odds}})), [13, 13, 13, 35, 13, 13])
 
     def test_your_recording_replaces_the_voice(self):
         import os, tempfile, wave

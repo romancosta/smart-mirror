@@ -28,9 +28,10 @@ class Controller {
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, wheel = false, fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, random = Math.random, log = console }) {
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, wheel = false, greetings = [], fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, random = Math.random, log = console }) {
 		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, random, log });
 		this.wheelEnabled = Boolean(wheel);
+		this.greetings = [...new Set(greetings)]; // the lines the voice assistant picks from after the wake word (config.js)
 		this.wheelUntil = 0; // the sketch wheel is on the mirror until then (it closes itself after wheelMinutes without a spin)
 		this.wheelSpinUntil = 0; // still turning until then
 		this.settings = settingsLib.load(settingsFile);
@@ -83,6 +84,7 @@ class Controller {
 			wifi: { available: Boolean(this.wifiQr()), visible: this.wifiVisible },
 			usage: this.usage ? { ...this.settings.usage, ...this.usage(this.settings.usage) } : null,
 			wheel: this.wheelEnabled ? this.wheelState() : null,
+			greetings: this.greetings.length > 1 ? this.greetingOdds() : null,
 			photo: this.photo ? { ...this.photoView(), items: this.photoItems(), keepChoices: settingsLib.KEEP_DAYS, max: MAX_PHOTOS, range: settingsLib.PHOTO_SECONDS } : null
 		};
 	}
@@ -106,6 +108,7 @@ class Controller {
 			photo: (b) => this.photoAction(b),
 			usage: (b) => this.usageAction(b),
 			wheel: (b) => this.wheelAction(b),
+			greetings: (b) => this.setGreetings(b),
 			egg: () => this.egg(),
 			animation: (b) => this.animation(b)
 		};
@@ -462,6 +465,44 @@ class Controller {
 		this.persist();
 		if (this.wheelOpen()) this.emit("CONTROL_ACTION", this.wheelView());
 		return action === "reset" ? { message: "Wheel reset: every sketch is back on." } : {};
+	}
+
+	/** Each greeting's chance in %: set ones as set, the others split what's left evenly. voice/mirror_voice/assistant.py
+	 * (_pick_greeting) does the same sum when it picks. */
+	greetingOdds () {
+		const set = new Map(this.settings.greetings.odds.filter((o) => this.greetings.includes(o.text)).map((o) => [o.text, o.percent]));
+		const used = [...set.values()].reduce((a, b) => a + b, 0);
+		const autos = this.greetings.length - set.size;
+		const share = autos ? Math.max(0, 100 - used) / autos : 0;
+		const total = used + share * autos;
+		return this.greetings.map((text) => ({
+			text, set: set.has(text),
+			percent: total > 0 ? (100 * (set.has(text) ? set.get(text) : share)) / total : 100 / this.greetings.length
+		}));
+	}
+
+	/** {text, percent: 0-100 | null (automatic)} or {reset: true} (all equal). Saved; the next greeting uses it. */
+	setGreetings ({ text, percent, reset }) {
+		if (this.greetings.length < 2) throw userError("Voice greetings aren't set up on this mirror.", 404);
+		if (reset === true) {
+			this.settings.greetings.odds = [];
+			this.persist();
+			return { message: "All greetings are equally likely." };
+		}
+		if (!this.greetings.includes(text)) throw userError("Unknown greeting.");
+		if (percent !== null && !settingsLib.validPercent(percent)) throw userError("Bad value.");
+		const others = this.settings.greetings.odds.filter((o) => o.text !== text && this.greetings.includes(o.text)); // also forgets lines no longer in config.js
+		if (percent === null) {
+			this.settings.greetings.odds = others;
+			this.persist();
+			return {};
+		}
+		if (others.length >= this.greetings.length - 1) throw userError("Keep one greeting on automatic: it gets what's left.");
+		const room = Math.max(0, 100 - others.reduce((a, o) => a + o.percent, 0));
+		const value = Math.min(percent, room);
+		this.settings.greetings.odds = [...others, { text, percent: value }];
+		this.persist();
+		return value < percent ? { message: `Set to ${value}%: the other greetings you set use the rest.` } : {};
 	}
 
 	/** The unmarked egg at the bottom of the phone page. */

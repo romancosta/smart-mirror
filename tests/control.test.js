@@ -40,7 +40,7 @@ test("settings: sanitize keeps only known, valid fields (a tampered file can't s
 		stock: { symbol: "aapl", name: "Apple\u0000 Inc.", assetClass: "evil", favorites: ["UNH", "unh", "bad sym", "SPY", "A", "B", "C", "D", "E", "F", "G"], extra: 1 },
 		news: { enabled: "yes" }, standings: { 360: 1, "../x": 0, 14: 99, 15: 1.5 }, __proto__: { polluted: true }, code: "require('child_process')"
 	});
-	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [1, 2, 3], noRepeats: false, used: [], last: null }, standings: { 360: 1 } });
+	assert.deepEqual(s, { version: 1, stock: { list: [{ symbol: "AAPL", name: "Apple Inc.", assetClass: null }], favorites: ["UNH", "SPY", "A", "B", "C", "D", "E", "F"] }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [1, 2, 3], noRepeats: false, used: [], last: null }, greetings: { odds: [] }, standings: { 360: 1 } });
 	assert.deepEqual(settings.sanitize({ background: { scene: "beach", level: 30 } }).background, { scene: "beach", level: 30 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "../x", level: 5 } }).background, { scene: null, level: 50 });
 	assert.deepEqual(settings.sanitize({ background: { scene: "toString", level: 50.5 } }).background, { scene: null, level: 50 });
@@ -660,6 +660,27 @@ test("controller: guest Wi-Fi QR — hidden by default, only offered when an ima
 	assert.equal(c.state().wifi.visible, true);
 	assert.throws(() => c.screen({ action: "wifi" }), /Bad value/);
 	assert.equal(controller({ wifiQr: () => true }).c.state().wifi.visible, false, "off again after a restart");
+});
+
+test("greetings: chances are saved, validated and split; one line always stays automatic", () => {
+	const { c, file } = controller({ greetings: ["a", "b", "c", "d", "e", "f"] });
+	const pct = () => c.state().greetings.map((g) => Math.round(g.percent));
+	assert.deepEqual(pct(), [17, 17, 17, 17, 17, 17]);
+	c.setGreetings({ text: "d", percent: 35 });
+	assert.deepEqual(pct(), [13, 13, 13, 35, 13, 13]);
+	assert.deepEqual(settings.load(file).greetings, { odds: [{ text: "d", percent: 35 }] });
+	assert.match(c.setGreetings({ text: "a", percent: 90 }).message, /65%/);
+	assert.deepEqual(pct(), [65, 0, 0, 35, 0, 0]);
+	c.setGreetings({ text: "a", percent: null });
+	assert.deepEqual(pct(), [13, 13, 13, 35, 13, 13]);
+	for (const text of ["a", "b", "c", "e"]) c.setGreetings({ text, percent: 10 });
+	assert.throws(() => c.setGreetings({ text: "f", percent: 10 }), /automatic/);
+	assert.throws(() => c.setGreetings({ text: "nope", percent: 10 }), /Unknown/);
+	for (const percent of [-1, 101, 5.5, "35", undefined]) assert.throws(() => c.setGreetings({ text: "a", percent }), /Bad value/);
+	c.setGreetings({ reset: true });
+	assert.deepEqual(pct(), [17, 17, 17, 17, 17, 17]);
+	assert.equal(controller().c.state().greetings, null, "no card without voice greetings");
+	assert.deepEqual(settings.sanitize({ greetings: { odds: [{ text: "x", percent: 400 }, { text: 5, percent: 5 }, null, { text: "ok", percent: 5, extra: 1 }] } }).greetings, { odds: [{ text: "ok", percent: 5 }] });
 });
 
 test("page: every element app.js looks up exists, and the app shell has its tabs, animations and egg", () => {

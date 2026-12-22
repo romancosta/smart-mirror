@@ -26,6 +26,7 @@ FRAME_S = FRAME / RATE
 DEFAULT_VOICE = "onwK4e9ZLuTAKqWW03F9"  # a built-in ElevenLabs voice; yours: setup-voice.sh --keys, or voiceId in config.js
 USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-usage.jsonl")  # data/ is not in git
 GREETINGS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "greetings")  # your recordings, from the phone page
+SETTINGS_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "data", "settings.json")  # saved by the phone page
 SPANISH = re.compile(r"[¿¡ñáéíóú]", re.I)  # a greeting with any of these is said by the Spanish voice
 DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
@@ -374,9 +375,27 @@ class Assistant:
             except SpeechError as e:
                 protocol.log(f"couldn't prepare greeting '{text}': {e}")
 
+    def _pick_greeting(self) -> str:
+        """A random line. Chances set on the phone page (Sound tab) are read each time, so a change works at once;
+        lines without one split what's left evenly (same sum as greetingOdds in MMM-Control/lib/controller.js)."""
+        lines = list(dict.fromkeys(self.cfg["greetings"]))
+        try:
+            with open(SETTINGS_FILE, encoding="utf-8") as f:
+                odds = {o["text"]: max(0, float(o["percent"])) for o in json.load(f)["greetings"]["odds"] if o["text"] in lines}
+        except FileNotFoundError:
+            odds = {}
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            if not isinstance(e, KeyError):  # KeyError: saved before this setting existed
+                protocol.log(f"couldn't read the greeting chances: {e}")
+            odds = {}
+        autos = len(lines) - len(odds)
+        share = max(0, 100 - sum(odds.values())) / autos if autos else 0
+        weights = [odds.get(t, share) for t in lines]
+        return random.choices(lines, weights)[0] if sum(weights) > 0 else random.choice(lines)
+
     def _greet(self):
         if self.cfg["greetings"]:
-            text = random.choice(self.cfg["greetings"])
+            text = self._pick_greeting()
             clip = self._recording(text)  # re-checked each time: a new recording works without a restart
             if clip:
                 self.speaker.play(clip, TTS_RATE)
