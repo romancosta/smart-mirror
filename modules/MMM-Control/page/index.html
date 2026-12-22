@@ -171,12 +171,16 @@
 		</div>
 
 		<div id="greeting-group" hidden>
-			<h2 class="group">Voice greetings</h2>
-			<div class="card">
+			<h2 class="group">Voice</h2>
+			<details class="card submenu">
+				<summary class="row-item">
+					<span class="row-text"><span class="row-label">Voice greetings</span><span id="greeting-summary" class="hint"></span></span>
+					<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+				</summary>
 				<p class="hint pad">How often the mirror says each line after &ldquo;Hey Mirror.&rdquo; Tap one to change it. The number you set stays put; Auto lines split what's left evenly.</p>
 				<div id="greeting-list"></div>
 				<button id="greeting-reset" type="button" class="secondary wide">Make all equal</button>
-			</div>
+			</details>
 		</div>
 
 		<div id="sound-cues">

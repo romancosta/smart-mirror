@@ -175,6 +175,8 @@ function renderGreetings (list) {
 	$("greeting-group").hidden = !list;
 	if (!list) return;
 	const pct = (v) => `${Math.round(v * 10) / 10}%`; // one decimal, so they visibly add up
+	const count = list.filter((g) => g.set).length;
+	$("greeting-summary").textContent = count ? `${count} set by you, ${list.length - count} on Auto` : "All equal";
 	const values = new Map();
 	$("greeting-list").replaceChildren(...list.map((g) => {
 		const isOpen = g.text === openGreeting;
