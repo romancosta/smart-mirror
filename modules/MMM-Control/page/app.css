@@ -188,3 +188,11 @@ button.danger { background: #b3261e; color: #fff; font-weight: 600; }
 .wheel-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 0 2px; }
 .wheel-buttons button { min-height: 56px; font-size: 17px; font-weight: 600; }
 #wheel-seasons { margin-bottom: 6px; }
+
+/* Sound tab: voice greetings */
+.greeting { padding: 8px 0 4px; border-bottom: 1px solid var(--line); }
+.greeting-head { display: flex; align-items: center; gap: 10px; }
+.greeting-head .row-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.greeting-head button { min-height: 36px; padding: 4px 12px; font-size: 14px; color: var(--dim); }
+.greeting-head button.on { background: transparent; color: var(--fg); opacity: 1; }
+.greeting input:disabled { opacity: 0.45; }

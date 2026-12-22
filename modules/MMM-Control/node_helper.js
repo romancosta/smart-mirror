@@ -96,6 +96,7 @@ module.exports = NodeHelper.create({
 			wifiQr: () => wifiQrImage(),
 			photo: moduleConfig("MMM-Photo") ? (this.photo = new PhotoStore()) : null,
 			wheel: Boolean(moduleConfig("MMM-Wheel")),
+			greetings: ((moduleConfig("MMM-Voice") || {}).config || {}).greetings || [],
 			usage: moduleConfig("MMM-Usage") ? (settings) => { const t = usageTracker.shared(); t.readLog(); return t.summary(settings); } : null,
 			volume: this.cfg.audioCard ? new Volume({ card: this.cfg.audioCard, control: this.cfg.audioControl }) : null,
 			log: Log

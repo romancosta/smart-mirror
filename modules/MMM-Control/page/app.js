@@ -167,6 +167,38 @@ function renderWheel (w) {
 	$("wheel-reset").hidden = !w.noRepeats;
 }
 
+/** Voice greetings card (Sound tab): a chance slider per line; Auto puts a line back to an even share of the rest. */
+function renderGreetings (list) {
+	$("greeting-group").hidden = !list;
+	if (!list) return;
+	const lastAuto = list.filter((g) => !g.set).length === 1; // that one can't be set: it gets what's left
+	$("greeting-list").replaceChildren(...list.map((g) => {
+		const row = el("div", undefined, "greeting");
+		const head = el("div", undefined, "greeting-head");
+		const value = el("span", `${Math.round(g.percent)}%`, "value");
+		const auto = el("button", "Auto", g.set ? "" : "on");
+		auto.type = "button";
+		auto.disabled = !g.set;
+		auto.setAttribute("aria-label", `Automatic chance for ${g.text}`);
+		auto.addEventListener("click", () => run("greetings", { text: g.text, percent: null }, auto));
+		head.append(el("span", g.text, "row-label"), value, auto);
+		const slider = el("input");
+		slider.type = "range";
+		slider.min = "0"; slider.max = "100"; slider.step = "5";
+		slider.value = String(g.percent);
+		slider.disabled = !g.set && lastAuto;
+		slider.setAttribute("aria-label", `Chance of ${g.text}`);
+		slider.addEventListener("input", () => { value.textContent = `${slider.value}%`; });
+		slider.addEventListener("change", async () => {
+			await run("greetings", { text: g.text, percent: Number(slider.value) }, slider);
+			renderGreetings(state.greetings); // also puts the slider back if the change was refused
+		});
+		row.append(head, slider);
+		return row;
+	}));
+	$("greeting-reset").hidden = !list.some((g) => g.set);
+}
+
 /** API usage card: each limit with its bar, plus the starting credit / budget form. */
 function renderUsage (u) {
 	$("usage-group").hidden = !u;
@@ -234,9 +266,10 @@ function render () {
 			al.appendChild(b);
 		}
 	}
-	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume);
+	setTabAvailable("sound", state.sounds.events.length > 0 || hasVolume || Boolean(state.greetings));
 	$("anim-group").hidden = !(state.animations || []).length;
 	renderWheel(state.wheel);
+	renderGreetings(state.greetings);
 	setTabAvailable("fun", (state.animations || []).length > 0 || Boolean(state.wheel));
 	$("sound-cues").hidden = !state.sounds.events.length;
 	$("volume-row").hidden = !hasVolume;
@@ -429,6 +462,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		setTimeout(() => { if (!document.hidden) load().catch(() => {}); }, 6600); // show where it landed
 	});
 	$("wheel-norepeat").addEventListener("change", (e) => run("wheel", { action: "no_repeats", value: e.currentTarget.checked }));
+	$("greeting-reset").addEventListener("click", (e) => run("greetings", { reset: true }, e.currentTarget));
 	$("wheel-reset").addEventListener("click", (e) => run("wheel", { action: "reset" }, e.currentTarget));
 	for (const b of document.querySelectorAll("#tabbar [data-tab]")) b.addEventListener("click", () => showTab(b.dataset.tab, true));
 	showTab((location.hash || "").slice(1) || localStorage.getItem("mirror-tab") || "screen");

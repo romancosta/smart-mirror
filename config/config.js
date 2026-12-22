@@ -358,6 +358,7 @@ const config = {
 				ttsModel: "eleven_flash_v2_5",
 				// Said at random after the wake word, instead of the chime ([] = chime). Lines with ¿ ¡ ñ or accents use spanishVoiceId.
 				// A real recording of a line plays instead of the voice: data/greetings/<first 16 hex of sha1(line)>.wav, 16-bit mono 24 kHz.
+				// How often each one comes up is set on the phone page (Sound tab); equal until then.
 				greetings: ["Hey, what's up?", "Yo, what's good?", "Hey! How can I help?", "¿Qué bola, asere?", "Dímelo.", "¿Qué hay, socio?"],
 				spanishVoiceId: null, // a native Spanish ElevenLabs voice for those lines (null = the voice above, with a slight accent)
 				bottom: 60 // px from the bottom of the screen
