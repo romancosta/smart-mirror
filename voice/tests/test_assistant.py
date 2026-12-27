@@ -46,8 +46,9 @@ class FakeSpeech:
 
 class FakeBrain:
     def __init__(self): self.asked = []
-    def reply(self, heard, on_sentence):
+    def reply(self, heard, on_sentence, follow_up=False):
         self.asked.append(heard)
+        self.follow_ups = getattr(self, "follow_ups", []) + [follow_up]
         for s in ["It's seventy-eight and sunny.", "Nice day for a walk."]:
             on_sentence(s)
         return "It's seventy-eight and sunny. Nice day for a walk."
@@ -181,6 +182,34 @@ class AssistantTest(unittest.TestCase):
         ev = events(a.converse)
         self.assertEqual(len(a.brain.asked), 2)  # a question, a follow-up, then quiet
         self.assertTrue(any(e.get("followUp") for e in ev))
+
+    def test_dismissal_ends_the_conversation(self):
+        a = make(cfg={"followUpSeconds": 3}, speech=FakeSpeech(heard="I didn't say anything. Be quiet."))
+        ev = events(a.converse)
+        self.assertEqual((a.brain.asked, a.speech.spoken), ([], []))
+        self.assertEqual(sum(e.get("state") == "listening" for e in ev), 1)
+
+    def test_background_speech_ends_the_conversation_silently(self):
+        class Ignores(FakeBrain):
+            ended = True
+            def reply(self, heard, on_sentence, follow_up=False): self.asked.append(heard); return ""
+        a = make(cfg={"followUpSeconds": 3}, brain=Ignores())
+        ev = events(a.converse)
+        self.assertEqual((len(a.brain.asked), a.speech.spoken), (1, []))
+        self.assertFalse(any(e["event"] == "reply" for e in ev))
+
+    def test_follow_ups_are_limited(self):
+        a = make(cfg={"followUpSeconds": 3, "maxFollowUps": 2})
+        events(a.converse)
+        self.assertEqual(a.brain.follow_ups, [False, True, True])
+
+    def test_dismissal_pauses_music_and_ends(self):
+        a = make(cfg={"followUpSeconds": 3}, speech=FakeSpeech(heard="Be quiet."))
+        a.music = mock.Mock(active=True, playing=False)
+        a.router = FakeRouter("Paused.")
+        a.router.handle = lambda heard: (a.router.heard.append(heard), setattr(a.music, "active", False), "Paused.")[-1]
+        events(a.converse)
+        self.assertEqual(a.router.heard, ["pause"])
 
     def test_voice_failure_raises_after_cleanup(self):
         a = make(speech=FakeSpeech(fail_voice=True))

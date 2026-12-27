@@ -28,7 +28,7 @@ def text_msg(stop="end_turn", content=None):
     return NS(stop_reason=stop, content=content or [NS(type="text", text="...")])
 
 
-CFG = {"timezone": "America/New_York", "location": "Hollywood", "webSearch": False}
+CFG = {"timezone": "America/New_York", "location": "Hollywood", "webSearch": False, "ignoreBackground": False}
 
 
 class BrainTest(unittest.TestCase):
@@ -85,6 +85,27 @@ class BrainTest(unittest.TestCase):
         result = c.calls[1]["messages"][-1]["content"][0]
         self.assertEqual((result["tool_use_id"], result["content"], result["is_error"]), ("t1", "No such team.", True))
         self.assertEqual(got, ["That didn't work."])
+
+    def test_stop_listening_is_silent_and_forgotten(self):
+        stop = NS(type="tool_use", id="t1", name="stop_listening", input={})
+        c = FakeClient([([], text_msg("tool_use", [stop])), (["Hi."], text_msg())])
+        b = Brain({**CFG, "ignoreBackground": True}, "k", print, client=c)
+        got = []
+        self.assertEqual(b.reply("a line from the TV", got.append, follow_up=True), "")
+        self.assertEqual((got, b.ended, b.history), ([], True, []))
+        self.assertIn("[no wake word] a line", c.calls[0]["messages"][0]["content"])
+        b.reply("hello", got.append)
+        self.assertFalse(b.ended)
+
+    def test_command_then_stop_does_both(self):
+        use = NS(type="tool_use", id="t1", name="screen", input={})
+        stop = NS(type="tool_use", id="t2", name="stop_listening", input={})
+        c = FakeClient([([], text_msg("tool_use", [use, stop]))])
+        b = Brain({**CFG, "ignoreBackground": True}, "k", print, tools=[{"name": "screen"}],
+                  run_tool=lambda n, a: (True, "Screen off."), client=c)
+        self.assertEqual(b.reply("screen off, then stop", lambda s: None), "Screen off.")
+        self.assertTrue(b.ended)
+        self.assertEqual(b.history[1]["content"], [use])  # every tool call kept in the history has its result
 
     def test_refusal_says_something(self):
         c = FakeClient([([], text_msg("refusal"))])
