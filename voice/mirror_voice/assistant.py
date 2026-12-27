@@ -19,6 +19,7 @@ import numpy as np
 
 from . import protocol
 from .audio import FRAME, RATE, Mic, Speaker, chime, playback_active, resolve_mic, set_mic_gain
+from .dismiss import dismissal
 from .local import LocalRouter
 from .speech import TTS_RATE, ElevenLabs, SpeechError
 
@@ -28,7 +29,6 @@ USAGE_LOG = os.path.join(os.path.dirname(__file__), "..", "..", "data", "voice-u
 GREETINGS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "data", "greetings")  # your recordings, from the phone page
 SETTINGS_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "data", "settings.json")  # saved by the phone page
 SPANISH = re.compile(r"[¿¡ñáéíóú]", re.I)  # a greeting with any of these is said by the Spanish voice
-DISMISS = re.compile(r"^\W*(never ?mind|cancel|forget it|stop|nothing|no thanks?)\W*$", re.I)
 
 DEFAULTS = {
     "wakeWord": "auto",  # your custom phrase once set up (setup-voice.sh --wake-word), else "hey_jarvis"
@@ -41,6 +41,8 @@ DEFAULTS = {
     "speaker": "default",
     "startTimeout": 5,  # s to start talking after the wake word
     "followUpSeconds": 6,  # after a reply, keep listening this long for a follow-up (no wake word needed); 0 = off
+    "maxFollowUps": 4,  # then the wake word is needed again; 0 = no limit
+    "ignoreBackground": True,  # end the conversation silently when the speech wasn't meant for the mirror
     "endSilenceMs": 1800,  # this much quiet = you've finished speaking (a normal pause to think is fine)
     "maxListenSeconds": 30,
     "echoTailMs": 350,  # keep ignoring the mic this long after the speakers go quiet
@@ -227,7 +229,7 @@ class Assistant:
         return clip
 
     def converse(self):
-        first = True
+        first, follow_ups = True, 0
         while True:
             protocol.state("listening", followUp=not first)
             if first:
@@ -245,17 +247,26 @@ class Assistant:
                 return
             protocol.emit("heard", text=heard)
             protocol.log(f"heard: {heard}")
-            if self.music and self.music.active and re.fullmatch(r"\W*(?:stop|pause)\W*", heard, re.I):
-                heard = "pause"  # "stop" while music plays means the music
-            elif DISMISS.match(heard):
+            stop = dismissal(heard)
+            if self.music and self.music.active and (stop == "quiet" or re.fullmatch(r"\W*(?:stop|pause)\W*", heard, re.I)):
+                heard = "pause"  # while music plays, these mean the music
+            elif stop:
+                protocol.log("dismissed")
                 self._chime(rising=False)
                 return
-            said = self.local_answer(heard)
+            said, ended = self.local_answer(heard), bool(stop)
             if said is None:
-                said = self.answer(heard)
-            protocol.log(f"said: {said}")
+                said = self.answer(heard, follow_up=not first)
+                ended = ended or getattr(self.brain, "ended", False)
+            protocol.log(f"said: {said}" if said or not ended else "ignored: not meant for the mirror")
             self._log_usage(heard)
+            if ended:
+                return
             if not self.cfg["followUpSeconds"] or (self.music and self.music.active):  # music would be heard as questions
+                return
+            follow_ups += 1
+            if self.cfg["maxFollowUps"] and follow_ups > self.cfg["maxFollowUps"]:
+                protocol.log("follow-up limit reached")
                 return
             self.drain()  # whatever the mic caught while the speakers were talking
             first = False
@@ -294,7 +305,7 @@ class Assistant:
         except OSError:
             pass
 
-    def answer(self, heard: str) -> str:
+    def answer(self, heard: str, follow_up: bool = False) -> str:
         """Claude writes, the voice speaks each sentence as soon as it's complete."""
         sentences: queue.Queue = queue.Queue()
         failed = []
@@ -318,7 +329,7 @@ class Assistant:
         worker = threading.Thread(target=voice, daemon=True)
         worker.start()
         try:
-            said = self.brain.reply(heard, sentences.put)
+            said = self.brain.reply(heard, sentences.put, follow_up=follow_up)
             if said:
                 protocol.emit("reply", text=said)
         finally:
