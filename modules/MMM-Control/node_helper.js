@@ -74,11 +74,13 @@ module.exports = NodeHelper.create({
 		const security = new Security({ secret: loadSecret(path.join(settingsLib.DATA_DIR, "control-secret")), pin, allowedHosts: this.cfg.allowedHosts, sessionDays: this.cfg.sessionDays });
 
 		const stock = moduleConfig("MMM-Stock");
-		const sports = moduleConfig("MMM-TeamDetail") || moduleConfig("MMM-TeamSchedule");
+		const schedule = moduleConfig("MMM-TeamSchedule");
+		const sports = moduleConfig("MMM-TeamDetail") || schedule;
 		this.controller = new Controller({
 			config: this.cfg,
 			defaultSymbols: stockList({ symbol: "UNH", ...(stock && stock.config) }),
 			teams: teamsFrom(sports && sports.config && sports.config.teams),
+			sports: schedule ? { hideOffseason: (schedule.config || {}).hideOffseason ?? true, leadDays: (schedule.config || {}).offseasonLeadDays ?? 7 } : null,
 			fantasy: Boolean(moduleConfig("MMM-Fantasy")),
 			backdrop: Boolean(moduleConfig("MMM-Backdrop")),
 			soundEvents: moduleConfig("MMM-Sounds") ? soundsLib.EVENTS : [],

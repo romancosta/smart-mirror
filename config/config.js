@@ -239,7 +239,9 @@ const config = {
 				teams: TEAMS,
 				updateInterval: 15 * 60 * 1000, // 15 min normally
 				liveUpdateInterval: 60 * 1000, // 1 min while a game is on / about to start (also how fast sound cues react)
-				staleAfter: 60 * 60 * 1000 // show "stale" if no successful refresh for 1 h
+				staleAfter: 60 * 60 * 1000, // show "stale" if no successful refresh for 1 h
+				hideOffseason: true, // hide a team when its season ends (also a switch on the phone page)…
+				offseasonLeadDays: 7 // …until this many days before its next game
 			}
 		},
 		{

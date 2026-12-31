@@ -35,7 +35,7 @@ function normalizeSymbol (s) {
 }
 
 function defaults () {
-	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [...WHEEL.SEASONS], noRepeats: false, used: [], last: null }, greetings: { odds: [] }, standings: {} };
+	return { version: 1, stock: { list: null, favorites: null }, news: { enabled: false, hide: [] }, sports: { hideOffseason: null }, sounds: { enabled: true, volume: null }, background: { scene: null, level: 50 }, photo: { slideshow: false, seconds: 15, current: null, keep: {} }, usage: { balance: null, since: null, budget: null }, wheel: { seasons: [...WHEEL.SEASONS], noRepeats: false, used: [], last: null }, greetings: { odds: [] }, standings: {} };
 }
 
 /** "  chuck   schumer " → "chuck schumer"; null if it isn't a plain word or phrase. */
@@ -80,6 +80,7 @@ function sanitize (raw) {
 		out.news.enabled = r.news.enabled === true;
 		if (Array.isArray(r.news.hide)) out.news.hide = dedupeWords(r.news.hide.map(normalizeHideWord).filter(Boolean)).slice(0, MAX_HIDE);
 	}
+	if (r.sports && typeof r.sports === "object" && typeof r.sports.hideOffseason === "boolean") out.sports.hideOffseason = r.sports.hideOffseason; // null = config.js's choice
 	if (r.sounds && typeof r.sounds === "object") {
 		if (typeof r.sounds.enabled === "boolean") out.sounds.enabled = r.sounds.enabled;
 		if (Number.isInteger(r.sounds.volume) && r.sounds.volume >= 0 && r.sounds.volume <= 100) out.sounds.volume = r.sounds.volume; // null = leave the system level alone

@@ -24,12 +24,13 @@ class Controller {
 	 * @param {object} o.config        MMM-Control config (stockSources, requestTimeout, panelSeconds, brightnessMin)
 	 * @param {Array<string|{symbol, assetClass}>} o.defaultSymbols the tickers in config.js (used when the phone hasn't picked any)
 	 * @param {object[]} o.teams       [{key, name, standings: [{label}]}]
+	 * @param {object} [o.sports]     {hideOffseason, leadDays} from config.js; null = no sports rows on the mirror
 	 * @param {Function} o.fetchQuote  async ({symbol, assetClass}) => {symbol, name, price, assetClass}
 	 * @param {Function} o.emit        (notification, payload) → mirror front-end
 	 * @param {string} [o.settingsFile]
 	 */
-	constructor ({ config, defaultSymbols = ["UNH"], teams = [], fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, wheel = false, greetings = [], fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, random = Math.random, log = console }) {
-		Object.assign(this, { config, defaultSymbols, teams, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, random, log });
+	constructor ({ config, defaultSymbols = ["UNH"], teams = [], sports = null, fantasy = false, backdrop = false, soundEvents = [], soundQuiet = null, testSound = null, volume = null, eggEnabled = false, wifiQr = () => false, photo = null, usage = null, wheel = false, greetings = [], fetchQuote, emit, settingsFile = settingsLib.DEFAULT_FILE, now = Date.now, random = Math.random, log = console }) {
+		Object.assign(this, { config, defaultSymbols, teams, sports, fantasy, backdrop, soundEvents, soundQuiet, testSound, volume, eggEnabled, wifiQr, photo, usage, fetchQuote, emit, settingsFile, now, random, log });
 		this.wheelEnabled = Boolean(wheel);
 		this.greetings = [...new Set(greetings)]; // the lines the voice assistant picks from after the wake word (config.js)
 		this.wheelUntil = 0; // the sketch wheel is on the mirror until then (it closes itself after wheelMinutes without a spin)
@@ -72,6 +73,7 @@ class Controller {
 		return {
 			stock: { list: this.list().map((x) => ({ symbol: x.symbol, name: x.name })), favorites: s.stock.favorites, max: settingsLib.MAX_STOCKS, isDefault: !s.stock.list },
 			news: { enabled: s.news.enabled, hide: s.news.hide },
+			sports: this.sports ? { hideOffseason: s.sports.hideOffseason ?? this.sports.hideOffseason, leadDays: this.sports.leadDays } : null,
 			teams: this.teams.map((t) => ({ key: t.key, name: t.name, standings: t.standings.map((x) => x.label), choice: this.choice(t) })),
 			detail: open ? (open.fantasy ? { fantasy: true } : { team: open.team }) : null,
 			fantasy: this.fantasy,
@@ -98,6 +100,7 @@ class Controller {
 		return {
 			stocks: (b) => this.stocks(b),
 			news: (b) => this.setNews(b),
+			sports: (b) => this.setSports(b),
 			team: (b) => this.teamAction(b),
 			fantasy: (b) => this.fantasyAction(b),
 			sounds: (b) => this.sounds(b),
@@ -185,6 +188,15 @@ class Controller {
 		this.settings.news.enabled = enabled;
 		this.persist();
 		return { message: enabled ? "News on." : "News off." };
+	}
+
+	/** {hideOffseason} hides teams from the sports rows between seasons. Saved. */
+	setSports ({ hideOffseason }) {
+		if (!this.sports) throw userError("Sports aren't set up on this mirror.", 404);
+		if (typeof hideOffseason !== "boolean") throw userError("Bad value.");
+		this.settings.sports.hideOffseason = hideOffseason;
+		this.persist();
+		return { message: hideOffseason ? "Off-season teams hidden." : "Off-season teams shown." };
 	}
 
 	/** {enabled} switches sound cues on/off (saved); {test: event} plays that event's sound now, even in quiet hours. */

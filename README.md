@@ -118,6 +118,8 @@ All of it lives in `~/smart-mirror/config/config.js`. Open it with `nano ~/smart
 
 Soccer clubs print `league: "all"`, which includes the league, domestic cups and European games. Add `includeFriendlies: false` to a team to hide preseason friendlies.
 
+**Off-season:** a team disappears from the sports rows when its season ends and returns 7 days before its next game, preseason included. Switch: phone page → Info → Sports. Defaults: `hideOffseason` and `offseasonLeadDays` in the `MMM-TeamSchedule` block.
+
 **Rotation** is a setting in `~/smart-mirror/.env` (`MIRROR_ROTATION=0|90|180|270`); see "Rotation is wrong" below.
 
 **Other tunables**, all in `config.js`: refresh intervals (`updateInterval`, `liveUpdateInterval`, `intervals`), the "stale" threshold (`staleAfter`), clock format, module positions, tide units and datum, weather options. The `SITE` block at the top holds latitude, longitude and time zone.
