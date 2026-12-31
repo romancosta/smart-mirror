@@ -269,3 +269,27 @@ test("config: off by default, upper-middle only, center/neutral sources over htt
 	const td = fs.readFileSync(path.join(ROOT, "modules", "MMM-TeamDetail", "MMM-TeamDetail.js"), "utf8");
 	assert.match(td, /hideWhileOpen: \[[^\]]*"MMM-CenterNews"/, "news steps aside for the team panel");
 });
+
+test("betting promos and sponsored posts never show, news or sports", () => {
+	const { isPromo } = require(path.join(lib, "promo"));
+	const promos = [
+		"Best Kalshi promo code CBSSPORTS55: Earn $55 bonus for Vikings vs. Patriots, NFL Thursday Night Football",
+		"DraftKings promo code: Bet $5, get $200 in bonus bets for Dolphins game",
+		"FanDuel promo: No-deposit offer for NBA Cup",
+		"Best sportsbook apps for the College Football Playoff",
+		"Heat vs. Knicks betting odds, picks and prediction"
+	];
+	for (const t of promos) assert.ok(isPromo(t), t);
+	const news = [
+		"Luigi Mangione must face state murder trial, New York court rules",
+		"State-sponsored hackers breach utility networks, officials say",
+		"Dolphins place Tua on injured reserve before Patriots game",
+		"Zaire Wade, son of Dwyane Wade, charged with attempted murder, per reports"
+	];
+	for (const t of news) assert.ok(!isPromo(t), t);
+	assert.ok(isPromo("Week 15 guide", "https://www.cbssports.com/betting/news/week-15-guide/"), "betting section link");
+	const items = promos.concat(news).map((title, k) => ({ title, link: `https://x/${k}`, date: NOW, categories: [] }));
+	for (const feed of [{ name: "CBS Sports", sports: true }, { name: "T", sports: false }]) {
+		assert.deepEqual(prepare(items, feed, { now: NOW }).filter((i) => promos.includes(i.title)), [], feed.name);
+	}
+});
