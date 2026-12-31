@@ -136,10 +136,28 @@ function summarizeTeam (team, events, now, opts = {}) {
 	return row;
 }
 
+const DAY = 24 * 3600e3;
+const SEASON_GAP_DAYS = 40; // a longer break between two games is an off-season (bowl waits and winter breaks are shorter)
+const IDLE_DAYS = 10; // nothing scheduled for this long after a game = season over (bowls and playoffs are announced sooner)
+
+/** True from the end of a team's season until `leadDays` before its next game. */
+function isOffseason (team, events, now, leadDays = 7) {
+	const { last, live, next } = pickGames(events, now, { includeFriendlies: team.includeFriendlies });
+	if (live) return false;
+	const t = now.getTime();
+	const lastAt = last ? new Date(last.date).getTime() : -Infinity;
+	if (next) {
+		const nextAt = new Date(next.date).getTime();
+		return nextAt - t > leadDays * DAY && nextAt - lastAt > SEASON_GAP_DAYS * DAY;
+	}
+	const eliminated = Boolean(last) && team.sport !== "soccer" && last.seasonTypeId === 3 && resultLetter(last, team) === "L";
+	return eliminated || t - lastAt > IDLE_DAYS * DAY;
+}
+
 /** True when a game is live or starts within `windowMs` — used to poll faster. */
 function isGameTime (events, now, windowMs = 30 * 60e3) {
 	const t = now.getTime();
 	return events.some((e) => e.state === "in" || (e.state === "pre" && Math.abs(new Date(e.date).getTime() - t) <= windowMs));
 }
 
-module.exports = { DEFAULT_LABEL_REPLACEMENTS, pickGames, competitionLabel, resultLetter, opponentText, formatWhen, summarizeTeam, isGameTime, isFriendly };
+module.exports = { DEFAULT_LABEL_REPLACEMENTS, pickGames, competitionLabel, resultLetter, opponentText, formatWhen, summarizeTeam, isOffseason, isGameTime, isFriendly };

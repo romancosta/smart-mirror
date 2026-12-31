@@ -180,6 +180,36 @@ test("off-season: next season's schedule is used once ESPN publishes it", async 
 	assert.equal(row.message, null);
 });
 
+test("isOffseason: from the last game until 7 days before the next one", () => {
+	const off = (team, events, now) => sum.isOffseason(team, asOf(events, now), new Date(now));
+	const canes = espn.mergeEvents([fx("canes_regular_2025"), fx("canes_postseason_2025")], "2390");
+	assert.equal(off(TEAMS.canes, canes, "2025-12-10T15:00:00Z"), false, "waiting for the playoff");
+	assert.equal(off(TEAMS.canes, canes, "2026-01-20T12:00:00Z"), true, "playoff loss");
+	const opener = synth({ id: "n", date: "2026-09-05T16:00:00Z" });
+	assert.equal(off(TEAMS.canes, [...canes, opener], "2026-08-29T15:59:00Z"), true);
+	assert.equal(off(TEAMS.canes, [...canes, opener], "2026-08-29T16:00:00Z"), false);
+
+	const regular = espn.mergeEvents([fx("canes_regular_2025")], "2390");
+	const end = new Date(regular.at(-1).date).getTime();
+	assert.equal(off(TEAMS.canes, regular, end + 9 * 86400e3), false, "bowl not announced yet");
+	assert.equal(off(TEAMS.canes, regular, end + 11 * 86400e3), true, "no bowl");
+
+	const game = (id, date, over) => synth({ id, date, state: "post", completed: true, usScore: "90", themScore: "100", themWinner: true, seasonTypeId: 3, ...over });
+	const series = [game("1", "2026-04-20T00:00:00Z"), synth({ id: "2", date: "2026-04-22T00:00:00Z", seasonTypeId: 3 })];
+	assert.equal(sum.isOffseason(TEAMS.heat, series, new Date("2026-04-21T00:00:00Z")), false, "series goes on");
+	assert.equal(sum.isOffseason(TEAMS.heat, [synth({ state: "in" })], new Date("2026-12-01T01:00:00Z")), false, "live");
+});
+
+test("isOffseason: never during the 2026-27 season so far", () => {
+	const files = { manutd: ["manutd_results_2026-11-30", "manutd_fixtures_2026-11-30"], heat: ["heat_preseason_2026-11-30", "heat_regular_2026-11-30"], canes: ["canes_regular_2026-11-30"], dolphins: ["dolphins_regular_2026-11-30"] };
+	for (const [k, names] of Object.entries(files)) {
+		const events = espn.mergeEvents(names.map(fx), TEAMS[k].id);
+		for (let t = new Date(events[0].date).getTime(); t < new Date("2026-12-05T00:00:00Z").getTime(); t += 86400e3) {
+			assert.equal(sum.isOffseason(TEAMS[k], asOf(events, t), new Date(t)), false, `${k} ${new Date(t).toISOString()}`);
+		}
+	}
+});
+
 test("bye week: the next game is simply 2 weeks out (no special state needed)", () => {
 	const fixture = fx("dolphins_regular_2026-11-30");
 	assert.equal(fixture.byeWeek, 6);

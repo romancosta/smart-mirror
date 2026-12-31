@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { fetchTeamEvents } = require("./espn");
-const { summarizeTeam, isGameTime } = require("./summarize");
+const { summarizeTeam, isOffseason, isGameTime } = require("./summarize");
 const { staleText, retryDelay } = require("../../MMM-Control/lib/freshness");
 
 function teamKey (t) {
@@ -89,7 +89,7 @@ class TeamStore {
 			}
 			const row = summarizeTeam(team, s.events, now, this.config);
 			const stale = this.isStale(s, now);
-			return { ...row, stale, staleText: staleText({ stale, sessionOk: this.fresh.has(teamKey(team)), lastSuccess: s.lastSuccess, now }), asOf: s.lastSuccess };
+			return { ...row, offseason: isOffseason(team, s.events, now, this.config.offseasonLeadDays), stale, staleText: staleText({ stale, sessionOk: this.fresh.has(teamKey(team)), lastSuccess: s.lastSuccess, now }), asOf: s.lastSuccess };
 		});
 	}
 

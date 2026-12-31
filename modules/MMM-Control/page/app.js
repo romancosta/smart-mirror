@@ -280,6 +280,11 @@ function render () {
 		teams.appendChild(row);
 	}
 
+	$("offseason-row").hidden = !state.sports;
+	if (state.sports) {
+		$("offseason").checked = state.sports.hideOffseason;
+		$("offseason-hint").textContent = `Back ${state.sports.leadDays} days before the next game.`;
+	}
 	$("fantasy-row").hidden = !state.fantasy;
 	$("fantasy-open").className = state.detail && state.detail.fantasy ? "on" : "";
 	$("news").checked = state.news.enabled;
@@ -465,6 +470,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		if (state && state.fantasy) await run("fantasy", { action: "close" }, b);
 	});
 	$("fantasy-open").addEventListener("click", (e) => run("fantasy", { action: "open" }, e.currentTarget));
+	$("offseason").addEventListener("change", (e) => run("sports", { hideOffseason: e.currentTarget.checked }));
 	$("news").addEventListener("change", (e) => run("news", { enabled: e.currentTarget.checked }));
 	$("hide-form").addEventListener("submit", (e) => {
 		e.preventDefault();

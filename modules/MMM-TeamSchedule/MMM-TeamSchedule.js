@@ -10,6 +10,8 @@ Module.register("MMM-TeamSchedule", {
 		requestTimeout: 15 * 1000,
 		apiBase: "https://site.api.espn.com/apis/site/v2/sports",
 		opponentName: "shortDisplayName", // or displayName | location | abbreviation
+		hideOffseason: true, // hide a team once its season is over (the phone page's switch overrides this)
+		offseasonLeadDays: 7, // …until this many days before its next game
 		showCompetition: true,
 		showLastDate: true,
 		competitionNames: {}, // optional renames, e.g. {"UEFA Champions League": "UCL"}
@@ -18,11 +20,20 @@ Module.register("MMM-TeamSchedule", {
 
 	start () {
 		this.rows = null;
+		this.hideOffseason = this.config.hideOffseason;
 		this.sendSocketNotification("TS_INIT", { identifier: this.identifier, config: this.config });
 	},
 
 	getStyles () {
 		return ["MMM-TeamSchedule.css"];
+	},
+
+	notificationReceived (notification, payload) {
+		if (notification !== "CONTROL_SETTINGS" || !payload || !payload.sports) return;
+		const hide = payload.sports.hideOffseason ?? this.config.hideOffseason;
+		if (hide === this.hideOffseason) return;
+		this.hideOffseason = hide;
+		this.updateDom(0);
 	},
 
 	socketNotificationReceived (notification, payload) {
@@ -46,9 +57,10 @@ Module.register("MMM-TeamSchedule", {
 			wrapper.innerHTML = "<span class=\"dimmed small\">Loading sports…</span>";
 			return wrapper;
 		}
+		const rows = this.hideOffseason ? this.rows.filter((r) => !r.offseason) : this.rows;
 		const table = document.createElement("table");
 		table.className = "ts-table";
-		for (const r of this.rows) {
+		for (const r of rows) {
 			const fade = r.stale && r.staleText ? " mm-stale-row" : ""; // old data shown faded (shared look, config/custom.css)
 			// Line 1: team name + last result (or live score)
 			const tr1 = document.createElement("tr");
@@ -94,11 +106,11 @@ Module.register("MMM-TeamSchedule", {
 			table.appendChild(tr2);
 		}
 		wrapper.appendChild(table);
-		const stale = this.rows.filter((r) => r.stale && r.staleText);
+		const stale = rows.filter((r) => r.stale && r.staleText);
 		if (stale.length) {
 			const tag = document.createElement("div");
 			tag.className = "mm-stale-tag";
-			tag.textContent = `* ${stale.length < this.rows.length ? `${stale.map((r) => r.name).join(", ")}: ` : ""}${stale[0].staleText}`;
+			tag.textContent = `* ${stale.length < rows.length ? `${stale.map((r) => r.name).join(", ")}: ` : ""}${stale[0].staleText}`;
 			wrapper.appendChild(tag);
 		}
 		return wrapper;
